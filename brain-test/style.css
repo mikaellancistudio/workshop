@@ -23,7 +23,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .risposte { flex: 1; min-height: 0; display: flex; }
 
 /* Risposta scelta: nero, le altre si attenuano */
-.opzione, .oggetto, .forma { transition: background .12s, color .12s, opacity .12s, transform .12s; }
+.opzione, .oggetto, .icona { transition: background .12s, color .12s, opacity .12s, transform .12s; }
 .ha-scelta > :not(.scelta) { opacity: .35; }
 .scelta { background: #000 !important; color: #fff !important; transform: scale(1.04); }
 
@@ -80,17 +80,15 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .oggetto { background: none; display: flex; flex-direction: column; align-items: center; gap: 2cqw; text-align: center; }
 .oggetto .etichetta { line-height: 1.1; }
 .oggetto.centro { width: 32cqw; }
-.oggetto.centro .forma { width: 30cqw; height: 30cqw; }
+.oggetto.centro .icona { width: 30cqw; height: 30cqw; padding: 4cqw; }
 .oggetto.centro .etichetta { font-size: 4.2cqw; }
 .oggetto.lato { width: 15cqw; opacity: .8; }
-.oggetto.lato .forma { width: 11cqw; height: 11cqw; }
+.oggetto.lato .icona { width: 11cqw; height: 11cqw; padding: 1.4cqw; }
 .oggetto.lato .etichetta { font-size: 2.6cqw; }
-.forma { display: block; background: #bdbdbd; }
-.forma.cerchio { border-radius: 50%; }
-.forma.triangolo { clip-path: polygon(50% 4%, 100% 96%, 0 96%); }
-.forma.rombo { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.icona { display: block; background: #bdbdbd; color: #000; border-radius: 3cqw; }
+.icona svg { display: block; width: 100%; height: 100%; }
 .oggetto.scelta { background: none !important; color: #000 !important; transform: none; }
-.oggetto.scelta .forma { background: #000; }
+.oggetto.scelta .icona { background: #000; color: #fff !important; }
 .oggetto.scelta .etichetta { color: #000; }
 
 /* Risultato */
@@ -112,3 +110,12 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .idle-sotto { font-size: 5cqw; font-weight: 600; margin-top: 3cqw; letter-spacing: 0.02em; }
 .idle-freccia svg { width: 14cqw; height: 14cqw; display: block; animation: su-giu 1.4s ease-in-out infinite; }
 @keyframes su-giu { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.5cqw); } }
+
+/* Cambio schermata: sfocatura (uscita 250 ms, entrata 300 ms). Con prefers-reduced-motion nessuna animazione. */
+.schermata.esce { animation: sfuma-esce 250ms ease-in forwards; pointer-events: none; }
+.schermata.entra { animation: sfuma-entra 300ms ease-out both; pointer-events: none; }
+@keyframes sfuma-esce { from { filter: blur(0); opacity: 1; } to { filter: blur(2.4cqw); opacity: 0; } }
+@keyframes sfuma-entra { from { filter: blur(2.4cqw); opacity: 0; } to { filter: blur(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .schermata.esce, .schermata.entra { animation: none; }
+}

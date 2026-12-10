@@ -35,6 +35,11 @@ Si scorre con trascinamento, rotellina (una carta per gesto), frecce sinistra/de
 La risposta si conferma solo toccando la carta centrale (o Invio/Spazio); un trascinamento non conferma mai.
 Il codice è `costruisciSlider` in `app.js`; posizioni e colori delle carte sono in `SLIDER_CHIAVI`.
 
+## Transizioni e icone
+- Ogni cambio di schermata ha una sfocatura (uscita 250 ms, entrata 300 ms), funzione `cambiaSchermata` in `app.js`.
+  Durante la transizione le risposte sono bloccate; con `prefers-reduced-motion` il cambio è istantaneo.
+- Nella domanda degli oggetti ogni risposta ha un campo `icona` (pc, cassa, agenda, coltellino) con icona SVG a linee in `ICONE` (`app.js`).
+
 ## File
 - `index.html`, `style.css`, `app.js` (schermate), `domande.js`, `logica.js` (calcolo), `dati/matrice.js` (generato)
 - `strumenti/genera-matrice.cjs`, `strumenti/verifica.cjs`

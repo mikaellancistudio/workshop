@@ -2,7 +2,33 @@
 var RITARDO_MS = 300;
 var totem = document.getElementById("totem");
 var ATTESA_MS = 400; // dopo l'avvio (o il ritorno all'idle) si ignorano i tocchi per questo tempo
-var stato = { fase: "idle", indice: 0, risposte: {}, bloccato: false, caroselloPos: 0, accettaDa: 0 };
+var stato = { fase: "idle", indice: 0, risposte: {}, bloccato: false, caroselloPos: 0, accettaDa: 0, inTransizione: false };
+var USCITA_MS = 250;  // la schermata che esce sfuma e si sfoca
+var ENTRATA_MS = 300; // quella che entra parte sfocata e si mette a fuoco (totale ~550 ms)
+
+// Cambia schermata con una breve sfocatura. "costruisci" disegna la nuova schermata dentro #totem.
+// Durante la transizione risposte e avvio sono bloccati; dopo l'entrata i tocchi restano ignorati per ~100 ms.
+function cambiaSchermata(costruisci) {
+  var vecchia = totem.firstElementChild;
+  var ridotto = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!vecchia || ridotto) {
+    costruisci();
+    stato.accettaDa = Math.max(stato.accettaDa, Date.now() + 0);
+    return;
+  }
+  stato.inTransizione = true;
+  vecchia.classList.add("esce");
+  setTimeout(function () {
+    costruisci();
+    var nuova = totem.firstElementChild;
+    if (nuova) nuova.classList.add("entra");
+    stato.accettaDa = Math.max(stato.accettaDa, Date.now() + ENTRATA_MS + 100);
+    setTimeout(function () {
+      if (nuova) nuova.classList.remove("entra");
+      stato.inTransizione = false;
+    }, ENTRATA_MS);
+  }, USCITA_MS);
+}
 
 function el(tag, classe, testo) {
   var e = document.createElement(tag);
@@ -19,21 +45,21 @@ function ricomincia() {
   stato.bloccato = false;
   stato.caroselloPos = 0;
   stato.accettaDa = Date.now() + ATTESA_MS;
-  mostraIdle();
+  cambiaSchermata(mostraIdle);
 }
 
 // PUNTO DI AGGANCIO: avvia il test (idle -> domanda 1).
 // Oggi lo chiamano clic, tasti e rotellina del mouse; in futuro lo chiamerà il sensore della rotella.
 // Parte una sola volta: finché non si torna in idle, le altre chiamate sono ignorate.
 function avviaTest() {
-  if (stato.fase !== "idle" || Date.now() < stato.accettaDa) return;
+  if (stato.fase !== "idle" || stato.inTransizione || Date.now() < stato.accettaDa) return;
   stato.fase = "test";
   stato.indice = 0;
   stato.risposte = {};
   stato.bloccato = false;
   stato.caroselloPos = 0;
   stato.accettaDa = Date.now() + ATTESA_MS; // il gesto che avvia non deve scegliere una risposta
-  mostraDomanda();
+  cambiaSchermata(mostraDomanda);
 }
 
 document.addEventListener("click", function () { avviaTest(); });
@@ -46,7 +72,7 @@ document.addEventListener("keydown", function (e) {
 });
 
 function scegli(lettera, bottone) {
-  if (stato.fase !== "test" || stato.bloccato || Date.now() < stato.accettaDa) return;
+  if (stato.fase !== "test" || stato.bloccato || stato.inTransizione || Date.now() < stato.accettaDa) return;
   stato.bloccato = true;
   stato.risposte[DOMANDE[stato.indice].id] = lettera; // per id di domanda
   var area = totem.querySelector(".risposte");
@@ -55,8 +81,8 @@ function scegli(lettera, bottone) {
   setTimeout(function () {
     stato.indice += 1;
     stato.bloccato = false;
-    if (stato.indice < DOMANDE.length) mostraDomanda();
-    else mostraRisultato();
+    if (stato.indice < DOMANDE.length) cambiaSchermata(mostraDomanda);
+    else cambiaSchermata(mostraRisultato);
   }, RITARDO_MS);
 }
 
@@ -100,6 +126,16 @@ function costruisciElenco(area, d) {
   });
 }
 
+// Icone a linee nere (viewBox 64): stroke = currentColor, così diventano bianche sulla scelta.
+var ICONE = {};
+(function () {
+  var testa = '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">';
+  ICONE.pc = testa + '<rect x="8" y="10" width="48" height="32" rx="3"/><path d="M22 54h20M32 42v12"/></svg>';
+  ICONE.cassa = testa + '<rect x="16" y="6" width="32" height="52" rx="5"/><circle cx="32" cy="38" r="11"/><circle cx="32" cy="38" r="3"/><circle cx="32" cy="17" r="3.5"/></svg>';
+  ICONE.agenda = testa + '<rect x="16" y="7" width="34" height="50" rx="3"/><path d="M10 16h12M10 26h12M10 36h12M10 46h12M28 18h16M28 28h16"/></svg>';
+  ICONE.coltellino = testa + '<rect x="6" y="34" width="52" height="15" rx="7.5"/><path d="M12 34L34 8q3-3 6 0l2 3-17 23M46 38.5v6M43 41.5h6"/><circle cx="13" cy="41.5" r="1.6"/></svg>';
+})();
+
 function costruisciCarosello(area, d) {
   var n = d.risposte.length;
   var freccia = function (testo, passo, nome) {
@@ -124,7 +160,9 @@ function costruisciCarosello(area, d) {
       var r = d.risposte[(stato.caroselloPos + off + n) % n];
       var b = el("button", "oggetto " + (off === 0 ? "centro" : "lato"));
       b.type = "button";
-      b.appendChild(el("span", "forma " + r.forma));
+      var ic = el("span", "icona");
+      ic.innerHTML = ICONE[r.icona];
+      b.appendChild(ic);
       b.appendChild(el("span", "etichetta", r.testo));
       b.addEventListener("click", function () {
         if (off === 0) scegli(r.lettera, b);
@@ -318,7 +356,7 @@ function mostraRisultato() {
   schermata.appendChild(card);
   var riprova = el("button", "riprova", "RIPROVA");
   riprova.type = "button";
-  riprova.addEventListener("click", ricomincia);
+  riprova.addEventListener("click", function () { if (!stato.inTransizione) ricomincia(); });
   schermata.appendChild(riprova);
   totem.appendChild(schermata);
 }

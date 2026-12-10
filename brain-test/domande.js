@@ -1,17 +1,17 @@
 // Testi delle domande. Le lettere A-E corrispondono alle risposte nell'ordine scritto.
 // Ordine di visualizzazione (come nel Figma): oggetti, schede, valigia, superpotere.
 // "id" è la colonna del CSV/matrice: D1=schede, D2=valigia, D3=superpotere, D4=oggetti.
-// "tipo" decide la forma grafica: schede, slider (carte), cerchi, carosello.
+// "tipo" decide la veste grafica: schede, slider (carte), cerchi, carosello.
 var DOMANDE = [
   {
     id: "D4",
     testo: "Quale di questi oggetti ti rappresenta maggiormente?",
     tipo: "carosello",
     risposte: [
-      { lettera: "A", testo: "PC.", forma: "quadrato" },
-      { lettera: "B", testo: "Cassa.", forma: "cerchio" },
-      { lettera: "C", testo: "Agenda.", forma: "triangolo" },
-      { lettera: "D", testo: "Coltellino svizzero.", forma: "rombo" }
+      { lettera: "A", testo: "PC.", icona: "pc" },
+      { lettera: "B", testo: "Cassa.", icona: "cassa" },
+      { lettera: "C", testo: "Agenda.", icona: "agenda" },
+      { lettera: "D", testo: "Coltellino svizzero.", icona: "coltellino" }
     ]
   },
   {
