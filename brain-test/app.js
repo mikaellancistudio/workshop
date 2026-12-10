@@ -10,8 +10,8 @@ var ENTRATA_MS = 300; // quella che entra parte sfocata e si mette a fuoco (tota
 // Tutti i parametri da regolare sono qui (durate in ms, tempo totale ~2 secondi). Le altre transizioni restano con la sfocatura.
 var TRANSIZIONE_CARTELLA = {
   numeroMs: 150,      // il numero resta visibile questo tempo dopo la conferma, poi sfuma
-  aperturaMs: 600,    // apertura dello sportello (rotazione 3D con cerniera a sinistra)
-  angolo: 100,        // gradi di apertura dello sportello
+  aperturaMs: 600,    // apertura dello sportello (rotazione 3D attorno al bordo SUPERIORE: il bordo basso si alza verso chi guarda)
+  angolo: 100,        // gradi di apertura dello sportello (cerniera in alto, rotateX; oltre 90 lo sportello sparisce di taglio)
   prospettiva: 150,   // profondità 3D dell'apertura (in cqw: più piccolo = prospettiva più forte)
   zoomMs: 800,        // ingresso della telecamera (accelera)
   zoomScala: 16,      // ingrandimento finale verso il centro dell'apertura (12-20)
@@ -161,7 +161,7 @@ function transizioneCartella(schermata, btn, fine) {
     btn.classList.add("sportello");
     btn.style.transition = "transform " + T.aperturaMs + "ms ease-in-out";
     void btn.offsetWidth;
-    btn.style.transform = "perspective(" + T.prospettiva + "cqw) rotateY(-" + T.angolo + "deg)";
+    btn.style.transform = "perspective(" + T.prospettiva + "cqw) rotateX(" + T.angolo + "deg)";
   }, T.numeroMs);
   setTimeout(function () {
     schermata.style.transition = "transform " + T.zoomMs + "ms " + T.zoomCurva;

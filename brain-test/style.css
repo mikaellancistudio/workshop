@@ -48,7 +48,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 
 /* Transizione cartella -> valigia (tempi e zoom in app.js: TRANSIZIONE_CARTELLA) */
 .tr-cartella { transform-origin: 50cqw 96.9cqw; will-change: transform; }
-.cartella-btn.sportello { transform-origin: left center; backface-visibility: hidden; }
+.cartella-btn.sportello { transform-origin: center top; backface-visibility: hidden; }
 .cartella-interno {
   position: absolute; left: 18.4cqw; top: 75.35cqw; width: 63.1cqw; height: 43.2cqw; border-radius: 1cqw;
   background: radial-gradient(ellipse at 50% 50%, #111 0%, #111 35%, #050505 100%);

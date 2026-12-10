@@ -46,7 +46,7 @@ D3 (superpotere): un cerchio è sempre evidenziato (parte da A, giro circolare A
 in `costruisciCerchi` sono i punti dove collegare il sensore. Il tocco su un cerchio lo evidenzia e lo conferma.
 
 ## Transizione della cartella
-Dopo la conferma di D1 la cartella si apre come uno sportello (cerniera a sinistra), la telecamera ci entra dentro (zoom) e dal buio
+Dopo la conferma di D1 la cartella si apre come un coperchio da sopra (cerniera sul bordo superiore, la linguetta ruota insieme), la telecamera ci entra dentro (zoom) e dal buio
 compare la valigia: ~2 secondi, nessun input durante l'animazione. Funzione `transizioneCartella` in `app.js`; durate, angolo,
 prospettiva e zoom si regolano nelle costanti `TRANSIZIONE_CARTELLA` in cima al file. Gli stili sono in `style.css`
 (`.tr-cartella`, `.cartella-interno`, `.entra-buio`). Con `prefers-reduced-motion` si usa la sfocatura normale. Gli altri passaggi restano con la sfocatura.
