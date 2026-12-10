@@ -5,15 +5,13 @@
 //   e la vibrazione si ferma subito. Il livello di velocità resta "congelato" (le scie non cambiano
 //   forma) e riprende a muoversi quando il tempo riparte.
 // - Il "tempo" fermo è quello della simulazione (impulsi, luccichio, raffiche, rotazione automatica,
-//   oscillazione di volo, particelle del propulsore, moto dei cloni). La camera resta libera.
+//   oscillazione e ondeggiamento della levitazione, moto dei cloni). La camera resta libera.
 //   Le transizioni (alzarsi/abbassarsi, comparsa dei cloni, dissolvenza) usano il tempo reale, così
 //   attivare o togliere una casella funziona sempre e non resta nulla "a mezz'aria".
 // - Invisibilità + Clonazione: i cloni condividono i materiali, quindi si dissolvono insieme all'originale.
-// - Vola + Clonazione: si alza solo l'originale con il propulsore; i cloni hanno il loro moto.
+// - Vola + Clonazione: levita solo l'originale; i cloni hanno il loro moto.
 // - Tutto è ricalcolato ogni frame dai flag: nessuno stato residuo se si cambia casella in fretta.
 import * as THREE from 'three'
-import { createThruster } from './thruster.js'
-import { mulberry32 } from './common.js'
 
 const damp = (cur, target, tau, dt) => cur + (target - cur) * (1 - Math.exp(-dt / tau))
 const easeOutBack = (x) => { const c = 1.70158, u = x - 1; return 1 + (c + 1) * u * u * u + c * u * u }
@@ -32,7 +30,7 @@ const SLOTS = [
 export function createSuperpowers(ctx) {
   const { root, scene, camera, controls, shared, pulses, bloom, params } = ctx
 
-  // misure del cervello (per propulsore e posizione dei cloni)
+  // misure del cervello (per altezza di levitazione e posizione dei cloni)
   const box = new THREE.Box3().setFromObject(root)
   const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3())
   const R = Math.max(size.x, size.y, size.z) / 2
@@ -44,20 +42,11 @@ export function createSuperpowers(ctx) {
   let sp = 0                  // livello Supervelocità 0..1
   let fly = 0                 // livello di volo 0..1
   let flyT = 0                // fase di oscillazione (tempo simulato)
-  let thrT = 0                // tempo del propulsore (simulato)
   let uTime = 0, pNow = 0     // orologi simulati
   let fade = 1, fPhase = 0, fWait = 0
   let camK = 1                // distanza camera extra per i cloni
 
   const st = { simDt: 0, pulseNow: 0 }
-
-  // propulsore
-  const thr = createThruster(shared, mulberry32(777))
-  const thrGroup = new THREE.Group()
-  thr.group.position.set(center.x, box.min.y + 0.14 * R, center.z)
-  thrGroup.add(thr.group)
-  thrGroup.visible = false
-  scene.add(thrGroup)
 
   // cloni
   const cloneGroup = new THREE.Group()
@@ -190,19 +179,19 @@ export function createSuperpowers(ctx) {
     const ft = params.spFly ? 1 : 0
     fly = damp(fly, ft, ft ? 0.5 : 0.6, dt)
     if (fly < 0.001) fly = 0; else if (fly > 0.999) fly = 1
-    flyT += simDt; thrT += simDt * (1 + 0.5 * sp)
+    flyT += simDt
     const fe = fly * fly * (3 - 2 * fly)
     const vib = 0.004 * sp * ts   // vibrazione: ferma col tempo
     const w = rt * 1
     for (let i = 0; i < 6; i++) _j[i] = Math.sin(w * (71 + i * 23.7) + i * 1.9) * 0.7 + Math.sin(w * (113 + i * 17.3) + i) * 0.3
-    root.position.set(vib * _j[0], LIFT * fe + Math.sin(flyT * 1.6) * 0.035 * R * fe + vib * _j[1], vib * _j[2])
-    root.rotation.set(Math.sin(flyT * 0.9 + 1) * 0.04 * fe + vib * _j[3], vib * _j[4], Math.sin(flyT * 1.1) * 0.06 * fe + vib * _j[5])
+    // levitazione: sale (easing) e poi galleggia; onde lente con periodi diversi su ogni asse
+    const bob = Math.sin(flyT * 1.4) * 0.04 * R * fe                  // ~4.5 s
+    const tilt = (Math.sin(flyT * 0.83 + 1) * 0.05 + Math.sin(flyT * 0.37) * 0.015) * fe
+    const roll = (Math.sin(flyT * 0.61) * 0.055 + Math.sin(flyT * 0.29 + 2) * 0.015) * fe
+    const yaw = Math.sin(flyT * 0.47 + 0.5) * 0.035 * fe
+    root.position.set(vib * _j[0], LIFT * fe + bob + vib * _j[1], vib * _j[2])
+    root.rotation.set(tilt + vib * _j[3], yaw + vib * _j[4], roll + vib * _j[5])
     root.visible = vis
-    thrGroup.visible = vis && fly > 0.002
-    if (thrGroup.visible) {
-      thrGroup.position.copy(root.position); thrGroup.rotation.copy(root.rotation)
-      thr.update(thrT, fe, R * 1.1)
-    }
 
     // 4) CLONAZIONE
     updateClones(dt, simDt)
@@ -212,8 +201,8 @@ export function createSuperpowers(ctx) {
 
   function dispose() {
     for (const c of slots) if (c) removeClone(c)
-    scene.remove(cloneGroup, thrGroup)
-    thr.dispose(); ringTex.dispose()
+    scene.remove(cloneGroup)
+    ringTex.dispose()
   }
 
   return { update, dispose }
