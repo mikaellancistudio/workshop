@@ -44,6 +44,7 @@ fanno lo stesso: un passo per gesto (pausa 250 ms, `passoRotella` in `app.js`), 
 Invio/Spazio = conferma. D4 (oggetti): scorre il carosello, conferma l'oggetto centrale. D2 (valigia): come prima.
 D3 (superpotere): un cerchio è sempre evidenziato (parte da A, giro circolare A-E); `muoviSelezione` e `confermaSelezione`
 in `costruisciCerchi` sono i punti dove collegare il sensore. Il tocco su un cerchio lo evidenzia e lo conferma.
+I 5 cerchi formano un pentagono regolare centrato nell'area (diametro 30, raggio 30,07, lato 35,35 cqw: stessa distanza tra tutti i vicini, anche col cerchio evidenziato a scala 1,12). Le posizioni sono in `style.css` (`.cerchi .opzione:nth-child(n)`), calcolate dal raggio.
 
 ## Schede sparse e transizione D1 -> D2
 Più il numero sale, più compaiono schede (finestre retro con bordo e barra blu) sparse nella pagina, dietro il numero: 0 a 0, fino a 24 a 50
