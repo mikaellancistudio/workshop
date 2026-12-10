@@ -140,11 +140,12 @@ window.addEventListener("cervello3d-pronto", function () {
 
 // ---- Ritocco "reference estetica" (decorativo: aria-hidden, nessun input; si spegne con la classe ref-estetica) ----
 // Microtesti HUD ai bordi della schermata di domanda: solo etichette tecniche e numeri.
-function decoraHud(schermata, n) {
+// "testi" (4 etichette) è facoltativo: idle e risultato usano i loro.
+function decoraHud(schermata, n, testi) {
   var hud = el("div", "deco hud");
   hud.setAttribute("aria-hidden", "true");
   var sigla = "0x" + (0x2F + n).toString(16).toUpperCase();
-  ["BRAIN-TEST // Q" + n + "/" + DOMANDE.length, "SYS " + sigla, "N 44.0634 E 12.5698", "SEQ " + ("000" + n).slice(-4)].forEach(function (t) {
+  (testi || ["BRAIN-TEST // Q" + n + "/" + DOMANDE.length, "SYS " + sigla, "N 44.0634 E 12.5698", "SEQ " + ("000" + n).slice(-4)]).forEach(function (t) {
     hud.appendChild(el("span", null, t));
   });
   schermata.appendChild(hud);
@@ -168,12 +169,28 @@ function decoraTema(schermata, n) {
   var sotto = el("span", "deco tm-sotto", "<IN ATTESA...>");
   sotto.setAttribute("aria-hidden", "true");
   schermata.appendChild(sotto);
+  creaBanda(schermata);
+}
+function creaBanda(schermata) {
   var banda = el("div", "deco tm-banda");
   banda.setAttribute("aria-hidden", "true");
   var testo = BANDA_ETICHETTE.join(" ") + " ";
   var pista = el("span", "tm-pista", testo + testo + testo + testo); // il testo si ripete: la pista scorre di metà e riparte senza stacco
   banda.appendChild(pista);
   schermata.appendChild(banda);
+}
+// Cornice delle schermate idle e risultato: stessa barra in alto, tessera, microtesti e banda delle domande (nell'idle in versione scura).
+// "tessera" = testo della tessera del contatore; "hud" = i 4 microtesti.
+function decoraCornice(schermata, tessera, hud) {
+  var barra = el("div", "deco tm-barra");
+  barra.setAttribute("aria-hidden", "true");
+  barra.appendChild(el("b", null, "BRAIN TEST"));
+  schermata.appendChild(barra);
+  var t = el("div", "deco tm-tessera", tessera);
+  t.setAttribute("aria-hidden", "true");
+  schermata.appendChild(t);
+  decoraHud(schermata, 0, hud);
+  creaBanda(schermata);
 }
 
 // Riquadro a quattro angoli (mirino) attorno all'elemento attivo, con coordinate numeriche deterministiche.
@@ -271,6 +288,7 @@ function mostraIdle() {
   freccia.innerHTML =
     '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8v66M14 44l36 38 36-38" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   schermata.appendChild(freccia);
+  decoraCornice(schermata, "0/" + DOMANDE.length, ["BRAIN-TEST // IDLE", "SYS 0x2F", "N 44.0634 E 12.5698", "SEQ 0000"]);
   totem.appendChild(schermata);
   montaCervello(cervello, CERVELLO3D.paletteIdle, [cervello]); // dopo l'inserimento nella pagina: serve la misura della zona
 }
@@ -826,6 +844,7 @@ function mostraRisultato() {
   riprova.type = "button";
   riprova.addEventListener("click", function () { if (!stato.inTransizione) ricomincia(); });
   schermata.appendChild(riprova);
+  decoraCornice(schermata, DOMANDE.length + "/" + DOMANDE.length, ["BRAIN-TEST // RISULTATO", "SYS 0x34", "N 44.0634 E 12.5698", "SEQ " + ("000" + (DOMANDE.length + 1)).slice(-4)]);
   totem.appendChild(schermata);
   // Con il 3D lo sfondo diventa il colore dell'archetipo scurito e i fili prendono la sua tinta (paletteArchetipo, dati/archetipi.js)
   montaCervello(cervello, paletteArchetipo(errore ? "" : nome), [zona, card]);

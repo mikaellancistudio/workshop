@@ -114,4 +114,6 @@ Per tornare indietro basta cambiare `TEMA_UI` in `"base"`, nessun revert.
 - **Sfondo a quadrati**: maschera SVG 14x14 in `style.css` (un tile che si ripete), colore dalla variabile `--tv-pixel`.
 - **Banda in basso**: solo etichette tecniche (`BANDA_ETICHETTE` in `app.js`), giro completo in `--tv-banda-ms` (90 s); ferma con `prefers-reduced-motion`.
 - D2: le carte usano `SLIDER_COLORI_VV` (grigio -> bianco, rosso -> verde, rosso scuro -> viola) quando il tema e' verde-viola.
-
+- **Idle e risultato** hanno la stessa cornice delle domande (`decoraCornice` in `app.js`): barra "BRAIN TEST", tessera ("0/4" nell'idle, "4/4" nel risultato), microtesti agli angoli, banda scorrevole,
+  font Manrope/Roboto Mono. L'idle resta scuro (#04051a, 3D e scritte bianche) con barra nera e tessera verde; il risultato ha lo sfondo lavanda a quadrati pixel attorno alla carta (stessa carta,
+  stessi colori per archetipo) e RIPROVA verde con freccia, angoli 0. Con `TEMA_UI = "base"` o `REF_ESTETICA = false` queste due schermate tornano come prima.

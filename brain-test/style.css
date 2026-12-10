@@ -258,11 +258,11 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 }
 
 /* Barra in alto: etichetta, tessera nera col contatore (numero verde), microtesti HUD a destra */
-.tm-barra, .tm-tag, .tm-passi, .tm-sotto, .tm-banda, .tm-avanti, .finestra s, .finestra em, .finestra-nera { display: none; }
+.tm-barra, .tm-tag, .tm-passi, .tm-sotto, .tm-banda, .tm-tessera, .tm-avanti, .finestra s, .finestra em, .finestra-nera { display: none; }
 .ref-estetica.tema-vv .tm-barra { display: flex; position: absolute; left: 0; top: 0; width: 100%; height: 10cqw; z-index: 4; align-items: center; padding-left: 3cqw;
   background: var(--tv-bianco); border-bottom: .2cqw solid var(--tv-nero); }
 .tm-barra b { font-weight: 800; font-size: 3.6cqw; letter-spacing: .01em; }
-.ref-estetica.tema-vv .progresso { position: absolute; left: 50%; top: 1.7cqw; transform: translateX(-50%); z-index: 140; margin: 0;
+.ref-estetica.tema-vv .progresso, .ref-estetica.tema-vv .tm-tessera { display: block; position: absolute; left: 50%; top: 1.7cqw; transform: translateX(-50%); z-index: 140; margin: 0;
   background: var(--tv-nero); color: var(--tv-verde); font: 700 3.8cqw/1 var(--tv-mono); letter-spacing: .06em; padding: 1.3cqw 2cqw; }
 .ref-estetica.tema-vv .hud span:nth-child(1) { left: auto; right: 3cqw; top: 2cqw; }
 .ref-estetica.tema-vv .hud span:nth-child(2) { right: 3cqw; top: 5cqw; }
@@ -326,4 +326,35 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 /* D2: le carte arrivano fino in fondo, i microtesti in basso si nascondono */
 .ref-estetica.tema-vv .schermata:has(.risposte.slider) .hud span:nth-child(n+3) { display: none; }
 /* Tema "base": i pezzi nuovi non si vedono (la regola .ref-estetica .deco li accenderebbe) */
-.ref-estetica:not(.tema-vv) :is(.tm-barra, .tm-tag, .tm-passi, .tm-sotto, .tm-banda) { display: none; }
+.ref-estetica:not(.tema-vv) :is(.tm-barra, .tm-tag, .tm-passi, .tm-sotto, .tm-banda, .tm-tessera) { display: none; }
+
+/* ---- Cornice uguale anche in idle e risultato (tema verde-viola) ---- */
+#totem.tema-vv { background: var(--tv-sfondo); } /* tra una schermata e l'altra non compare il grigio */
+.tema-vv .schermata.idle, .tema-vv .schermata.risultato { font-family: var(--tv-sans); }
+.tema-vv .idle-titolo { font-weight: 800; letter-spacing: 0.02em; }
+.tema-vv .idle-sotto { font-family: var(--tv-mono); font-weight: 500; letter-spacing: .08em; }
+.ref-estetica.tema-vv .idle { padding-bottom: 12cqw; }
+/* Versione scura della cornice (idle): barra nera, testo bianco, tessera verde con numero nero, microtesti chiari */
+.ref-estetica.tema-vv .idle .tm-barra { background: var(--tv-nero); color: var(--tv-bianco); border-bottom-color: var(--tv-verde); }
+.ref-estetica.tema-vv .idle .tm-tessera { background: var(--tv-verde); color: var(--tv-nero); }
+.ref-estetica.tema-vv .idle .hud span { color: var(--tv-bianco); opacity: .65; }
+.ref-estetica.tema-vv .idle .tm-banda { border-top: .2cqw solid var(--tv-verde); }
+.tema-vv .idle .cervello { z-index: 0; }
+.tm-tessera { margin: 0; }
+
+/* Risultato: sfondo lavanda a quadrati pixel, barra e banda; la carta resta com'è (stessa dimensione, colori per archetipo) */
+.tema-vv .schermata.risultato { background: var(--tv-sfondo); isolation: isolate; }
+.ref-estetica.tema-vv .schermata.risultato::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--tv-pixel);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h-1zM3 0h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100.8cqw 100.8cqw repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h-1zM3 0h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100.8cqw 100.8cqw repeat;
+}
+.ref-estetica.tema-vv .schermata.risultato { padding-top: 14cqw; }
+.tema-vv .nome { font-weight: 800; }
+.tema-vv .descrizione { font-weight: 600; }
+/* RIPROVA nello stile dei pulsanti nuovi: rettangolare angoli 0, freccia, verde con testo nero; premuto viola */
+.tema-vv .riprova { display: flex; align-items: center; justify-content: center; gap: 2cqw; width: auto; min-width: 30cqw; padding: 0 4.6cqw; height: 8.6cqw;
+  background: var(--tv-verde); color: var(--tv-nero); border-radius: 0; font: 500 3.4cqw/1 var(--tv-mono); letter-spacing: .04em; z-index: 2; }
+.tema-vv .riprova::after { content: ""; width: 0; height: 0; border: 1cqw solid transparent; border-left: 1.7cqw solid currentColor; border-right: 0; }
+.tema-vv .riprova:active { background: var(--tv-viola); color: var(--tv-bianco); }
+/* Tema "base": idle e risultato restano come prima (niente microtesti nuovi) */
+.ref-estetica:not(.tema-vv) :is(.idle, .risultato) .hud { display: none; }
