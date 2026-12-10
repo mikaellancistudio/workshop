@@ -125,5 +125,34 @@ ctx.provaOverride = vm.runInContext("(function(){ ARCHETIPI.Nerd.palette3d = { a
 if (ctx.provaOverride.a !== "#123456" || ctx.provaOverride.b !== pal[6].b) ko("override palette3d non funziona");
 else console.log("Override palette3d: ok");
 
+// Interprete della scheda (arduino.js): righe finte -> scatti e clic. Il sensore di distanza ("dist") deve essere ignorato.
+{
+  const vmA = vm.createContext({});
+  vm.runInContext(fs.readFileSync(path.join(radice, "arduino.js"), "utf8"), vmA);
+  const A = vm.runInContext("Arduino", vmA);
+  const prova = (nome, cfg, righe, atteso) => {
+    const it = A.creaInterprete(cfg);
+    const ev = [];
+    righe.forEach((r, i) => it.ingresso(A.leggiRiga(r[0]), r[1] === undefined ? i * 100 : r[1]).forEach((e) => ev.push(e)));
+    const out = ev.map((e) => e.tipo === "scatto" ? "s" + e.passo : e.tipo === "clic" ? "c" : "R").join(" ");
+    if (out !== atteso) ko("arduino " + nome + ": ottenuto [" + out + "] atteso [" + atteso + "]");
+    return ev;
+  };
+  prova("prima lettura senza scatti", {}, [["enc:100,btn:0,clk:5"]], "");
+  prova("scatti con segno", {}, [["enc:0,btn:0,clk:0"], ["enc:1,btn:0,clk:0"], ["enc:-1,btn:0,clk:0"]], "s1 s-2");
+  prova("clic = aumento di clk", {}, [["enc:0,btn:0,clk:0"], ["enc:0,btn:1,clk:1"], ["enc:0,btn:1,clk:1"], ["enc:0,btn:0,clk:1"]], "c");
+  prova("btn da solo non e' un clic", {}, [["enc:0,btn:0,clk:0"], ["enc:0,btn:1,clk:0"]], "");
+  prova("riavvio scheda (clk scende)", {}, [["enc:40,btn:0,clk:7"], ["enc:0,btn:0,clk:0"], ["enc:1,btn:0,clk:0"]], "R s1");
+  prova("salto maggiore di 50", {}, [["enc:0,btn:0,clk:0"], ["enc:80,btn:0,clk:0"], ["enc:81,btn:0,clk:0"]], "R s1");
+  prova("salto di esattamente 50 e' valido", {}, [["enc:0,btn:0,clk:0"], ["enc:50,btn:0,clk:0"]], "s50");
+  prova("inversione", { invertiEncoder: true }, [["enc:0,btn:0,clk:0"], ["enc:2,btn:0,clk:0"]], "s-2");
+  prova("dist ignorata", {}, [["dist:34.2"], ["enc:0,btn:0,clk:0,dist:-1"], ["enc:1,btn:0,clk:0,dist:20.5"]], "s1");
+  prova("righe di commento e rumore", {}, [["# brain_test firmware"], ["enc:0,btn:0,clk:0"], ["enc:abc,x"], ["enc:1,btn:0,clk:0"]], "s1");
+  const lenta = prova("velocita", {}, [["enc:0,clk:0", 0], ["enc:1,clk:0", 500], ["enc:2,clk:0", 2000]], "s1 s1");
+  const veloce = prova("velocita", {}, Array.from({ length: 11 }, (_, i) => ["enc:" + i + ",clk:0", i * 50]), "s1 s1 s1 s1 s1 s1 s1 s1 s1 s1");
+  if (lenta[1].velocita !== 1 || veloce[9].velocita !== 10) ko("arduino: velocita scatti/secondo sbagliata (" + lenta[1].velocita + "," + veloce[9].velocita + ")");
+  console.log("Interprete scheda (arduino.js): " + (errori === 0 ? "ok" : "CON ERRORI"));
+}
+
 console.log(errori === 0 ? "ESITO: TUTTO OK" : "ESITO: " + errori + " PROBLEMI");
 process.exit(errori === 0 ? 0 : 1);

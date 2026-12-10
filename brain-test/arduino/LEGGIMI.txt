@@ -1,0 +1,64 @@
+BRAIN TEST - COLLEGARE LA ROTELLA (ARDUINO NANO + ENCODER)
+
+La rotella del totem e' un encoder EC11 collegato a un Arduino Nano via USB.
+Girare = scegliere, premere = confermare.
+Sensore di distanza: non usato per ora (si potra' aggiungere dal Playbook: Trig D2, Echo D3).
+
+1. COLLEGAMENTI (foro per foro)
+
+   Encoder EC11        Arduino Nano
+   -----------------   -----------------------------
+   A                   D5
+   B                   D6
+   C (pin centrale)    GND
+   Pulsante (un capo)  A0
+   Pulsante (l'altro)  GND
+
+   Niente 5V: l'encoder non ne ha bisogno (usa le resistenze interne della scheda).
+   Se gira "al contrario" non serve scambiare i fili: vedi il punto 6.
+
+2. CARICARE LO SKETCH (solo la prima volta, per un Nano nuovo)
+
+   - Apri Arduino IDE e il file arduino/brain_test/brain_test.ino
+     (la cartella deve chiamarsi come lo sketch: brain_test).
+   - Strumenti > Scheda > Arduino Nano.
+   - Se il caricamento fallisce: Strumenti > Processore > ATmega328P (Old Bootloader).
+   - Strumenti > Porta: scegli quella del Nano. Premi Carica.
+   - Molti Nano usano il chip CH340: su Windows puo' servire il suo driver
+     (cerca "CH340 driver" sul sito del produttore, WCH: wch-ic.com).
+   - Usa un cavo USB che trasmette anche i dati (alcuni cavi caricano soltanto).
+
+3. IMPORTANTE: CHIUDI IL MONITOR SERIALE
+
+   La porta si usa da un programma alla volta. Prima di aprire il sito chiudi il
+   Monitor seriale di Arduino IDE (e ogni altro programma che usa la scheda).
+
+4. COLLEGARSI DAL SITO
+
+   - Apri il sito con Chrome o Edge (Firefox e Safari non hanno Web Serial:
+     il sito scrive "Apri in Chrome o Edge" e funziona solo con la tastiera).
+   - Nella schermata iniziale premi CONNETTI SCHEDA (oppure il tasto C)
+     e scegli la porta del Nano. Compare "SCHEDA ● collegata".
+   - Dopo un ricaricamento della pagina il sito si ricollega da solo alla scheda
+     gia' autorizzata. La prima volta serve il clic: lo richiede il browser.
+   - Se il cavo si stacca il sito scrive che la scheda e' scollegata e riprova da solo.
+
+5. PROVARE SENZA SCHEDA
+
+   Apri il sito con ?sim=1 (esempio: .../?sim=1) oppure premi S.
+   Compare "SCHEDA ● in simulazione". Tasti in simulazione:
+   . = scatto avanti    , = scatto indietro    X = clic
+   Tasto D = pannello con i valori letti (enc, clk, btn): utile per la messa a punto.
+
+6. REGOLARE
+
+   Tutto e' in dati/arduino.js:
+   - invertiEncoder: true se girando in senso orario va all'indietro;
+   - scattiPerPasso...: quanti scatti servono per spostare la scelta di un posto;
+   - accelerazioneNumero: nella domanda del numero, girando in fretta si salta di piu'.
+
+COSA FA LA ROTELLA
+   Schermata iniziale: scatto o clic = inizia.
+   Numero (D1): scatto = +1/-1 (veloce = +3/-3), clic = conferma.
+   Valigia (D2), Superpoteri (D3), Oggetti (D4): scatto = sposta, clic = conferma.
+   Risultato: clic = RIPROVA.

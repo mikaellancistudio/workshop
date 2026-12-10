@@ -120,3 +120,13 @@ Per tornare indietro basta cambiare `TEMA_UI` in `"base"`, nessun revert.
 - **Caricamento del 3D**: il cervello SVG è visibile subito (idle e carta); quando il 3D è pronto il canvas compare in dissolvenza (~400 ms, classi `con-3d`/`subito` in `style.css`, `segnaCon3d` in `app.js`),
   nella stessa zona. Finché il 3D si carica c'è il microtesto `<CARICAMENTO...>` nella cornice; sparisce al "pronto" o all'errore (evento `cervello3d-errore`). Se WebGL manca o il modello non si scarica resta l'SVG definitivo.
 
+
+## Arduino (rotella)
+
+La rotella del totem e' un encoder EC11 su un Arduino Nano, letto dal browser con Web Serial (solo Chrome o Edge). Il sensore di distanza per ora non e' usato.
+
+- `arduino.js` (collegamento seriale, interprete scatti/clic, simulatore, pulsante CONNETTI SCHEDA, pannello D) e `dati/arduino.js` (parametri: inversione, scatti per passo, accelerazione del numero).
+- Le regole dell'interazione stanno in un solo punto di `app.js`, il blocco "REGOLE DELLA ROTELLA". Idle: scatto o clic avvia. D1: scatto +/-1 (veloce x3), clic conferma. D2, D3, D4: scatto sposta, clic conferma. Risultato: clic = RIPROVA. Tastiera e rotellina del mouse funzionano come prima.
+- Tasti: C connetti, S simulazione (anche `?sim=1`), D pannello dei valori; in simulazione `.` e `,` = scatto, `X` = clic.
+- Sketch e istruzioni di collegamento: `arduino/brain_test/brain_test.ino` e `arduino/LEGGIMI.txt` (la cartella `arduino` e' in `.assetsignore`: non va online).
+- Provato solo con simulazione e righe finte: non con la scheda vera.

@@ -87,6 +87,44 @@ document.addEventListener("keydown", function (e) {
   }
 });
 
+// ============================================================================================================
+// REGOLE DELLA ROTELLA (encoder Arduino): l'UNICO punto dove si decide cosa fanno scatti e clic. Tastiera e mouse restano com'erano.
+//   Idle ........ scatto o clic = avvia il test (come Invio / ArrowDown)
+//   D1 numero ... scatto = +1 / -1 (girando a piu' di accelerazioneNumero.scattiAlSecondo scatti/s ogni scatto vale il moltiplicatore); clic = conferma
+//   D2 valigia .. scatto = carta successiva / precedente; clic = conferma la carta al centro
+//   D3 cerchi ... scatto = cerchio successivo / precedente (giro circolare); clic = conferma l'evidenziato
+//   D4 oggetti .. scatto = oggetto successivo / precedente; clic = conferma l'oggetto al centro
+//   Risultato ... clic = RIPROVA
+// Ogni domanda si registra con registraManopola({ area, scattiPerPasso, passo(n, velocita), clic() }).
+// I parametri (quanti scatti per passo, accelerazione) sono in dati/arduino.js.
+// Anti-doppio-input: durante le transizioni e subito dopo un cambio schermata (stato.accettaDa) la rotella e' ignorata.
+// ============================================================================================================
+function configRotella(chiave, predefinito) {
+  var c = typeof ARDUINO_CONFIG !== "undefined" ? ARDUINO_CONFIG : null;
+  return c && c[chiave] !== undefined ? c[chiave] : predefinito;
+}
+function registraManopola(m) { m.acc = 0; stato.manopola = m; }
+function rotellaLibera() { return !stato.inTransizione && !stato.bloccato && Date.now() >= stato.accettaDa; }
+if (window.Arduino) {
+  Arduino.on("scatto", function (e) {
+    if (stato.fase === "idle") { avviaTest(); return; }
+    var m = stato.manopola;
+    if (!m || !m.area.isConnected || !m.passo || !rotellaLibera()) return;
+    m.acc += e.passo;
+    var per = Math.max(1, m.scattiPerPasso || 1);
+    var passi = m.acc > 0 ? Math.floor(m.acc / per) : Math.ceil(m.acc / per);
+    if (!passi) return;
+    m.acc -= passi * per;
+    m.passo(passi, e.velocita);
+  });
+  Arduino.on("clic", function () {
+    if (stato.fase === "idle") { avviaTest(); return; }
+    var m = stato.manopola;
+    if (!m || !m.area.isConnected || !m.clic || !rotellaLibera()) return;
+    m.clic();
+  });
+}
+
 function riduceMovimento() {
   return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
@@ -287,6 +325,7 @@ function creaFinestre(schermata) {
 
 function mostraIdle() {
   totem.innerHTML = "";
+  stato.manopola = null;
   if (window.Cervello3D) window.Cervello3D.fermaAnimazione();
   var schermata = el("section", "schermata idle");
   var cervello = el("div", "cervello");
@@ -301,6 +340,7 @@ function mostraIdle() {
     '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8v66M14 44l36 38 36-38" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   schermata.appendChild(freccia);
   decoraCornice(schermata, "0/" + DOMANDE.length, ["BRAIN-TEST // IDLE", "SYS 0x2F", "N 44.0634 E 12.5698", "SEQ 0000"]);
+  if (window.Arduino && Arduino.montaControlli) Arduino.montaControlli(schermata); // CONNETTI SCHEDA / SCHEDA ● (arduino.js)
   totem.appendChild(schermata);
   montaCervello(cervello, CERVELLO3D.paletteIdle, [cervello]); // dopo l'inserimento nella pagina: serve la misura della zona
 }
@@ -317,6 +357,7 @@ function mostraDomanda() {
   var area = el("div", "risposte " + d.tipo);
   schermata.appendChild(area);
   totem.appendChild(schermata);
+  stato.manopola = null;
   if (d.tipo === "numero") costruisciNumero(area, d);
   else if (d.tipo === "carosello") costruisciCarosello(area, d);
   else if (d.tipo === "slider") costruisciSlider(area, d);
@@ -405,6 +446,13 @@ function costruisciNumero(area, d) {
     if (stato.bloccato) return;
     scegli(letteraDaValore(d.fasce, valore), btn, transizioneNumero);
   }
+  var acc = configRotella("accelerazioneNumero", { scattiAlSecondo: 8, moltiplicatore: 3 });
+  registraManopola({
+    area: area,
+    scattiPerPasso: configRotella("scattiPerUnitaNumero", 1),
+    passo: function (n, vel) { cambiaValore(n * (vel > acc.scattiAlSecondo ? acc.moltiplicatore : 1)); },
+    clic: conferma
+  });
   // Per tastiera/tecnologie assistive (detail 0); mouse e touch passano da pointerup.
   btn.addEventListener("click", function (e) { if (e.detail === 0) conferma(); });
 
@@ -512,6 +560,12 @@ function costruisciCerchi(area, d) {
   }
 
   mostraSelezione();
+  registraManopola({
+    area: area,
+    scattiPerPasso: configRotella("scattiPerPassoSuperpoteri", 1),
+    passo: function (k) { for (var i = 0; i < Math.abs(k); i++) muoviSelezione(k > 0 ? 1 : -1); },
+    clic: confermaSelezione
+  });
 
   // Rotellina e tastiera sono sul documento: si tolgono da sole quando la domanda non c'è più.
   function attivo() {
@@ -634,6 +688,12 @@ function costruisciCarosello(area, d) {
     var centro = scena.querySelector(".oggetto.centro");
     if (centro) scegli(d.risposte[stato.caroselloPos].lettera, centro);
   }
+  registraManopola({
+    area: area,
+    scattiPerPasso: configRotella("scattiPerPassoOggetti", 1),
+    passo: function (k) { for (var i = 0; i < Math.abs(k); i++) scorri(k > 0 ? 1 : -1); },
+    clic: confermaCentro
+  });
   function attivo() {
     if (area.isConnected) return true;
     document.removeEventListener("wheel", suRotella);
@@ -739,6 +799,12 @@ function costruisciSlider(area, d) {
     else vai(i);
   }
 
+  registraManopola({
+    area: area,
+    scattiPerPasso: configRotella("scattiPerPassoValigia", 1),
+    passo: function (k) { for (var i = 0; i < Math.abs(k); i++) vai(pos + (k > 0 ? 1 : -1)); },
+    clic: conferma
+  });
   d.risposte.forEach(function (r, i) {
     var b = el("button", "carta", r.testo);
     b.type = "button";
@@ -856,6 +922,7 @@ function mostraRisultato() {
   riprova.type = "button";
   riprova.addEventListener("click", function () { if (!stato.inTransizione) ricomincia(); });
   schermata.appendChild(riprova);
+  registraManopola({ area: riprova, clic: function () { if (!stato.inTransizione) ricomincia(); } }); // la rotella: clic = RIPROVA
   decoraCornice(schermata, DOMANDE.length + "/" + DOMANDE.length, ["BRAIN-TEST // RISULTATO", "SYS 0x34", "N 44.0634 E 12.5698", "SEQ " + ("000" + (DOMANDE.length + 1)).slice(-4)]);
   totem.appendChild(schermata);
   // Con il 3D lo sfondo diventa il colore dell'archetipo scurito e i fili prendono la sua tinta (paletteArchetipo, dati/archetipi.js)

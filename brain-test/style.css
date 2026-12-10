@@ -375,3 +375,15 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 @media (prefers-reduced-motion: reduce) { .ref-estetica.tema-vv.carica-3d .tm-carica { animation: none; } }
 .ref-estetica:not(.tema-vv) .tm-carica { display: none; }
 .ref-estetica.tema-vv:not(.carica-3d) .tm-carica { display: none; }
+
+/* ---- Scheda Arduino: pulsante CONNETTI SCHEDA, indicatore SCHEDA e pannello dei valori (arduino.js) ---- */
+.ard-controlli { position: absolute; left: 7cqw; top: 17cqw; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 1.2cqw; font-family: "Roboto Mono", ui-monospace, monospace; color: #fff; }
+.ard-connetti { font: inherit; font-size: 1.9cqw; letter-spacing: .12em; color: var(--tv-verde, #43d46b); background: rgba(0, 0, 0, .35); border: .25cqw solid currentColor; border-radius: 0; padding: 1.1cqw 2.2cqw; opacity: .6; cursor: pointer; }
+.ard-connetti:hover, .ard-connetti:focus-visible { opacity: 1; }
+.ard-indicatore { font-size: 1.8cqw; letter-spacing: .1em; opacity: .6; text-transform: none; }
+.ard-controlli[data-stato="collegata"] .ard-indicatore, .ard-controlli[data-stato="simulazione"] .ard-indicatore { color: var(--tv-verde, #43d46b); opacity: .9; }
+.ard-messaggio { font-size: 1.8cqw; letter-spacing: .06em; opacity: .75; max-width: 60cqw; }
+.ard-controlli[hidden], .ard-controlli [hidden] { display: none; }
+.ard-pannello { position: fixed; right: 8px; bottom: 8px; z-index: 50; background: rgba(0, 0, 0, .8); color: #7dffa8; font: 12px/1.4 "Roboto Mono", ui-monospace, monospace; padding: 8px 10px; border: 1px solid #43d46b; pointer-events: none; }
+.ard-pannello[hidden] { display: none; }
+.ard-pannello pre { margin: 0; font: inherit; }
