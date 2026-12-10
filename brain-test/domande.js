@@ -8,10 +8,10 @@ var DOMANDE = [
     testo: "Quale di questi oggetti ti rappresenta maggiormente?",
     tipo: "carosello",
     risposte: [
-      { lettera: "A", testo: "PC.", icona: "pc" },
-      { lettera: "B", testo: "Cassa.", icona: "cassa" },
-      { lettera: "C", testo: "Agenda.", icona: "agenda" },
-      { lettera: "D", testo: "Coltellino svizzero.", icona: "coltellino" }
+      { lettera: "A", testo: "PC", icona: "pc" },
+      { lettera: "B", testo: "Cassa", icona: "cassa" },
+      { lettera: "C", testo: "Agenda", icona: "agenda" },
+      { lettera: "D", testo: "Coltellino svizzero", icona: "coltellino" }
     ]
   },
   {
@@ -36,11 +36,11 @@ var DOMANDE = [
     testo: "Come prepari la valigia prima di partire?",
     tipo: "slider",
     risposte: [
-      { lettera: "A", testo: "Preparo tutto qualche giorno prima." },
-      { lettera: "B", testo: "Butto dentro quello che capita." },
-      { lettera: "C", testo: "Porto il minimo indispensabile." },
-      { lettera: "D", testo: "Aspetto l'ultimo momento." },
-      { lettera: "E", testo: "Un outfit per ogni occasione." }
+      { lettera: "A", testo: "Preparo tutto qualche giorno prima" },
+      { lettera: "B", testo: "Butto dentro quello che capita" },
+      { lettera: "C", testo: "Porto il minimo indispensabile" },
+      { lettera: "D", testo: "Aspetto l'ultimo momento" },
+      { lettera: "E", testo: "Un outfit per ogni occasione" }
     ]
   },
   {
@@ -48,11 +48,11 @@ var DOMANDE = [
     testo: "Se potessi avere un superpotere, quale sceglieresti?",
     tipo: "cerchi",
     risposte: [
-      { lettera: "A", testo: "Fermare il tempo." },
-      { lettera: "B", testo: "Volare." },
-      { lettera: "C", testo: "Attraversare i muri." },
-      { lettera: "D", testo: "Clonarmi." },
-      { lettera: "E", testo: "La supervelocità." }
+      { lettera: "A", testo: "Fermare il tempo" },
+      { lettera: "B", testo: "Volare" },
+      { lettera: "C", testo: "Attraversare i muri" },
+      { lettera: "D", testo: "Clonarmi" },
+      { lettera: "E", testo: "La supervelocità" }
     ]
   }
 ];
