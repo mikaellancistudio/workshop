@@ -10,7 +10,7 @@ var ARCHETIPI = {
   Creativo:     { colore: "#FFD166" },
   Ribelle:      { colore: "#FF7A59" },
   Caotico:      { colore: "#B084F5" },
-  Minimalista:  { colore: "#E4E4E4" },
+  Minimalista:  { colore: "#CFCFCF" },
   Nerd:         { colore: "#4FD1C5" },
   Impulsivo:    { colore: "#FFB36B" },
   Presentatore: { colore: "#8FA8FF" },
