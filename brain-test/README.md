@@ -62,11 +62,13 @@ Il codice è `costruisciSlider` in `app.js`; posizioni e colori delle carte sono
   Durante la transizione le risposte sono bloccate; con `prefers-reduced-motion` il cambio è istantaneo.
 - Nella domanda degli oggetti ogni risposta ha un campo `icona` (pc, cassa, agenda, coltellino) con icona SVG a linee in `ICONE` (`app.js`).
 
-## Colori degli archetipi
-Nella carta finale la zona alta (col cervello) ha un colore diverso per archetipo; la zona bassa resta bianca.
-I colori stanno in `dati/archetipi.js` (campo `colore` di ogni archetipo, formato `#RRGGBB`): cambia solo quello.
-Se un archetipo non ha colore si usa un grigio chiaro. Nello stesso file c'è spazio (commentato) per i campi futuri
-del modello 3D del cervello. `node strumenti/verifica.cjs` controlla che tutti e 10 abbiano un colore, tutti diversi.
+## Nomi, descrizioni e colori degli archetipi
+Nella carta finale la zona alta (col cervello) ha un colore diverso per archetipo; la zona bassa è bianca con nome e descrizione.
+Tutto sta in `dati/archetipi.js`: per ogni archetipo `nome` (mostrato a schermo), `descrizione` e `colore` (`#RRGGBB`).
+La **chiave** è il nome usato dalla matrice/CSV, che resta quello vecchio (Studioso, Nerd, Presentatore): oggi a schermo sono
+Secchione, Smanettone, Performer. Non cambiare le chiavi. Se manca il nome si mostra quello della matrice, se manca la descrizione
+nessun testo, se manca il colore un grigio chiaro. Nello stesso file c'è spazio (commentato) per i campi futuri del modello 3D.
+`node strumenti/verifica.cjs` controlla che tutti e 10 abbiano nome, descrizione e colore, e che nomi e colori siano tutti diversi.
 
 ## File
 - `index.html`, `style.css`, `app.js` (schermate), `domande.js`, `logica.js` (calcolo), `dati/matrice.js` (generato), `dati/archetipi.js` (colori)

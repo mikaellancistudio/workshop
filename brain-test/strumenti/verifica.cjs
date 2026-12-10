@@ -89,15 +89,25 @@ if (nonRaggiungibili.length) ko("lettere D1 non raggiungibili: " + nonRaggiungib
 try { ctx.calcolaRisultato(["Z","A","A","A"]); ko("nessun errore per combinazione mancante"); }
 catch (e) { console.log("Combinazione mancante -> errore chiaro: " + e.message); }
 
-// Colori degli archetipi: tutti e 10 presenti, formato #RRGGBB, tutti diversi.
+// Nomi, descrizioni e colori degli archetipi (chiavi = nomi della matrice, invariati).
 vm.runInContext(fs.readFileSync(path.join(radice, "dati", "archetipi.js"), "utf8"), ctx);
-const colori = ARCH.map((a) => { ctx.nomeArch = a; return vm.runInContext("ARCHETIPI[nomeArch] && ARCHETIPI[nomeArch].colore", ctx); });
-const senzaColore = ARCH.filter((a, i) => !/^#[0-9a-fA-F]{6}$/.test(colori[i] || ""));
+const info = ARCH.map((a) => { ctx.nomeArch = a; return vm.runInContext("ARCHETIPI[nomeArch] || {}", ctx); });
+const senzaColore = ARCH.filter((a, i) => !/^#[0-9a-fA-F]{6}$/.test(info[i].colore || ""));
 console.log("Archetipi senza colore valido: " + (senzaColore.length ? senzaColore.join(",") : "nessuno"));
 if (senzaColore.length) ko("colore mancante o non valido: " + senzaColore.join(","));
-const diversi = new Set(colori.map((c) => String(c).toLowerCase()));
+const diversi = new Set(info.map((x) => String(x.colore).toLowerCase()));
 console.log("Colori diversi: " + diversi.size + "/" + ARCH.length);
 if (diversi.size !== ARCH.length) ko("i colori degli archetipi non sono tutti diversi");
+const senzaNome = ARCH.filter((a, i) => !info[i].nome);
+const senzaDesc = ARCH.filter((a, i) => !info[i].descrizione || !String(info[i].descrizione).trim());
+console.log("Archetipi senza nome: " + (senzaNome.length ? senzaNome.join(",") : "nessuno") + "; senza descrizione: " + (senzaDesc.length ? senzaDesc.join(",") : "nessuno"));
+if (senzaNome.length) ko("nome mostrato mancante: " + senzaNome.join(","));
+if (senzaDesc.length) ko("descrizione mancante: " + senzaDesc.join(","));
+const NOMI_ATTESI = ["Precisino","Secchione","Creativo","Ribelle","Caotico","Minimalista","Smanettone","Impulsivo","Performer","Multitasking"];
+const nomiMostrati = info.map((x) => x.nome);
+console.log("Nomi mostrati: " + nomiMostrati.join(", "));
+if (new Set(nomiMostrati).size !== ARCH.length) ko("i nomi mostrati non sono tutti diversi");
+if (nomiMostrati.join() !== NOMI_ATTESI.join()) ko("nomi mostrati diversi dall'elenco atteso");
 
 console.log(errori === 0 ? "ESITO: TUTTO OK" : "ESITO: " + errori + " PROBLEMI");
 process.exit(errori === 0 ? 0 : 1);

@@ -613,8 +613,9 @@ function mostraRisultato() {
     testi.appendChild(el("h1", "nome errore", "Errore"));
     testi.appendChild(el("p", "descrizione", errore));
   } else {
-    testi.appendChild(el("h1", "nome", nome));
-    testi.appendChild(el("p", "descrizione", "Descrizione in arrivo"));
+    testi.appendChild(el("h1", "nome", nomeArchetipo(nome))); // "nome" è la chiave della matrice
+    var desc = descrizioneArchetipo(nome);
+    if (desc) testi.appendChild(el("p", "descrizione", desc));
   }
   card.appendChild(testi);
   schermata.appendChild(card);

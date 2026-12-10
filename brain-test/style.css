@@ -133,13 +133,13 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 /* Risultato */
 .risultato { justify-content: center; gap: 7cqw; }
 /* Carta: zona alta colorata (colore per archetipo da dati/archetipi.js, ~57% dell'altezza) + zona bassa bianca. */
-.card { background: #fff; color: #000; border-radius: 5cqw; overflow: hidden; text-align: center; height: 118cqw; display: flex; flex-direction: column; }
-.zona-colore { flex: 0 0 57%; display: flex; align-items: center; justify-content: center; background: #d9d9d9; }
-.card-testi { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 4cqw 6cqw 6cqw; }
+.card { background: #fff; color: #000; border-radius: 5cqw; overflow: hidden; text-align: center; height: 132cqw; display: flex; flex-direction: column; }
+.zona-colore { flex: 0 0 50%; display: flex; align-items: center; justify-content: center; background: #d9d9d9; }
+.card-testi { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 3cqw 6cqw 5cqw; }
 .cervello svg { width: 50cqw; height: auto; display: block; margin: 0 auto; }
-.nome { font-size: 12cqw; line-height: 1.05; margin-bottom: 5cqw; overflow-wrap: anywhere; }
+.nome { font-size: 11cqw; line-height: 1.05; margin-bottom: 3.5cqw; overflow-wrap: anywhere; text-wrap: balance; }
 .nome.errore { color: #a00; }
-.descrizione { font-size: 4.2cqw; font-weight: 600; color: #333; }
+.descrizione { font-size: 3.9cqw; line-height: 1.32; font-weight: 600; color: #000; text-wrap: pretty; }
 .riprova { background: #000; color: #fff; font-size: 6.4cqw; padding: 5.5cqw; border-radius: 3cqw; }
 .riprova:active { background: #444; }
 
