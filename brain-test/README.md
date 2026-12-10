@@ -30,12 +30,12 @@ L'array `DOMANDE` è nell'ordine di visualizzazione (D4, D1, D2, D3); l'app salv
 l'ordine basta riordinare `DOMANDE`: matrice e risultati non cambiano.
 
 ## Domanda della cartella (D1)
-Una cartella grigia al centro con un numero da 0 a 100 (parte da 0, si ferma agli estremi). Si cambia con rotellina
-(uno scatto = 1), trascinamento verticale (verso l'alto aumenta, ~1 unità ogni 14 px), frecce su/giù (Maiusc = 10),
+Una cartella grigia al centro con un numero da 0 a 50 (parte da 0, si ferma agli estremi). Si cambia con rotellina
+(uno scatto = 1), trascinamento verticale (verso l'alto aumenta, ~1 unità ogni 18 px), frecce su/giù (Maiusc = 10),
 PagSu/PagGiù (10). Si conferma toccando la cartella (senza trascinare) o con Invio/Spazio.
 Tutta la modifica del numero passa da `cambiaValore` in `costruisciCartella` (`app.js`): è il punto dove collegare il sensore.
 Le fasce numero -> lettera sono in `domande.js` (`fasce` della domanda D1, ognuna vale "fino a" quel numero):
-0-20 A, 21-40 B, 41-60 C, 61-80 D, 81-100 E. Per cambiarle modifica solo quell'elenco (l'ultima deve arrivare a `max`);
+0-10 A, 11-20 B, 21-30 C, 31-40 D, 41-50 E. Per cambiarle modifica solo quell'elenco (l'ultima deve arrivare a `max`);
 `verifica.cjs` controlla che coprano tutti i valori senza buchi. I vecchi testi delle risposte non compaiono più a schermo.
 
 ## Tutto "a rotella" (D4, D2, D3)

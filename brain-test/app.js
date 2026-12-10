@@ -121,7 +121,7 @@ function mostraDomanda() {
 
 // D1: una cartella con un numero (min..max) che si fa crescere/calare scorrendo. Si conferma toccando la cartella
 // (senza trascinare) o con Invio/Spazio. Il numero diventa la lettera tramite le fasce in domande.js.
-var CARTELLA_PX_PER_UNITA = 1.3;   // trascinando: 1 unità ogni 1,3% della larghezza (~14 px su 1080)
+var CARTELLA_PX_PER_UNITA = 1.7;   // trascinando: 1 unità ogni 1,7% della larghezza (~18 px su 1080: 0->50 in ~900 px)
 var CARTELLA_SOGLIA_PX = 10;       // sotto questa distanza un tocco è un clic, sopra è un trascinamento
 var CARTELLA_ROTELLA = 40;         // |deltaY| da cui un singolo scatto vale una unità; sotto si accumula (trackpad)
 

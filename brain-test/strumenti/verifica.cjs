@@ -60,7 +60,7 @@ for (const c of dati) {
 }
 console.log("Composizione per posizione -> D1..D4: " + giustiOrd + "/" + dati.length + " corretti");
 
-// Cartella D1: le fasce di domande.js devono coprire 0..100 senza buchi, con soglie crescenti e lettere A-E tutte raggiungibili.
+// Cartella D1: le fasce di domande.js devono coprire tutti i valori min..max senza buchi, con soglie crescenti e lettere A-E tutte raggiungibili.
 vm.runInContext("var D1d = DOMANDE.filter(function (d) { return d.id === 'D1'; })[0];", ctx);
 const fasce = vm.runInContext("D1d.fasce", ctx), vmin = vm.runInContext("D1d.min", ctx), vmax = vm.runInContext("D1d.max", ctx);
 const crescenti = fasce.every((f, i) => i === 0 || f.fino > fasce[i - 1].fino) && fasce[fasce.length - 1].fino === vmax;
@@ -76,9 +76,9 @@ for (let v = vmin; v <= vmax; v++) {
 }
 console.log("Cartella D1: valori " + vmin + ".." + vmax + " coperti: " + (mappa.length - buchi) + "/" + mappa.length);
 if (buchi) ko("fasce D1: " + buchi + " valori senza lettera");
-const attesi = { 0: "A", 20: "A", 21: "B", 40: "B", 41: "C", 60: "C", 61: "D", 80: "D", 81: "E", 100: "E" };
+const attesi = { 0: "A", 10: "A", 11: "B", 20: "B", 21: "C", 30: "C", 31: "D", 40: "D", 41: "E", 50: "E" };
 const sbagliati = Object.keys(attesi).filter((v) => mappa[v - vmin] !== attesi[v]);
-console.log("Cartella D1, confini 0/20/21/40/41/60/61/80/81/100: " + (sbagliati.length ? "SBAGLIATI " + sbagliati.join(",") : "ok"));
+console.log("Cartella D1, confini 0/10/11/20/21/30/31/40/41/50: " + (sbagliati.length ? "SBAGLIATI " + sbagliati.join(",") : "ok"));
 if (sbagliati.length) ko("fasce D1: confini sbagliati " + sbagliati.join(","));
 const raggiunte = new Set(mappa);
 const nonRaggiungibili = [..."ABCDE"].filter((l) => !raggiunte.has(l));
