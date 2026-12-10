@@ -72,6 +72,9 @@ export function createSuperpowers(ctx) {
     const [ang, rad, h, sc] = SLOTS[i]
     const holder = new THREE.Group()
     const inner = root.clone()   // condivide geometrie e materiali: stesso aspetto e stessa animazione
+    // Gli oggetti extra degli archetipi (ctx.add) non si clonano: hanno vita breve e verrebbero liberati sotto ai cloni.
+    // I cloni ereditano comunque il "look" (materiali condivisi) e il wireframe (geometria condivisa).
+    for (const ch of inner.children.filter((c) => c.userData.archGroup)) inner.remove(ch)
     const c0 = { dim: 0 }
     inner.traverse((o) => { if (o.isMesh || o.isPoints || o.isLine) o.onBeforeRender = setDim(() => c0.dim) })
     inner.position.copy(center).multiplyScalar(-1); inner.rotation.set(0, 0, 0); inner.scale.set(1, 1, 1)
@@ -199,11 +202,29 @@ export function createSuperpowers(ctx) {
     return st
   }
 
+  // Per l'esportazione immagine: azzera gli effetti dei SUPERPOWERS (posa, dissolvenza, cloni, moltiplicatori).
+  // Ritorna restore() che rimette tutto com'era.
+  function neutral() {
+    const s = {
+      p: root.position.clone(), r: root.rotation.clone(), v: root.visible, cv: cloneGroup.visible,
+      fade: shared.uFade.value, dim: shared.uDim.value, time: shared.uTime.value, mod: { ...pulses.mod }, bloom: bloom.strength,
+    }
+    root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.visible = true; cloneGroup.visible = false
+    shared.uFade.value = 1; shared.uDim.value = 1
+    Object.assign(pulses.mod, { speed: 1, burst: 1, trail: 1, bright: 1, density: 1 })
+    bloom.strength = params.bloomStrength
+    return function restore() {
+      root.position.copy(s.p); root.rotation.copy(s.r); root.visible = s.v; cloneGroup.visible = s.cv
+      shared.uFade.value = s.fade; shared.uDim.value = s.dim; shared.uTime.value = s.time
+      Object.assign(pulses.mod, s.mod); bloom.strength = s.bloom
+    }
+  }
+
   function dispose() {
     for (const c of slots) if (c) removeClone(c)
     scene.remove(cloneGroup)
     ringTex.dispose()
   }
 
-  return { update, dispose }
+  return { update, dispose, neutral }
 }

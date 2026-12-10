@@ -10,6 +10,8 @@ import { contourPolylines, smoothPolyline, resample, polylineLength, buildTracts
 import { createNeurons } from './neurons.js'
 import { createPulses } from './pulses.js'
 import { createSuperpowers } from './superpowers.js'
+import { createArchetypes } from './archetypes/index.js'
+import { exportImage } from './export.js'
 import { createShared, defaultParams, mulberry32 } from './common.js'
 
 const M = 64 // punti per percorso degli impulsi
@@ -96,22 +98,47 @@ export function createBrainScene(container, brain) {
 
   const superpowers = createSuperpowers({ root: brainRoot, scene, camera, controls, shared, pulses, bloom, params })
 
+  // misure del cervello (per gli archetipi)
+  const bbox = new THREE.Box3()
+  for (const p of brain.parts) bbox.union(p.bbox)
+  const brainRadius = Math.max(...bbox.getSize(new THREE.Vector3()).toArray()) / 2
+
+  // valori "look" correnti degli archetipi (a riposo = originale); li scrive il gestore, li legge applyMaterials
+  const look = {}
+  const _hsl = { h: 0, s: 0, l: 0 }
+  const tint = (col, hex, shift) => {
+    col.set(hex)
+    if (shift) { col.getHSL(_hsl); col.setHSL(_hsl.h + shift, _hsl.s, _hsl.l) }
+  }
+
+  // tutto ciò che dipende da params e look (senza bloom e rotazione, che gestiscono SUPERPOWERS e archetipi)
+  function applyMaterials() {
+    tint(shared.uColA.value, params.colorA, look.hueShift)
+    tint(shared.uColB.value, params.colorB, look.hueShift)
+    tint(shared.uAcc.value, params.accent, look.hueShift)
+    const fo = params.filamentOpacity * look.filamentOpacity
+    const fa = Math.min(1, params.filamentAmount * look.filamentAmount)
+    filMat.uniforms.uOpacity.value = fo
+    filMat.uniforms.uAmount.value = fa
+    neurons.lineMat.uniforms.uOpacity.value = fo * look.dendrites
+    neurons.lineMat.uniforms.uAmount.value = fa
+    neurons.lineMat.visible = look.dendrites > 0.002
+    surface.material.uniforms.uOpacity.value = params.surfaceOpacity * look.surfaceOpacity * (1 - 0.85 * look.wireframe)
+    neurons.somaMat.uniforms.uGlow.value = params.neuronGlow * look.neuronGlow * 0.8
+    neurons.synMat.uniforms.uGlow.value = params.neuronGlow * look.neuronGlow * 0.35 * look.dendrites
+  }
   function applyParams() {
-    shared.uColA.value.set(params.colorA)
-    shared.uColB.value.set(params.colorB)
-    shared.uAcc.value.set(params.accent)
-    filMat.uniforms.uOpacity.value = params.filamentOpacity
-    filMat.uniforms.uAmount.value = params.filamentAmount
-    neurons.lineMat.uniforms.uOpacity.value = params.filamentOpacity * 1.0
-    neurons.lineMat.uniforms.uAmount.value = params.filamentAmount
-    surface.material.uniforms.uOpacity.value = params.surfaceOpacity
-    neurons.somaMat.uniforms.uGlow.value = params.neuronGlow * 0.8
-    neurons.synMat.uniforms.uGlow.value = params.neuronGlow * 0.35
+    applyMaterials()
     bloom.strength = params.bloomStrength
     bloom.radius = params.bloomRadius
     bloom.threshold = params.bloomThreshold
     controls.autoRotateSpeed = params.autoRotate
   }
+
+  const archetypes = createArchetypes({
+    scene, brainRoot, camera, renderer, composer, bloom, params, shared, surface, filMat, neurons, pulses,
+    sampleSurface: brain.sampleSurface, brain, brainRadius, bbox, look, applyMaterials,
+  })
   applyParams()
 
   const resize = () => {
@@ -132,13 +159,18 @@ export function createBrainScene(container, brain) {
     // SUPERPOWERS calcola il tempo della simulazione (fermo/accelerato); camera e controlli usano il tempo reale
     const sp = superpowers.update(dt)
     controls.update(dt)
+    archetypes.update(dt, sp.simDt)   // sopra a params e SUPERPOWERS (moltiplicativo)
     pulses.update(sp.simDt, sp.pulseNow)
     composer.render()
   })
 
-  return {
-    params, applyParams, superpowers, camera, controls, scene, composer, renderer,
+  const api = {
+    params, applyParams, superpowers, archetypes, pulses, surface, camera, controls, scene, composer, renderer,
     stats: { filamentSegments: items.reduce((a, i) => a + i.pts.length / 3 - 1, 0), pulsePaths: paths.length },
-    dispose() { renderer.setAnimationLoop(null); superpowers.dispose(); ro.disconnect(); composer.dispose(); renderer.dispose(); renderer.domElement.remove() },
+    // Esporta un'immagine ad alta risoluzione con camera fissa; ritorna una Promise<Blob PNG>. Vedi export.js
+    exportImage: (opts) => exportImage(env, opts),
+    dispose() { renderer.setAnimationLoop(null); archetypes.dispose(); superpowers.dispose(); ro.disconnect(); composer.dispose(); renderer.dispose(); renderer.domElement.remove() },
   }
+  const env = { renderer, composer, camera, bloom, params, shared, scene, brainRoot, pulses, archetypes, superpowers, surface, brainRadius, container, resize, controls }
+  return api
 }

@@ -29,6 +29,27 @@ export function createPanel(api) {
   sup.addBinding(p, 'spInvisible', { label: 'Invisibilità' })
   sup.addBinding(p, 'spClone', { label: 'Clonazione' })
   sup.addBinding(p, 'spSpeed', { label: 'Supervelocità' })
+  // ARCHETIPI: caselle a scelta esclusiva + ripristino + esportazione immagine
+  const arc = pane.addFolder({ title: 'ARCHETYPES' })
+  const A = api.archetypes
+  const state = {}
+  const bindings = {}
+  for (const { id, label } of A.list()) {
+    state[id] = false
+    bindings[id] = arc.addBinding(state, id, { label })
+    bindings[id].on('change', (ev) => {
+      if (ev.value) A.set(id)                    // set() aggiorna le altre caselle tramite onChange
+      else if (A.current() === id) A.set(null)
+    })
+  }
+  const syncBoxes = (cur) => { for (const id in state) state[id] = id === cur; arc.refresh() }
+  const offChange = A.onChange(syncBoxes)
+  arc.addButton({ title: 'Cervello originale' }).on('click', () => A.set(null))
+  const exp = { tempo: 14 }
+  arc.addBinding(exp, 'tempo', { label: 'Tempo foto', min: 0, max: 600, step: 0.5 })
+  arc.addButton({ title: 'Esporta immagine' }).on('click', () => {
+    api.exportImage({ time: exp.tempo, download: true }).catch((e) => console.error('Esportazione non riuscita', e))
+  })
   pane.on('change', () => api.applyParams())
-  return { pane, dispose: () => pane.dispose() }
+  return { pane, dispose: () => { offChange(); pane.dispose() } }
 }

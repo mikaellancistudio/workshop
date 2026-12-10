@@ -15,12 +15,13 @@ onMounted(async () => {
     if (!host.value) return
     api = createBrainScene(host.value, brain)
     panel = createPanel(api)
+    window.setArchetype = (id) => api.archetypes.set(id ?? null) // per totem/quiz: id o null (originale)
     loading.value = false
   } catch (e) {
     console.error('Impossibile caricare il cervello', e)
   }
 })
-onBeforeUnmount(() => { panel?.dispose(); api?.dispose() })
+onBeforeUnmount(() => { delete window.setArchetype; panel?.dispose(); api?.dispose() })
 </script>
 
 <template>
