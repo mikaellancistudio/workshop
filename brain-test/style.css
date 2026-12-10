@@ -124,26 +124,23 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .cerchi .opzione:nth-child(4) { left: calc(50% + -17.68cqw); top: calc(50% + 27.20cqw); }
 .cerchi .opzione:nth-child(5) { left: calc(50% + -28.60cqw); top: calc(50% + -6.42cqw); }
 
-/* D4: carosello */
-.carosello { align-items: center; justify-content: space-between; gap: 1cqw; }
-.freccia {
-  flex: none; width: 8cqw; height: 14cqw; background: #bdbdbd; border-radius: 2cqw; font-size: 7cqw;
+/* D4: carosello senza frecce. Oggetti assoluti: posizione, scala e trasparenza arrivano da app.js (--x, --s, --o) e scivolano con una transizione. */
+.carosello { position: relative; display: block; }
+.scena { position: absolute; inset: 0; }
+.oggetto {
+  position: absolute; left: 50%; top: calc(50% - 34.5cqw); width: 60cqw; margin-left: -30cqw; background: none;
+  display: flex; flex-direction: column; align-items: center; gap: 3cqw; text-align: center;
+  transform-origin: 50% 30cqw; transform: translateX(var(--x, 0cqw)) scale(var(--s, 1)); opacity: var(--o, 1);
+  transition: transform .45s cubic-bezier(.3, .7, .2, 1), opacity .45s ease, background .12s, color .12s;
 }
-.freccia:active { background: #000; color: #fff; }
-.scena { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-around; }
-.oggetto { background: none; display: flex; flex-direction: column; align-items: center; gap: 2cqw; text-align: center; }
-.oggetto .etichetta { line-height: 1.1; }
-.oggetto.centro { width: 32cqw; }
-.oggetto.centro .icona { width: 30cqw; height: 30cqw; padding: 4cqw; }
-.oggetto.centro .etichetta { font-size: 4.2cqw; }
-.oggetto.lato { width: 15cqw; opacity: .8; }
-.oggetto.lato .icona { width: 11cqw; height: 11cqw; padding: 1.4cqw; }
-.oggetto.lato .etichetta { font-size: 2.6cqw; }
-.icona { display: block; background: #bdbdbd; color: #000; border-radius: 3cqw; }
+.scena.ferma .oggetto { transition: none; }
+.oggetto .etichetta { font-size: 5.4cqw; line-height: 1.1; }
+.icona { display: block; width: 60cqw; height: 60cqw; padding: 8cqw; background: #bdbdbd; color: #000; border-radius: 3cqw; }
 .icona svg { display: block; width: 100%; height: 100%; }
 .oggetto.scelta { background: none !important; color: #000 !important; transform: none; }
 .oggetto.scelta .icona { background: #000; color: #fff !important; }
 .oggetto.scelta .etichetta { color: #000; }
+@media (prefers-reduced-motion: reduce) { .oggetto { transition: none; } }
 
 /* Risultato */
 /* Risultato: carta verticale 908x1527 (Figma 1080x1920) a x86 y220, zona colorata 75% + zona bianca curva 25%, RIPROVA sotto. */
@@ -317,8 +314,6 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .tema-vv .oggetto.centro .icona { background: var(--tv-verde); }
 .tema-vv .oggetto.scelta .icona { background: var(--tv-nero); color: var(--tv-verde) !important; }
 .tema-vv .oggetto .etichetta { font-weight: 800; }
-.tema-vv .freccia { background: var(--tv-bianco); border: var(--ref-tratto) solid var(--tv-nero); border-radius: 0; color: var(--tv-nero); }
-.tema-vv .freccia:active { background: var(--tv-viola); color: var(--tv-bianco); }
 .tema-vv .carta { border-radius: 0; border: var(--ref-tratto) solid var(--tv-nero); font-weight: 700; letter-spacing: -.02em; }
 .tema-vv .cerchi .opzione { background: var(--tv-bianco); border: var(--ref-tratto) solid var(--tv-nero); font-weight: 800; }
 .tema-vv .cerchi .opzione.evidenziato:not(.scelta) { background: var(--tv-verde); }

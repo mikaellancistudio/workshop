@@ -41,7 +41,7 @@ Le fasce numero -> lettera sono in `domande.js` (`fasce` della domanda D1, ognun
 ## Tutto "a rotella" (D4, D2, D3)
 Il totem avrà una rotella fisica con pressione: girare = scorrere, premere = confermare. Oggi la rotellina del mouse e la tastiera
 fanno lo stesso: un passo per gesto (pausa 250 ms, `passoRotella` in `app.js`), giù/destra = avanti, su/sinistra = indietro,
-Invio/Spazio = conferma. D4 (oggetti): scorre il carosello, conferma l'oggetto centrale. D2 (valigia): come prima.
+Invio/Spazio = conferma. D4 (oggetti): scorre il carosello, conferma l'oggetto centrale. Il carosello non ha frecce: l'oggetto centrale è grande (60% della larghezza), i due vicini sono piccoli, al 60% di opacità e con circa il 40% fuori dal bordo (posizioni in `CAROSELLO_POS` in `app.js`); scorrendo scivolano con una transizione CSS (ferma con `prefers-reduced-motion`). Il tocco su un vicino lo porta al centro. D2 (valigia): come prima.
 D3 (superpotere): un cerchio è sempre evidenziato (parte da A, giro circolare A-E); `muoviSelezione` e `confermaSelezione`
 in `costruisciCerchi` sono i punti dove collegare il sensore. Il tocco su un cerchio lo evidenzia e lo conferma.
 I 5 cerchi formano un pentagono regolare centrato nell'area (diametro 30, raggio 30,07, lato 35,35 cqw: stessa distanza tra tutti i vicini, anche col cerchio evidenziato a scala 1,12). Le posizioni sono in `style.css` (`.cerchi .opzione:nth-child(n)`), calcolate dal raggio.

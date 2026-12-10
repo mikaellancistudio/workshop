@@ -525,49 +525,62 @@ var ICONE_ISO = {"pc": "<svg class=\"ic-iso\" viewBox=\"0 0 64 64\" aria-hidden=
   ICONE.coltellino = testa + '<rect x="6" y="34" width="52" height="15" rx="7.5"/><path d="M12 34L34 8q3-3 6 0l2 3-17 23M46 38.5v6M43 41.5h6"/><circle cx="13" cy="41.5" r="1.6"/></svg>';
 })();
 
+// D4: carosello senza frecce. L'oggetto al centro è grande (60% della larghezza), i due vicini sono piccoli, semitrasparenti e
+// spostati verso i bordi (circa il 40% della loro larghezza esce dallo schermo). Gli oggetti sono sempre gli stessi elementi:
+// scorrendo scivolano da una posizione all'altra (transizione CSS su --x, --s, --o).
+var CAROSELLO_POS = {
+  "-2": { x: -78,  s: 0.35, o: 0 },     // fuori dallo schermo, invisibile (a sinistra)
+  "-1": { x: -47.2, s: 0.47, o: 0.6 },  // vicino di sinistra: card di 28 cqw, 40% fuori dal bordo
+  "0":  { x: 0,    s: 1,    o: 1 },     // centrale, 60 cqw
+  "1":  { x: 47.2, s: 0.47, o: 0.6 },
+  "2":  { x: 78,   s: 0.35, o: 0 }
+};
+
 function costruisciCarosello(area, d) {
   var n = d.risposte.length;
-  var freccia = function (testo, passo, nome) {
-    var f = el("button", "freccia", testo);
-    f.type = "button";
-    f.setAttribute("aria-label", nome);
-    f.addEventListener("click", function () {
-      if (stato.bloccato) return;
-      stato.caroselloPos = (stato.caroselloPos + passo + n) % n;
-      disegna();
-    });
-    return f;
-  };
   var scena = el("div", "scena");
   var schermataO = area.parentElement;
   var muoviMirino = creaMirino(schermataO);
-  area.appendChild(freccia("<", -1, "Precedente"));
   area.appendChild(scena);
-  area.appendChild(freccia(">", 1, "Successiva"));
 
-  function disegna() {
-    scena.innerHTML = "";
-    [-1, 0, 1].forEach(function (off) {
-      var r = d.risposte[(stato.caroselloPos + off + n) % n];
-      var b = el("button", "oggetto " + (off === 0 ? "centro" : "lato"));
-      b.type = "button";
-      var ic = el("span", "icona");
-      ic.innerHTML = ICONE[r.icona].replace("<svg ", '<svg class="ic-vecchia" ') + (ICONE_ISO[r.icona] || "");
-      b.appendChild(ic);
-      b.appendChild(el("span", "etichetta", r.testo));
-      b.addEventListener("click", function () {
-        if (off === 0) scegli(r.lettera, b);
-        else if (!stato.bloccato) {
-          stato.caroselloPos = (stato.caroselloPos + off + n) % n;
-          disegna();
-        }
-      });
-      scena.appendChild(b);
-    });
-    var ic = scena.querySelector(".oggetto.centro .icona"); // ritocco estetico: il mirino sta sull'icona centrale
-    if (ic) muoviMirino(boxDa(ic, schermataO), stato.caroselloPos);
+  function applica(b, rel) {
+    var p = CAROSELLO_POS[Math.max(-2, Math.min(2, rel))];
+    b.style.setProperty("--x", p.x + "cqw");
+    b.style.setProperty("--s", p.s);
+    b.style.setProperty("--o", p.o);
+    b._rel = rel;
+    b.classList.toggle("centro", rel === 0);
+    b.classList.toggle("lato", rel !== 0);
+    b.tabIndex = rel === 0 ? 0 : -1;
+    b.setAttribute("aria-hidden", Math.abs(rel) > 1 ? "true" : "false");
+    b.style.zIndex = String(10 - Math.abs(rel));
   }
-  disegna();
+  function relDi(i, p) { // posizione relativa all'oggetto centrale; a metà giro (n pari) esce a sinistra se si va avanti
+    var t = (((i - stato.caroselloPos) % n) + n) % n;
+    if (t > n / 2) t -= n;
+    if (n % 2 === 0 && t === n / 2) t = p >= 0 ? -n / 2 : n / 2;
+    return t;
+  }
+  var voci = d.risposte.map(function (r, i) {
+    var b = el("button", "oggetto");
+    b.type = "button";
+    var ic = el("span", "icona");
+    ic.innerHTML = ICONE[r.icona].replace("<svg ", '<svg class="ic-vecchia" ') + (ICONE_ISO[r.icona] || "");
+    b.appendChild(ic);
+    b.appendChild(el("span", "etichetta", r.testo));
+    b.addEventListener("click", function () {
+      if (stato.bloccato) return;
+      if (b._rel === 0) scegli(r.lettera, b);
+      else if (Math.abs(b._rel) === 1 && !stato.inTransizione) scorri(b._rel); // il tocco su un vicino lo porta al centro
+    });
+    applica(b, relDi(i, 0));
+    scena.appendChild(b);
+    return b;
+  });
+  scena.classList.add("ferma"); // la prima posizione si imposta senza animazione
+  var boxMirino = boxDa(voci[stato.caroselloPos].querySelector(".icona"), schermataO); // l'icona centrale è sempre nello stesso posto
+  requestAnimationFrame(function () { requestAnimationFrame(function () { scena.classList.remove("ferma"); }); });
+  muoviMirino(boxMirino, stato.caroselloPos);
 
   // Rotellina (un elemento per gesto) e tastiera: frecce = scorri, Invio/Spazio = conferma l'elemento centrale.
   // PUNTO DI AGGANCIO: più avanti collegate alla rotella/sensore fisico del totem.
@@ -575,7 +588,17 @@ function costruisciCarosello(area, d) {
   function scorri(passo) {
     if (stato.bloccato || stato.inTransizione) return;
     stato.caroselloPos = (stato.caroselloPos + passo + n) % n;
-    disegna();
+    voci.forEach(function (b, i) {
+      var vecchio = b._rel, nuovo = relDi(i, passo);
+      if (Math.abs(nuovo - vecchio) > 1.5) { // l'oggetto che passa dietro lo schermo riparte dal lato opposto, invisibile
+        b.style.transition = "none";
+        applica(b, nuovo > vecchio ? vecchio + n : vecchio - n);
+        void b.offsetWidth;
+        b.style.transition = "";
+      }
+      applica(b, nuovo);
+    });
+    muoviMirino(boxMirino, stato.caroselloPos);
   }
   function confermaCentro() {
     var centro = scena.querySelector(".oggetto.centro");
