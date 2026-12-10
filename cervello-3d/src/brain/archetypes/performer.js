@@ -248,16 +248,16 @@ export default {
       const accent = nb % 4 === 0 ? 1 : 0.7
       const kick = Math.exp(-6 * p), env = kick * accent
       // ---- cervello: bagliore e impulsi a tempo (valori obiettivo, il gestore li ammorbidisce) ----
-      look.bloom = 1.05 + 0.45 * env
-      look.pulseBright = 1.05 + 0.6 * env
-      look.neuronGlow = 1.15 + 0.6 * env
-      look.rimBoost = 1.9 + 0.9 * env
-      look.burstRate = 1.5 + 2.5 * env
+      look.bloom = 0.55 + 0.17 * env
+      look.pulseBright = 0.7 + 0.3 * env
+      look.neuronGlow = 0.75 + 0.3 * env
+      look.rimBoost = 1.3 + 0.5 * env
+      look.burstRate = 1.2 + 2.0 * env
       look.pulseSpeed = 1.15
       look.pulseDensity = 1.3
       look.pulseTrail = 1.1
-      look.filamentOpacity = 1.15 + 0.35 * env
-      look.surfaceOpacity = 1.0 + 0.25 * env
+      look.filamentOpacity = 0.8 + 0.2 * env
+      look.surfaceOpacity = 0.8 + 0.15 * env
       look.hueShift = 0.012
       // ---- opacità dei materiali ----
       for (const m of mats) m.m.uniforms[m.key].value = m.op * fade * (m.k ?? 1)
