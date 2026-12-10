@@ -38,6 +38,13 @@ Le fasce numero -> lettera sono in `domande.js` (`fasce` della domanda D1, ognun
 0-20 A, 21-40 B, 41-60 C, 61-80 D, 81-100 E. Per cambiarle modifica solo quell'elenco (l'ultima deve arrivare a `max`);
 `verifica.cjs` controlla che coprano tutti i valori senza buchi. I vecchi testi delle risposte non compaiono più a schermo.
 
+## Tutto "a rotella" (D4, D2, D3)
+Il totem avrà una rotella fisica con pressione: girare = scorrere, premere = confermare. Oggi la rotellina del mouse e la tastiera
+fanno lo stesso: un passo per gesto (pausa 250 ms, `passoRotella` in `app.js`), giù/destra = avanti, su/sinistra = indietro,
+Invio/Spazio = conferma. D4 (oggetti): scorre il carosello, conferma l'oggetto centrale. D2 (valigia): come prima.
+D3 (superpotere): un cerchio è sempre evidenziato (parte da A, giro circolare A-E); `muoviSelezione` e `confermaSelezione`
+in `costruisciCerchi` sono i punti dove collegare il sensore. Il tocco su un cerchio lo evidenzia e lo conferma.
+
 ## Domanda a carte (slider, valigia)
 La valigia (D2) è uno slider a carte: la carta centrale (rossa) è quella attiva, le altre sono laterali e inclinate.
 Si scorre con trascinamento, rotellina (una carta per gesto), frecce sinistra/destra o toccando una carta laterale.

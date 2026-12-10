@@ -115,6 +115,7 @@ function mostraDomanda() {
   if (d.tipo === "cartella") costruisciCartella(area, d);
   else if (d.tipo === "carosello") costruisciCarosello(area, d);
   else if (d.tipo === "slider") costruisciSlider(area, d);
+  else if (d.tipo === "cerchi") costruisciCerchi(area, d);
   else costruisciElenco(area, d);
 }
 
@@ -207,6 +208,77 @@ function costruisciCartella(area, d) {
   document.addEventListener("keydown", suTasto);
 }
 
+// Rotellina "a scatti": un passo per gesto (+1 verso il basso, -1 verso l'alto), con pausa dopo ogni passo.
+// I movimenti piccoli (trackpad) si accumulano fino alla soglia. "memo" tiene lo stato di una domanda: { acc: 0, ultima: 0 }.
+var ROTELLA_SOGLIA = 40;
+var ROTELLA_PAUSA_MS = 250;
+function passoRotella(e, memo) {
+  var dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+  var ora = Date.now();
+  if (ora - memo.ultima < ROTELLA_PAUSA_MS) { memo.acc = 0; return 0; }
+  memo.acc += dy;
+  if (Math.abs(memo.acc) < ROTELLA_SOGLIA) return 0;
+  var passo = memo.acc > 0 ? 1 : -1;
+  memo.acc = 0;
+  memo.ultima = ora;
+  return passo;
+}
+
+// D3: cerchi del superpotere "a rotella". Un cerchio è sempre evidenziato (all'inizio il primo, A).
+// Rotella giù / frecce giù-destra = cerchio successivo, su / sinistra = precedente (giro circolare).
+// Invio/Spazio confermano l'evidenziato (come la pressione della rotella fisica). Il tocco su un cerchio lo evidenzia e conferma.
+function costruisciCerchi(area, d) {
+  var n = d.risposte.length;
+  var sel = 0;
+  var memo = { acc: 0, ultima: 0 };
+  var bottoni = d.risposte.map(function (r, i) {
+    var b = el("button", "opzione", r.testo);
+    b.type = "button";
+    b.addEventListener("click", function () { sel = i; mostraSelezione(); confermaSelezione(); });
+    area.appendChild(b);
+    return b;
+  });
+
+  function mostraSelezione() {
+    bottoni.forEach(function (b, i) { b.classList.toggle("evidenziato", i === sel); });
+  }
+
+  // PUNTO DI AGGANCIO: più avanti sarà collegata alla rotella/sensore fisico del totem (girare = muoviSelezione(+1 / -1)).
+  function muoviSelezione(passo) {
+    if (stato.bloccato || stato.inTransizione) return;
+    sel = (sel + passo + n) % n;
+    mostraSelezione();
+  }
+
+  // PUNTO DI AGGANCIO: più avanti sarà collegata alla pressione della rotella fisica del totem.
+  function confermaSelezione() {
+    scegli(d.risposte[sel].lettera, bottoni[sel]);
+  }
+
+  mostraSelezione();
+
+  // Rotellina e tastiera sono sul documento: si tolgono da sole quando la domanda non c'è più.
+  function attivo() {
+    if (area.isConnected) return true;
+    document.removeEventListener("wheel", suRotella);
+    document.removeEventListener("keydown", suTasto);
+    return false;
+  }
+  function suRotella(e) {
+    if (!attivo()) return;
+    var p = passoRotella(e, memo);
+    if (p) muoviSelezione(p);
+  }
+  function suTasto(e) {
+    if (!attivo()) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); muoviSelezione(1); }
+    else if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); muoviSelezione(-1); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); confermaSelezione(); }
+  }
+  document.addEventListener("wheel", suRotella, { passive: true });
+  document.addEventListener("keydown", suTasto);
+}
+
 function costruisciElenco(area, d) {
   d.risposte.forEach(function (r) {
     var b = el("button", "opzione", r.testo);
@@ -265,6 +337,38 @@ function costruisciCarosello(area, d) {
     });
   }
   disegna();
+
+  // Rotellina (un elemento per gesto) e tastiera: frecce = scorri, Invio/Spazio = conferma l'elemento centrale.
+  // PUNTO DI AGGANCIO: più avanti collegate alla rotella/sensore fisico del totem.
+  var memo = { acc: 0, ultima: 0 };
+  function scorri(passo) {
+    if (stato.bloccato || stato.inTransizione) return;
+    stato.caroselloPos = (stato.caroselloPos + passo + n) % n;
+    disegna();
+  }
+  function confermaCentro() {
+    var centro = scena.querySelector(".oggetto.centro");
+    if (centro) scegli(d.risposte[stato.caroselloPos].lettera, centro);
+  }
+  function attivo() {
+    if (area.isConnected) return true;
+    document.removeEventListener("wheel", suRotella);
+    document.removeEventListener("keydown", suTasto);
+    return false;
+  }
+  function suRotella(e) {
+    if (!attivo()) return;
+    var p = passoRotella(e, memo);
+    if (p) scorri(p);
+  }
+  function suTasto(e) {
+    if (!attivo()) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); scorri(1); }
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); scorri(-1); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); confermaCentro(); }
+  }
+  document.addEventListener("wheel", suRotella, { passive: true });
+  document.addEventListener("keydown", suTasto);
 }
 
 // D2: slider a carte. La carta al centro è quella attiva; si conferma solo toccando la carta centrale

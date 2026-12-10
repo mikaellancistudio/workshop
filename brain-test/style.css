@@ -83,6 +83,9 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
   font-size: 3.9cqw; line-height: 1.1; padding: 2cqw; transform: translate(-50%, -50%);
 }
 .cerchi .scelta { transform: translate(-50%, -50%) scale(1.06); }
+/* Cerchio evidenziato (rotella): più grande, contorno nero spesso, scritta più scura. Se confermato diventa pieno nero (.scelta). */
+.cerchi .opzione { transition: background .18s, color .18s, opacity .12s, transform .18s ease, box-shadow .18s ease; }
+.cerchi .opzione.evidenziato:not(.scelta) { transform: translate(-50%, -50%) scale(1.12); box-shadow: 0 0 0 1.3cqw #000; background: #a8a8a8; }
 .cerchi .opzione:nth-child(1) { left: 50%; top: 15%; }
 .cerchi .opzione:nth-child(2) { left: 84%; top: 40%; }
 .cerchi .opzione:nth-child(3) { left: 70%; top: 74%; }
