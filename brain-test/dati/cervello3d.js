@@ -1,0 +1,27 @@
+// Impostazioni del cervello 3D (script globale, caricato prima di cervello3d/index.js).
+// Modifica qui i valori: non serve toccare il codice. Si ricarica la pagina per vedere l'effetto.
+// I valori di "parametri" sono quelli del branch cervello-3d (common.js, defaultParams).
+var CERVELLO3D = {
+  modello: "modelli/brain.fbx",   // file del modello 3D (FBX)
+  pixelRatioMax: 1.5,             // tetto della nitidezza: più basso = più veloce sul totem (1 = leggero)
+  riempimento: 0.75,              // quota della larghezza della zona occupata dal cervello (0.75 = 75%)
+  fov: 40,                        // apertura dell'obiettivo (gradi)
+  direzioneCamera: [3.7, 0.7, 1.9], // da che parte si guarda il cervello (solo la direzione: la distanza si calcola da sola)
+  sfondoPredefinito: "#04051a",   // fondo scuro della scena e della zona alta dell'idle
+  // Colori della schermata idle (nella carta finale i colori arrivano da dati/archetipi.js)
+  paletteIdle: { a: "#8a5cff", b: "#3f7dff", accento: "#ff9a2a", sfondo: "#04051a" },
+  parametri: {
+    pulseSpeed: 0.9,        // velocità impulsi (unità/secondo)
+    pulseDensity: 0.3,      // quota di percorsi con impulso attivo
+    pulseTrail: 0.22,       // lunghezza scia
+    burstRate: 0.9,         // raffiche di "scarica" al secondo
+    filamentOpacity: 0.2,   // opacità dei fili
+    filamentAmount: 0.85,   // quantità di fili visibili
+    surfaceOpacity: 0.35,   // opacità della superficie traslucida
+    neuronGlow: 1.0,        // luce dei neuroni
+    bloomStrength: 0.5,     // forza del bagliore
+    bloomRadius: 0.4,       // raggio del bagliore
+    bloomThreshold: 0.25,   // soglia del bagliore
+    autoRotate: 0.8         // rotazione automatica: 1 = un giro al minuto (0 = ferma)
+  }
+};

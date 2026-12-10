@@ -109,5 +109,21 @@ console.log("Nomi mostrati: " + nomiMostrati.join(", "));
 if (new Set(nomiMostrati).size !== ARCH.length) ko("i nomi mostrati non sono tutti diversi");
 if (nomiMostrati.join() !== NOMI_ATTESI.join()) ko("nomi mostrati diversi dall'elenco atteso");
 
+// Palette del cervello 3D (ricavate da `colore`, con override opzionale `palette3d`): 4 colori validi, tutte diverse tra loro.
+const pal = ARCH.map((a) => { ctx.nomeArch = a; return vm.runInContext("paletteArchetipo(nomeArch)", ctx); });
+const HEX = /^#[0-9a-f]{6}$/i;
+const palInvalide = ARCH.filter((a, i) => !["a", "b", "accento", "sfondo"].every((k) => HEX.test(pal[i][k] || "")));
+console.log("Palette 3D con 4 colori validi: " + (ARCH.length - palInvalide.length) + "/" + ARCH.length);
+if (palInvalide.length) ko("palette 3D non valide: " + palInvalide.join(","));
+const palDiverse = new Set(pal.map((p) => [p.a, p.b, p.accento].join("/").toLowerCase()));
+const sfondiDiversi = new Set(pal.map((p) => p.sfondo.toLowerCase()));
+console.log("Palette 3D diverse: " + palDiverse.size + "/" + ARCH.length + "; sfondi diversi: " + sfondiDiversi.size + "/" + ARCH.length);
+if (palDiverse.size !== ARCH.length) ko("le palette 3D non sono tutte diverse");
+if (sfondiDiversi.size !== ARCH.length) ko("gli sfondi 3D non sono tutti diversi");
+// Override: un campo di palette3d sostituisce quello automatico
+ctx.provaOverride = vm.runInContext("(function(){ ARCHETIPI.Nerd.palette3d = { a: '#123456' }; var p = paletteArchetipo('Nerd'); delete ARCHETIPI.Nerd.palette3d; return p; })()", ctx);
+if (ctx.provaOverride.a !== "#123456" || ctx.provaOverride.b !== pal[6].b) ko("override palette3d non funziona");
+else console.log("Override palette3d: ok");
+
 console.log(errori === 0 ? "ESITO: TUTTO OK" : "ESITO: " + errori + " PROBLEMI");
 process.exit(errori === 0 ? 0 : 1);

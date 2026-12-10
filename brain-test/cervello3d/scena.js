@@ -1,0 +1,158 @@
+// Scena completa: cervello, filamenti, neuroni, impulsi, bagliore (bloom).
+// Differenze dal branch cervello-3d: niente OrbitControls (chiosco senza mouse), la camera gira da sola
+// e viene inquadrata in base alla forma del contenitore; la scena si costruisce a pezzi (con pause) e una volta sola.
+import * as THREE from 'three'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import { createSurface } from './surface.js'
+import { contourPolylines, smoothPolyline, resample, polylineLength, buildTracts, createLineMaterial, createFilamentLines, styleFor } from './filaments.js'
+import { createNeurons } from './neurons.js'
+import { createPulses } from './pulses.js'
+import { createShared, mulberry32, respira, impostazioni } from './common.js'
+
+const M = 64 // punti per percorso degli impulsi
+
+// renderer: già creato (se il WebGL non c'è si scopre prima di scaricare il modello). palette: { a, b, accento, sfondo }
+export async function creaScena(renderer, brain, palette, tempi) {
+  const cfg = impostazioni()
+  const params = { ...cfg.parametri }
+  const rng = mulberry32(20261210)
+  const lap = (() => { let t = performance.now(); return (nome) => { const n = performance.now(); tempi[nome] = Math.round(n - t); t = n } })()
+  const pr = Math.min(window.devicePixelRatio || 1, cfg.pixelRatioMax || 1.5)
+  renderer.setPixelRatio(pr)
+
+  const scene = new THREE.Scene()
+  scene.background = new THREE.Color(palette.sfondo || cfg.sfondoPredefinito)
+  const camera = new THREE.PerspectiveCamera(cfg.fov || 40, 1, 0.05, 50)
+  const dir = new THREE.Vector3(...cfg.direzioneCamera).normalize()
+  const shared = createShared(palette)
+
+  // 1) superficie traslucida
+  const surface = createSurface(brain.parts, shared)
+  scene.add(surface.group)
+
+  // 2) filamenti sulla superficie (curve di livello) e fasci interni
+  const items = []
+  const pulseCandidates = []
+  for (const part of brain.parts) {
+    await respira()
+    const chains = contourPolylines(part.geo, part.field, part.step, 5)
+    for (const c of chains) {
+      items.push({ pts: c, ...styleFor(c, rng, 'cortex') })
+      if (part.kind === 'cortex') pulseCandidates.push(c)
+    }
+  }
+  lap('curve di livello')
+  await respira()
+  const tracts = buildTracts(rng, brain)
+  for (const t of tracts) items.push({ pts: t.pts, ...styleFor(t.pts, rng, 'tract') })
+  const filMat = createLineMaterial(shared, params.filamentOpacity)
+  scene.add(createFilamentLines(items, filMat))
+  lap('fasci e filamenti')
+
+  // 3) neuroni con dendriti e sinapsi
+  await respira()
+  const neurons = createNeurons(rng, brain.sampleSurface, shared, 420)
+  scene.add(neurons.group)
+  lap('neuroni')
+
+  // 4) percorsi degli impulsi: fili di superficie + fasci interni
+  await respira()
+  const paths = []
+  const cand = pulseCandidates.filter((c) => {
+    const L = polylineLength(c)
+    let mx = 0
+    for (let i = 0; i < c.length; i += 3) mx += Math.abs(c[i])
+    return L > 0.22 && mx / (c.length / 3) > 0.08
+  })
+  for (let n = 0; n < 500 && cand.length; n++) {
+    const c = cand[(rng() * cand.length) | 0]
+    const L = polylineLength(c)
+    const w = Math.min(L, 0.5 + rng() * 0.7)
+    const s0 = rng() * (L - w)
+    const sm = smoothPolyline(c.slice(), 3)
+    const r = resample(sm, M, s0, s0 + w)
+    paths.push({ ...r, acc: styleFor(c, rng, 'cortex').acc })
+  }
+  for (const t of tracts) {
+    if (rng() < 0.85) {
+      const r = resample(t.pts, M)
+      paths.push({ ...r, acc: t.kind === 'callosum' ? (rng() < 0.3 ? 1 : 0) : rng() < 0.15 ? 1 : 0 })
+    }
+  }
+  const pulses = createPulses(paths, M, shared, rng, params)
+  scene.add(pulses.lines, pulses.heads)
+  lap('impulsi')
+
+  // 5) bagliore (bloom)
+  const composer = new EffectComposer(renderer)
+  composer.setPixelRatio(pr)
+  composer.addPass(new RenderPass(scene, camera))
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), params.bloomStrength, params.bloomRadius, params.bloomThreshold)
+  composer.addPass(bloom)
+  composer.addPass(new OutputPass())
+
+  // Applica i parametri (opacità, bagliore, ...). I colori NON stanno qui: vedi impostaPalette.
+  function applicaParametri() {
+    filMat.uniforms.uOpacity.value = params.filamentOpacity
+    filMat.uniforms.uAmount.value = params.filamentAmount
+    neurons.lineMat.uniforms.uOpacity.value = params.filamentOpacity
+    neurons.lineMat.uniforms.uAmount.value = params.filamentAmount
+    surface.material.uniforms.uOpacity.value = params.surfaceOpacity
+    neurons.somaMat.uniforms.uGlow.value = params.neuronGlow * 0.8
+    neurons.synMat.uniforms.uGlow.value = params.neuronGlow * 0.35
+    bloom.strength = params.bloomStrength
+    bloom.radius = params.bloomRadius
+    bloom.threshold = params.bloomThreshold
+  }
+  applicaParametri()
+
+  // Cambia i colori (uniform condivise + fondo) senza ricostruire la scena
+  function impostaPalette(p) {
+    shared.uColA.value.set(p.a)
+    shared.uColB.value.set(p.b)
+    shared.uAcc.value.set(p.accento)
+    scene.background.set(p.sfondo || cfg.sfondoPredefinito)
+  }
+
+  // Camera fissa: il cervello (sfera di raggio brain.raggio) occupa la quota "riempimento" della dimensione più stretta
+  let angolo = 0
+  function posizionaCamera() {
+    const t = Math.tan((camera.fov * Math.PI) / 360) * Math.min(camera.aspect, 1) * (cfg.riempimento || 0.75)
+    const d = brain.raggio / (t / Math.sqrt(1 + t * t)) // distanza a cui la sfera appare grande come richiesto
+    camera.position.set(dir.x, dir.y, dir.z).multiplyScalar(d).applyAxisAngle(new THREE.Vector3(0, 1, 0), angolo)
+    camera.lookAt(0, 0, 0)
+  }
+
+  function ridimensiona(w, h) {
+    renderer.setSize(w, h, false) // la dimensione a schermo la decide il CSS (canvas al 100% della zona)
+    composer.setSize(w, h)
+    camera.aspect = w / h
+    camera.updateProjectionMatrix()
+    shared.uScale.value = (h * pr) / (2 * Math.tan((camera.fov * Math.PI) / 360))
+    posizionaCamera()
+  }
+
+  let now = 0
+  function passo(dt) {
+    now += dt
+    shared.uTime.value = now
+    angolo += dt * params.autoRotate * (Math.PI * 2 / 60) // autoRotate 1 = un giro al minuto
+    posizionaCamera()
+    pulses.update(dt, now)
+    composer.render()
+  }
+
+  // Prova di compilazione degli shader (la prima volta è la parte più lenta): così il primo frame vero è già pronto
+  await respira()
+  ridimensiona(64, 64)
+  passo(0)
+  lap('shader e primo frame')
+
+  return {
+    params, applicaParametri, impostaPalette, ridimensiona, passo, camera, scene,
+    statistiche: { segmentiFilamenti: items.reduce((a, i) => a + i.pts.length / 3 - 1, 0), percorsiImpulsi: paths.length },
+  }
+}

@@ -71,6 +71,21 @@ Secchione, Smanettone, Performer. Non cambiare le chiavi. Se manca il nome si mo
 nessun testo, se manca il colore un grigio chiaro. Nello stesso file c'è spazio (commentato) per i campi futuri del modello 3D.
 `node strumenti/verifica.cjs` controlla che tutti e 10 abbiano nome, descrizione e colore, e che nomi e colori siano tutti diversi.
 
+## Cervello 3D
+Nella schermata idle e nella zona alta della carta c'è un cervello 3D (three.js, scena adattata dal branch `cervello-3d`).
+- Codice in `cervello3d/` (moduli ES nativi, nessun build): `index.js` è il punto d'ingresso e crea `window.Cervello3D`
+  (`pronto`, `montaIn(zona, palette)`, `fermaAnimazione()`, `impostaPalette()`, `misure`; evento `cervello3d-pronto`).
+  Una sola scena e un solo canvas, spostato nella zona della schermata corrente; l'animazione si ferma fuori da idle e carta.
+- **Parametri** (rotazione `autoRotate`, bagliore, opacità, impulsi, pixel ratio, quota di riempimento 75%) in `dati/cervello3d.js`.
+- **Palette**: idle in `dati/cervello3d.js` (`paletteIdle`); archetipi ricavati da `colore` con `paletteArchetipo` in `dati/archetipi.js`
+  (fondo scuro tinto + fili `a`, `b`, `accento`). Per sceglierle a mano: campo opzionale `palette3d: { a, b, accento, sfondo }`.
+- **three.js** è una copia locale in `vendor/three/` (r187, MIT, solo i file usati) e il modello è `modelli/brain.fbx`.
+  Per aggiornarla: in una cartella FUORI dal progetto `npm pack three@VERSIONE`, estrai e copia gli stessi file
+  (three.module.js, three.core.js e i moduli in `examples/jsm` elencati dagli import) più `LICENSE`. Nel progetto NON deve esserci
+  `package.json` né lockfile (romperebbero la build Cloudflare).
+- **Solo SVG**: se il WebGL manca o il caricamento fallisce resta da solo il cervello SVG (un avviso in console). Per forzarlo
+  togli la riga `<script type="module" src="cervello3d/index.js">` da `index.html`.
+
 ## File
-- `index.html`, `style.css`, `app.js` (schermate), `domande.js`, `logica.js` (calcolo), `dati/matrice.js` (generato), `dati/archetipi.js` (colori)
+- `index.html`, `style.css`, `app.js` (schermate), `domande.js`, `logica.js` (calcolo), `dati/matrice.js` (generato), `dati/archetipi.js` (colori), `dati/cervello3d.js` (parametri 3D), `cervello3d/` (codice 3D), `vendor/three/`, `modelli/`
 - `strumenti/genera-matrice.cjs`, `strumenti/verifica.cjs`

@@ -2,8 +2,11 @@
 // La chiave è il nome dell'archetipo come nella MATRICE/CSV (non cambiarla: la matrice usa i nomi vecchi).
 // `nome`: nome mostrato a schermo (può essere diverso dalla chiave); `descrizione`: testo sotto il nome.
 // `colore`: sfondo della zona alta della carta finale (dove sta il cervello). Cambialo qui, nient'altro da toccare.
-// Campi futuri (per il modello 3D del cervello, ancora da collegare):
-//   modello3d: "cervelli/precisino.glb",   // file del modello 3D
+// Cervello 3D nella carta: i colori si ricavano da `colore` con paletteArchetipo (in fondo al file). Per sceglierli a mano
+// aggiungi all'archetipo il campo opzionale `palette3d: { a: "#RRGGBB", b: "#RRGGBB", accento: "#RRGGBB", sfondo: "#RRGGBB" }`
+// (puoi indicare anche solo alcuni dei quattro: gli altri restano automatici).
+// Campi futuri: più avanti arriveranno forme/modelli 3D diversi per archetipo, per esempio
+//   modello3d: "modelli/precisino.fbx",    // file del modello 3D
 //   forma: "...",                          // forma del cervello
 var ARCHETIPI = {
   Precisino: {
@@ -74,4 +77,64 @@ function nomeArchetipo(chiave) {
 function descrizioneArchetipo(chiave) {
   var a = ARCHETIPI[chiave];
   return (a && a.descrizione) || "";
+}
+
+// ---- Palette del cervello 3D ----
+// Ricava dal `colore` dell'archetipo i colori della scena 3D (fondo scuro + fili e bagliori colorati):
+//   a       = tinta del colore, molto satura e luminosa (filamenti principali; luminosità ~0.34 per tutti)
+//   b       = tinta vicina, tonalità spostata di 40 gradi (verso il rosso per i colori caldi, verso il blu per gli altri)
+//   accento = tinta più chiara, spostata dalla parte opposta di b (macchie e neuroni luminosi)
+//   sfondo  = la stessa tonalità ma molto scura (il fondo della zona alta della carta)
+// Colori quasi grigi (come Minimalista) restano argento/bianco su fondo grigio scuro.
+// Se l'archetipo ha `palette3d`, i suoi campi sostituiscono quelli automatici. Non lancia mai errori.
+function hslDaHex(hex) {
+  var r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+  var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, s = 0, d = mx - mn;
+  if (d > 0) {
+    s = d / (1 - Math.abs(2 * l - 1));
+    if (mx === r) h = ((g - b) / d + 6) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+    h *= 60;
+  }
+  return { h: h, s: s, l: l };
+}
+function hexDaHsl(h, s, l) {
+  h = ((h % 360) + 360) % 360;
+  var c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2, r = 0, g = 0, b = 0;
+  if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; }
+  else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+  return "#" + [r, g, b].map(function (v) { return ("0" + Math.round((v + m) * 255).toString(16)).slice(-2); }).join("");
+}
+// Colore con tonalità e saturazione date e luminosità percepita (0-1) quasi fissa: i gialli e i verdi, che sono già molto
+// chiari, vengono scuriti un po' così, sommando tanti fili luminosi, la scena non diventa una macchia bianca.
+function luminanza(hex) {
+  var c = [1, 3, 5].map(function (i) { var v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function coloreConLuminanza(h, s, lum) {
+  var lo = 0.2, hi = 0.8, hex = hexDaHsl(h, s, 0.5);
+  for (var i = 0; i < 14; i++) {
+    var l = (lo + hi) / 2;
+    hex = hexDaHsl(h, s, l);
+    if (luminanza(hex) < lum) lo = l; else hi = l;
+  }
+  return hex;
+}
+function paletteArchetipo(chiave) {
+  var a = ARCHETIPI[chiave] || {};
+  var hsl = hslDaHex(/^#[0-9a-fA-F]{6}$/.test(a.colore || "") ? a.colore : COLORE_RISERVA);
+  var p;
+  if (hsl.s < 0.12) {
+    p = { a: hexDaHsl(225, 0.1, 0.88), b: hexDaHsl(225, 0.1, 0.62), accento: "#ffffff", sfondo: "#101118" };
+  } else {
+    var verso = hsl.h < 100 ? -1 : 1;
+    p = {
+      a: coloreConLuminanza(hsl.h, 1, 0.34),
+      b: coloreConLuminanza(hsl.h + 40 * verso, 0.95, 0.28),
+      accento: coloreConLuminanza(hsl.h - 25 * verso, 1, 0.5),
+      sfondo: hexDaHsl(hsl.h, 0.6, 0.11)
+    };
+  }
+  var o = a.palette3d || {};
+  ["a", "b", "accento", "sfondo"].forEach(function (k) { if (/^#[0-9a-fA-F]{6}$/.test(o[k] || "")) p[k] = o[k]; });
+  return p;
 }

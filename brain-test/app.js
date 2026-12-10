@@ -113,8 +113,30 @@ function scegli(lettera, bottone, animazione) {
   }, RITARDO_MS);
 }
 
+// Cervello 3D (cervello3d/index.js, caricato dopo): finché non è pronto, o se non funziona, resta il cervello SVG.
+// "zona" contiene l'SVG; quando il 3D è pronto il canvas viene spostato lì dentro (stesso canvas per tutte le schermate).
+// "bersagli" sono gli elementi che prendono il colore di fondo scuro della palette quando il 3D è attivo.
+function montaCervello(zona, palette, bersagli) {
+  zona.classList.add("zona-3d");
+  zona._palette = palette;
+  zona._bersagli = bersagli || [];
+  var C = window.Cervello3D;
+  if (C && C.stato === "pronto" && C.montaIn(zona, palette)) segnaCon3d(zona);
+}
+function segnaCon3d(zona) {
+  zona.classList.add("con-3d");
+  var s = zona.closest(".schermata");
+  if (s) s.classList.add("con-3d");
+  zona._bersagli.forEach(function (b) { b.style.backgroundColor = zona._palette.sfondo; });
+}
+window.addEventListener("cervello3d-pronto", function () {
+  var zona = document.querySelector(".zona-3d:not(.con-3d)");
+  if (zona && window.Cervello3D.montaIn(zona, zona._palette)) segnaCon3d(zona);
+});
+
 function mostraIdle() {
   totem.innerHTML = "";
+  if (window.Cervello3D) window.Cervello3D.fermaAnimazione();
   var schermata = el("section", "schermata idle");
   var cervello = el("div", "cervello");
   cervello.innerHTML = CERVELLO_SVG;
@@ -128,11 +150,13 @@ function mostraIdle() {
     '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8v66M14 44l36 38 36-38" fill="none" stroke="#000" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   schermata.appendChild(freccia);
   totem.appendChild(schermata);
+  montaCervello(cervello, CERVELLO3D.paletteIdle, [cervello]); // dopo l'inserimento nella pagina: serve la misura della zona
 }
 
 function mostraDomanda() {
   var d = DOMANDE[stato.indice];
   totem.innerHTML = "";
+  if (window.Cervello3D) window.Cervello3D.fermaAnimazione(); // nelle domande il cervello non si vede: l'animazione si ferma
   var schermata = el("section", "schermata domanda");
   schermata.appendChild(el("div", "progresso", (stato.indice + 1) + "/" + DOMANDE.length));
   schermata.appendChild(el("h1", "titolo", d.testo));
@@ -633,6 +657,8 @@ function mostraRisultato() {
   riprova.addEventListener("click", function () { if (!stato.inTransizione) ricomincia(); });
   schermata.appendChild(riprova);
   totem.appendChild(schermata);
+  // Con il 3D lo sfondo diventa il colore dell'archetipo scurito e i fili prendono la sua tinta (paletteArchetipo, dati/archetipi.js)
+  montaCervello(cervello, paletteArchetipo(errore ? "" : nome), [zona, card]);
 }
 
 ricomincia();

@@ -9,10 +9,16 @@
 </head>
 <body>
   <main id="totem" aria-live="polite"></main>
+  <!-- Cervello 3D: moduli ES nativi, nessun build. three.js è una copia locale in vendor/three (MIT). -->
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+  </script>
   <script src="dati/matrice.js"></script>
   <script src="dati/archetipi.js"></script>
+  <script src="dati/cervello3d.js"></script>
   <script src="domande.js"></script>
   <script src="logica.js"></script>
   <script src="app.js"></script>
+  <script type="module" src="cervello3d/index.js"></script>
 </body>
 </html>

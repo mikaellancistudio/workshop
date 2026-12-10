@@ -1,0 +1,98 @@
+// Punto d'ingresso del cervello 3D. Espone alla parte non-modulo del sito (app.js) l'oggetto window.Cervello3D:
+//   Cervello3D.stato            "caricamento" | "pronto" | "errore"
+//   Cervello3D.pronto           Promise (si risolve quando la scena è costruita; si rifiuta se il 3D non è utilizzabile)
+//   Cervello3D.montaIn(zona, palette)  sposta il canvas dentro "zona", applica i colori e fa partire l'animazione (true se montato)
+//   Cervello3D.fermaAnimazione()       ferma il ciclo di animazione (da chiamare quando il canvas non si vede)
+//   Cervello3D.impostaPalette(palette) cambia solo i colori { a, b, accento, sfondo }
+//   Cervello3D.misure           tempi di costruzione (ms) e fps stimati
+// Quando è pronto parte anche l'evento "cervello3d-pronto" su window. Se il WebGL manca o il caricamento fallisce
+// il sito resta col cervello SVG: un solo avviso in console, nessun errore bloccante.
+import * as THREE from 'three'
+import { loadBrain } from './brainGeometry.js'
+import { creaScena } from './scena.js'
+import { impostazioni } from './common.js'
+
+const C = { stato: 'caricamento', misure: { costruzioneMs: 0, tempi: {} } }
+window.Cervello3D = C
+
+let renderer = null, scena = null, zonaAttuale = null, ro = null, attivo = false, ultimo = 0
+let fps = { frame: 0, da: 0 }
+
+C.pronto = new Promise((risolvi, rifiuta) => { C._ok = risolvi; C._ko = rifiuta })
+C.pronto.catch(() => {}) // niente "unhandled rejection": l'errore è già gestito con un avviso
+
+function fallisci(e) {
+  if (C.stato === 'errore') return
+  C.stato = 'errore'
+  console.warn('Cervello 3D non disponibile, resta il cervello SVG:', e && e.message ? e.message : e)
+  C._ko(e)
+}
+
+function ciclo() {
+  if (!attivo) return
+  if (!renderer.domElement.isConnected) { C.fermaAnimazione(); return } // canvas non più nella pagina: si ferma da solo
+  const t = performance.now()
+  const dt = Math.min((t - ultimo) / 1000, 0.05)
+  ultimo = t
+  scena.passo(dt)
+  fps.frame++
+  if (t - fps.da >= 1000) { C.misure.fpsReali = Math.round((fps.frame * 1000) / (t - fps.da)); fps = { frame: 0, da: t } }
+}
+
+function adatta() {
+  if (!zonaAttuale || !scena) return
+  const w = zonaAttuale.clientWidth, h = zonaAttuale.clientHeight
+  if (w > 0 && h > 0) scena.ridimensiona(w, h)
+}
+
+C.fermaAnimazione = function () {
+  attivo = false
+  if (renderer) renderer.setAnimationLoop(null)
+  C.misure.animazioneAttiva = false
+}
+
+C.impostaPalette = function (p) { if (scena) scena.impostaPalette(p) }
+
+C.montaIn = function (zona, palette) {
+  if (C.stato !== 'pronto' || !zona) return false
+  const cfg = impostazioni()
+  scena.impostaPalette(palette || cfg.paletteIdle)
+  zona.appendChild(renderer.domElement)
+  zonaAttuale = zona
+  if (ro) ro.disconnect()
+  ro = new ResizeObserver(() => { adatta(); if (!attivo) scena.passo(0) })
+  ro.observe(zona)
+  adatta()
+  scena.passo(0) // un frame subito: il canvas non appare mai vuoto
+  ultimo = performance.now()
+  fps = { frame: 0, da: ultimo }
+  attivo = true
+  C.misure.animazioneAttiva = true
+  renderer.setAnimationLoop(ciclo)
+  return true
+}
+
+async function avvia() {
+  const inizio = performance.now()
+  try {
+    const cfg = impostazioni()
+    // 1) il WebGL c'è? Lo si scopre subito, prima di scaricare il modello (4 MB)
+    renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
+    renderer.domElement.classList.add('cervello3d-canvas')
+    renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); C.fermaAnimazione(); fallisci(new Error('contesto WebGL perso')) })
+    // 2) modello e scena (a pezzi, con pause)
+    const cervello = await loadBrain()
+    C.misure.tempi['modello e pieghe'] = Math.round(performance.now() - inizio)
+    scena = await creaScena(renderer, cervello, cfg.paletteIdle, C.misure.tempi)
+    C.misure.costruzioneMs = Math.round(performance.now() - inizio)
+    C.misure.statistiche = scena.statistiche
+    C.parametri = scena.params
+    C.applicaParametri = scena.applicaParametri
+    C.stato = 'pronto'
+    C._ok()
+    window.dispatchEvent(new Event('cervello3d-pronto'))
+  } catch (e) {
+    fallisci(e)
+  }
+}
+avvia()
