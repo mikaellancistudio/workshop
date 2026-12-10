@@ -64,5 +64,15 @@ console.log("Composizione per posizione -> D1..D4: " + giustiOrd + "/" + dati.le
 try { ctx.calcolaRisultato(["Z","A","A","A"]); ko("nessun errore per combinazione mancante"); }
 catch (e) { console.log("Combinazione mancante -> errore chiaro: " + e.message); }
 
+// Colori degli archetipi: tutti e 10 presenti, formato #RRGGBB, tutti diversi.
+vm.runInContext(fs.readFileSync(path.join(radice, "dati", "archetipi.js"), "utf8"), ctx);
+const colori = ARCH.map((a) => { ctx.nomeArch = a; return vm.runInContext("ARCHETIPI[nomeArch] && ARCHETIPI[nomeArch].colore", ctx); });
+const senzaColore = ARCH.filter((a, i) => !/^#[0-9a-fA-F]{6}$/.test(colori[i] || ""));
+console.log("Archetipi senza colore valido: " + (senzaColore.length ? senzaColore.join(",") : "nessuno"));
+if (senzaColore.length) ko("colore mancante o non valido: " + senzaColore.join(","));
+const diversi = new Set(colori.map((c) => String(c).toLowerCase()));
+console.log("Colori diversi: " + diversi.size + "/" + ARCH.length);
+if (diversi.size !== ARCH.length) ko("i colori degli archetipi non sono tutti diversi");
+
 console.log(errori === 0 ? "ESITO: TUTTO OK" : "ESITO: " + errori + " PROBLEMI");
 process.exit(errori === 0 ? 0 : 1);

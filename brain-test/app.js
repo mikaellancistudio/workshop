@@ -343,16 +343,22 @@ function mostraRisultato() {
   totem.innerHTML = "";
   var schermata = el("section", "schermata risultato");
   var card = el("div", "card");
+  var zona = el("div", "zona-colore");
+  // Il colore è impostato prima di inserire la schermata nel DOM: nessun lampo durante la sfocatura.
+  zona.style.backgroundColor = errore ? COLORE_RISERVA : coloreArchetipo(nome);
   var cervello = el("div", "cervello");
   cervello.innerHTML = CERVELLO_SVG;
-  card.appendChild(cervello);
+  zona.appendChild(cervello);
+  card.appendChild(zona);
+  var testi = el("div", "card-testi");
   if (errore) {
-    card.appendChild(el("h1", "nome errore", "Errore"));
-    card.appendChild(el("p", "descrizione", errore));
+    testi.appendChild(el("h1", "nome errore", "Errore"));
+    testi.appendChild(el("p", "descrizione", errore));
   } else {
-    card.appendChild(el("h1", "nome", nome));
-    card.appendChild(el("p", "descrizione", "Descrizione in arrivo"));
+    testi.appendChild(el("h1", "nome", nome));
+    testi.appendChild(el("p", "descrizione", "Descrizione in arrivo"));
   }
+  card.appendChild(testi);
   schermata.appendChild(card);
   var riprova = el("button", "riprova", "RIPROVA");
   riprova.type = "button";

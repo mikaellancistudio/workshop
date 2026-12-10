@@ -40,6 +40,12 @@ Il codice è `costruisciSlider` in `app.js`; posizioni e colori delle carte sono
   Durante la transizione le risposte sono bloccate; con `prefers-reduced-motion` il cambio è istantaneo.
 - Nella domanda degli oggetti ogni risposta ha un campo `icona` (pc, cassa, agenda, coltellino) con icona SVG a linee in `ICONE` (`app.js`).
 
+## Colori degli archetipi
+Nella carta finale la zona alta (col cervello) ha un colore diverso per archetipo; la zona bassa resta bianca.
+I colori stanno in `dati/archetipi.js` (campo `colore` di ogni archetipo, formato `#RRGGBB`): cambia solo quello.
+Se un archetipo non ha colore si usa un grigio chiaro. Nello stesso file c'è spazio (commentato) per i campi futuri
+del modello 3D del cervello. `node strumenti/verifica.cjs` controlla che tutti e 10 abbiano un colore, tutti diversi.
+
 ## File
-- `index.html`, `style.css`, `app.js` (schermate), `domande.js`, `logica.js` (calcolo), `dati/matrice.js` (generato)
+- `index.html`, `style.css`, `app.js` (schermate), `domande.js`, `logica.js` (calcolo), `dati/matrice.js` (generato), `dati/archetipi.js` (colori)
 - `strumenti/genera-matrice.cjs`, `strumenti/verifica.cjs`
