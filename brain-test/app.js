@@ -3,6 +3,9 @@ var RITARDO_MS = 300;
 var totem = document.getElementById("totem");
 // Ritocco estetico delle domande: tutto il decorativo si accende/spegne con questa classe (vedi dati/estetica.js)
 totem.classList.toggle("ref-estetica", typeof REF_ESTETICA !== "undefined" && !!REF_ESTETICA);
+// Tema colori e font delle domande (vedi dati/estetica.js): "verde-viola" (predefinito) oppure "base" (grigio/nero di prima)
+var TEMA_VV = typeof TEMA_UI === "undefined" || TEMA_UI === "verde-viola";
+totem.classList.toggle("tema-vv", TEMA_VV);
 var ATTESA_MS = 400; // dopo l'avvio (o il ritorno all'idle) si ignorano i tocchi per questo tempo
 var stato = { fase: "idle", indice: 0, risposte: {}, bloccato: false, caroselloPos: 0, accettaDa: 0, inTransizione: false };
 var USCITA_MS = 250;  // la schermata che esce sfuma e si sfoca
@@ -147,6 +150,32 @@ function decoraHud(schermata, n) {
   schermata.appendChild(hud);
 }
 
+// Tema verde-viola: barra in alto, tag, sottotitolo, quadratini di progresso e banda scorrevole in basso.
+// Solo etichette tecniche (nessuna frase di contenuto). Tutto "deco": visibile solo con REF_ESTETICA e tema verde-viola.
+var BANDA_ETICHETTE = ["<SCHEDE>", "<OGGETTI>", "<SENSORI>", "<VALIGIA>", "<SUPERPOTERI>"];
+function decoraTema(schermata, n) {
+  var barra = el("div", "deco tm-barra");
+  barra.setAttribute("aria-hidden", "true");
+  barra.appendChild(el("b", null, "BRAIN TEST"));
+  schermata.appendChild(barra);
+  var tag = el("span", "deco tm-tag", "OPEN /");
+  tag.setAttribute("aria-hidden", "true");
+  schermata.appendChild(tag);
+  var passi = el("div", "deco tm-passi");
+  passi.setAttribute("aria-hidden", "true");
+  for (var i = 1; i <= DOMANDE.length; i++) passi.appendChild(el("i", i < n ? "fatto" : i === n ? "attivo" : ""));
+  schermata.appendChild(passi);
+  var sotto = el("span", "deco tm-sotto", "<IN ATTESA...>");
+  sotto.setAttribute("aria-hidden", "true");
+  schermata.appendChild(sotto);
+  var banda = el("div", "deco tm-banda");
+  banda.setAttribute("aria-hidden", "true");
+  var testo = BANDA_ETICHETTE.join(" ") + " ";
+  var pista = el("span", "tm-pista", testo + testo + testo + testo); // il testo si ripete: la pista scorre di metà e riparte senza stacco
+  banda.appendChild(pista);
+  schermata.appendChild(banda);
+}
+
 // Riquadro a quattro angoli (mirino) attorno all'elemento attivo, con coordinate numeriche deterministiche.
 // box = { x, y, w, h } in cqw rispetto alla schermata; "seme" cambia i decimali al cambio di elemento.
 function creaMirino(schermata, coordSotto) {
@@ -190,28 +219,40 @@ function posizioniFinestre() {
   return celle.map(function (cella) {
     var col = cella % 4, riga = Math.floor(cella / 4);
     var w = 27 + r() * 11, h = w * 0.66;
-    var x = col * 25 + (25 - w) / 2 + (r() - 0.5) * 12, y = 42 + riga * 20.7 + (r() - 0.5) * 8;
-    return { x: Math.max(1, Math.min(99 - w, x)), y: Math.max(40, Math.min(166 - h, y)), w: w, h: h, rot: (r() - 0.5) * 10 };
+    var x = col * 25 + (25 - w) / 2 + (r() - 0.5) * 12, y = TEMA_VV ? 49 + riga * 19.3 + (r() - 0.5) * 7 : 42 + riga * 20.7 + (r() - 0.5) * 8; // tema verde-viola: parte sotto il sottotitolo
+    return { x: Math.max(1, Math.min(99 - w, x)), y: Math.max(TEMA_VV ? 48 : 40, Math.min(166 - h, y)), w: w, h: h, rot: (r() - 0.5) * 10 };
   });
 }
 function creaFinestre(schermata) {
   var c = el("div", "deco finestre");
   c.setAttribute("aria-hidden", "true");
-  var lista = posizioniFinestre().map(function (p) {
+  var lista = posizioniFinestre().map(function (p, idx) {
     var f = el("div", "finestra");
     f.style.left = p.x.toFixed(2) + "cqw"; f.style.top = p.y.toFixed(2) + "cqw";
     f.style.width = p.w.toFixed(2) + "cqw"; f.style.height = p.h.toFixed(2) + "cqw";
     f.style.setProperty("--rot", p.rot.toFixed(2) + "deg");
     var barra = el("b", "barra");
+    barra.appendChild(el("s", null, "/SCHEDE APERTE")); // titolo: visibile solo nel tema verde-viola
     barra.appendChild(el("u"));
     f.appendChild(barra);
+    f.appendChild(el("em", null, "TAB " + ("0" + (idx + 1)).slice(-2) + " // ATTIVA"));
     c.appendChild(f);
     return f;
   });
+  var sys = el("div", "finestra-nera"); // finestra nera /SYS (tema verde-viola): compare insieme alle schede
+  var sysBarra = el("b", "barra");
+  sysBarra.appendChild(el("s", null, "/SYS"));
+  sysBarra.appendChild(el("u"));
+  var ram = el("em", null, "RAM 0%");
+  sys.appendChild(sysBarra);
+  sys.appendChild(ram);
+  c.appendChild(sys);
   schermata.insertBefore(c, schermata.firstChild); // sotto il numero
   return function aggiorna(valore, max) {
     var n = Math.round(valore / max * FINESTRE_MAX);
     lista.forEach(function (f, i) { f.classList.toggle("on", i < n); });
+    sys.classList.toggle("on", n > 0);
+    ram.textContent = "RAM " + Math.round(valore / max * 100) + "%";
   };
 }
 
@@ -242,6 +283,7 @@ function mostraDomanda() {
   schermata.appendChild(el("div", "progresso", (stato.indice + 1) + "/" + DOMANDE.length));
   schermata.appendChild(el("h1", "titolo", d.testo));
   decoraHud(schermata, stato.indice + 1);
+  decoraTema(schermata, stato.indice + 1);
   var area = el("div", "risposte " + d.tipo);
   schermata.appendChild(area);
   totem.appendChild(schermata);
@@ -306,6 +348,14 @@ function costruisciNumero(area, d) {
     aggiornaFinestre(valore, d.max);
   }
   decora();
+  // Tema verde-viola: pulsante AVANTI (stessa conferma del tocco sul numero; non prende il focus, Invio resta sulla tastiera)
+  var avanti = el("button", "tm-avanti", "AVANTI");
+  avanti.type = "button";
+  avanti.tabIndex = -1;
+  avanti.setAttribute("aria-hidden", "true");
+  avanti.appendChild(el("i"));
+  avanti.addEventListener("click", function () { conferma(); });
+  schermata.appendChild(avanti);
 
   // PUNTO DI AGGANCIO: tutta la modifica del numero passa da qui. Più avanti sarà collegata alla rotella/sensore
   // fisico del totem (basterà chiamare cambiaValore(+1) / cambiaValore(-1)).
@@ -567,6 +617,9 @@ var SLIDER_CHIAVI = {
   "2":  { x: 122, top: 45,   w: 36,   h: 90,   rot: 14,  fs: 2.7, c: [160, 68, 68] }
 };
 
+// Colori delle carte nel tema verde-viola: grigio -> bianco, rosso -> verde acido, rosso scuro -> viola
+var SLIDER_COLORI_VV = { "-2": [255, 255, 255], "-1": [255, 255, 255], "0": [57, 240, 106], "1": [106, 61, 240], "2": [106, 61, 240] };
+
 function mescola(a, b, t) { return a + (b - a) * t; }
 
 function chiaveSlider(o) {
@@ -575,7 +628,8 @@ function chiaveSlider(o) {
   if (i >= 2) { i = 1; t = 1; }
   var A = SLIDER_CHIAVI[i], B = SLIDER_CHIAVI[i + 1], r = {};
   ["x", "top", "w", "h", "rot", "fs"].forEach(function (k) { r[k] = mescola(A[k], B[k], t); });
-  r.c = [0, 1, 2].map(function (k) { return Math.round(mescola(A.c[k], B.c[k], t)); });
+  var CA = TEMA_VV ? SLIDER_COLORI_VV[i] : A.c, CB = TEMA_VV ? SLIDER_COLORI_VV[i + 1] : B.c;
+  r.c = [0, 1, 2].map(function (k) { return Math.round(mescola(CA[k], CB[k], t)); });
   return r;
 }
 
@@ -602,7 +656,7 @@ function costruisciSlider(area, d) {
       b.style.backgroundColor = "rgb(" + k.c.join(",") + ")";
       b.style.zIndex = String(100 - Math.round(Math.abs(o) * 10));
       var vicino = Math.round(o);
-      b.style.color = vicino < 0 ? "#000" : "#fff";
+      b.style.color = TEMA_VV ? (vicino > 0 ? "#fff" : "#000") : (vicino < 0 ? "#000" : "#fff");
       b.style.paddingLeft = (vicino < 0 ? 5 : vicino > 0 ? 8 : 4) + "cqw";
       b.style.paddingRight = (vicino < 0 ? 9 : vicino > 0 ? 10 : 4) + "cqw";
       var centro = vicino === 0;

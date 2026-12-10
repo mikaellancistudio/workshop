@@ -99,3 +99,18 @@ Con `prefers-reduced-motion` le animazioni extra sono spente. Per annullare tutt
 ## File
 - `index.html`, `style.css`, `app.js` (schermate), `domande.js`, `logica.js` (calcolo), `dati/matrice.js` (generato), `dati/archetipi.js` (colori), `dati/cervello3d.js` (parametri 3D), `cervello3d/` (codice 3D), `vendor/three/`, `modelli/`
 - `strumenti/genera-matrice.cjs`, `strumenti/verifica.cjs`
+
+## Tema colori e font delle domande (verde-viola / base)
+Solo le 4 schermate di domanda (idle, carta finale e cervello 3D non cambiano). In `dati/estetica.js`: `TEMA_UI = "verde-viola"` (predefinito) oppure
+`"base"` (grigio e nero di prima, senza nessun pezzo nuovo). `REF_ESTETICA` resta l'interruttore dei pezzi decorativi (barra in alto, tag,
+sottotitolo, quadratini, banda scorrevole, mirini, finestre, sfondo a pixel, pulsante AVANTI); con `false` restano solo i colori e i font del tema.
+Per tornare indietro basta cambiare `TEMA_UI` in `"base"`, nessun revert.
+- **Variabili** (cima di `style.css`, `--tv-*`, stessa struttura delle variabili Figma "Brain Test UI"): sfondo `#e4dcfa` (lavanda), pixel `#d3c6f5`, nero, bianco,
+  verde acido `#39f06a`, viola `#6a3df0`, blu etichetta `#1c1cff`, blu retro `#2f4ea3` (finestre e mirini, regge sul lavanda), grigio testo `#4a4466`.
+  Giallo del Figma diventa verde, grigio diventa lavanda/viola. Contrasti: nero su lavanda 15,9:1, nero su verde 13,8:1, verde su nero 13,8:1, bianco su blu 7,7-7,9:1, bianco su viola 5,9:1, grigio testo su lavanda 6,9:1.
+- **Font** in `font/` (SIL Open Font License, copie delle licenze `OFL-*.txt`, sottoinsieme latino, scaricati da Google Fonts/fonts.gstatic.com, nessun collegamento esterno):
+  Manrope (titoli/testo, 24 KB), Roboto Mono (tecnico, 13 KB), Pixelify Sans (numero di D1, 8 KB).
+- **Sfondo a quadrati**: maschera SVG 14x14 in `style.css` (un tile che si ripete), colore dalla variabile `--tv-pixel`.
+- **Banda in basso**: solo etichette tecniche (`BANDA_ETICHETTE` in `app.js`), giro completo in `--tv-banda-ms` (90 s); ferma con `prefers-reduced-motion`.
+- D2: le carte usano `SLIDER_COLORI_VV` (grigio -> bianco, rosso -> verde, rosso scuro -> viola) quando il tema e' verde-viola.
+
