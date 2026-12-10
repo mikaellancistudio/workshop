@@ -1,7 +1,8 @@
-// Navigazione tra le schermate: 4 domande, poi il risultato.
+// Navigazione tra le schermate: idle, 4 domande, risultato (RIPROVA torna all'idle).
 var RITARDO_MS = 300;
 var totem = document.getElementById("totem");
-var stato = { indice: 0, risposte: [], bloccato: false, caroselloPos: 0 };
+var ATTESA_MS = 400; // dopo l'avvio (o il ritorno all'idle) si ignorano i tocchi per questo tempo
+var stato = { fase: "idle", indice: 0, risposte: [], bloccato: false, caroselloPos: 0, accettaDa: 0 };
 
 function el(tag, classe, testo) {
   var e = document.createElement(tag);
@@ -10,16 +11,42 @@ function el(tag, classe, testo) {
   return e;
 }
 
+// Torna alla schermata idle e azzera risposte e posizione del carosello.
 function ricomincia() {
+  stato.fase = "idle";
   stato.indice = 0;
   stato.risposte = [];
   stato.bloccato = false;
   stato.caroselloPos = 0;
+  stato.accettaDa = Date.now() + ATTESA_MS;
+  mostraIdle();
+}
+
+// PUNTO DI AGGANCIO: avvia il test (idle -> domanda 1).
+// Oggi lo chiamano clic, tasti e rotellina del mouse; in futuro lo chiamerà il sensore della rotella.
+// Parte una sola volta: finché non si torna in idle, le altre chiamate sono ignorate.
+function avviaTest() {
+  if (stato.fase !== "idle" || Date.now() < stato.accettaDa) return;
+  stato.fase = "test";
+  stato.indice = 0;
+  stato.risposte = [];
+  stato.bloccato = false;
+  stato.caroselloPos = 0;
+  stato.accettaDa = Date.now() + ATTESA_MS; // il gesto che avvia non deve scegliere una risposta
   mostraDomanda();
 }
 
+document.addEventListener("click", function () { avviaTest(); });
+document.addEventListener("wheel", function () { avviaTest(); }, { passive: true });
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
+    e.preventDefault();
+    avviaTest();
+  }
+});
+
 function scegli(lettera, bottone) {
-  if (stato.bloccato) return;
+  if (stato.fase !== "test" || stato.bloccato || Date.now() < stato.accettaDa) return;
   stato.bloccato = true;
   stato.risposte[stato.indice] = lettera;
   var area = totem.querySelector(".risposte");
@@ -31,6 +58,23 @@ function scegli(lettera, bottone) {
     if (stato.indice < DOMANDE.length) mostraDomanda();
     else mostraRisultato();
   }, RITARDO_MS);
+}
+
+function mostraIdle() {
+  totem.innerHTML = "";
+  var schermata = el("section", "schermata idle");
+  var cervello = el("div", "cervello");
+  cervello.innerHTML = CERVELLO_SVG;
+  schermata.appendChild(cervello);
+  var testi = el("div", "idle-testi");
+  testi.appendChild(el("h1", "idle-titolo", "SCOPRI CHE STUDENTE SEI"));
+  testi.appendChild(el("p", "idle-sotto", "gira la rotella"));
+  schermata.appendChild(testi);
+  var freccia = el("div", "idle-freccia");
+  freccia.innerHTML =
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8v66M14 44l36 38 36-38" fill="none" stroke="#000" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  schermata.appendChild(freccia);
+  totem.appendChild(schermata);
 }
 
 function mostraDomanda() {
@@ -96,12 +140,12 @@ function costruisciCarosello(area, d) {
 
 var CERVELLO_SVG =
   '<svg viewBox="0 0 200 160" role="img" aria-label="Cervello">' +
-  '<g fill="#f4a3c0" stroke="#c9487a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">' +
+  '<g fill="#F8B4CF" stroke="#C0507A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">' +
   '<path d="M100 20c-8-12-30-14-42-4-14-2-28 10-26 26-12 8-14 26-4 36-6 14 4 30 20 32 8 14 30 16 40 4"/>' +
   '<path d="M100 20c8-12 30-14 42-4 14-2 28 10 26 26 12 8 14 26 4 36 6 14-4 30-20 32-8 14-30 16-40 4"/>' +
   '<path d="M100 20v124" fill="none"/>' +
   '</g>' +
-  '<g fill="none" stroke="#c9487a" stroke-width="4" stroke-linecap="round">' +
+  '<g fill="none" stroke="#C0507A" stroke-width="4" stroke-linecap="round">' +
   '<path d="M60 56c10 0 16 8 14 18M48 96c12-2 20 4 20 14M140 56c-10 0-16 8-14 18M152 96c-12-2-20 4-20 14"/>' +
   '</g></svg>';
 

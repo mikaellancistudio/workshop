@@ -1,10 +1,15 @@
 # Brain Test (prototipo totem Open Day UniRSM)
 
-4 domande, poi un risultato tra 10 archetipi. HTML + CSS + JavaScript semplice, nessuna dipendenza.
+Schermata iniziale (idle), 4 domande, poi un risultato tra 10 archetipi. HTML + CSS + JavaScript semplice, nessuna dipendenza.
 
 ## Avvio
 - Doppio clic su `index.html`, oppure
 - `python3 -m http.server 8765` nella cartella e apri http://localhost:8765
+
+## Schermata iniziale e RIPROVA
+All'apertura si vede l'idle ("gira la rotella"). Il test parte con clic/tocco, Invio/Spazio/Freccia giù o rotellina del mouse
+(funzione `avviaTest` in `app.js`: è il punto dove collegare in futuro il sensore). RIPROVA nel risultato torna all'idle
+e azzera tutto. Dopo l'avvio per ~400 ms i tocchi sulle risposte sono ignorati.
 
 ## Come modificare la matrice
 1. Il file `dati/matrice-originale.csv` è la fonte (colonne D1,D2,D3,D4,Archetipo,Tipo,Punti,Secondo).

@@ -90,3 +90,13 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .descrizione { font-size: 4.2cqw; font-weight: 600; color: #333; }
 .riprova { background: #000; color: #fff; font-size: 6.4cqw; padding: 5.5cqw; border-radius: 3cqw; }
 .riprova:active { background: #444; }
+
+/* Idle */
+.idle { background: #fff; align-items: center; justify-content: space-between; padding: 8cqw 7cqw 10cqw; }
+.idle .cervello { height: 60%; width: 100%; display: flex; align-items: center; }
+.idle .cervello svg { width: 92cqw; margin: 0 auto; }
+.idle-testi { text-align: center; }
+.idle-titolo { font-size: 9.6cqw; line-height: 1.1; font-weight: 900; letter-spacing: 0.06em; }
+.idle-sotto { font-size: 5cqw; font-weight: 600; margin-top: 3cqw; letter-spacing: 0.02em; }
+.idle-freccia svg { width: 14cqw; height: 14cqw; display: block; animation: su-giu 1.4s ease-in-out infinite; }
+@keyframes su-giu { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.5cqw); } }
