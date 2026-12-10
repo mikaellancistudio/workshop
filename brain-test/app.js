@@ -112,9 +112,99 @@ function mostraDomanda() {
   var area = el("div", "risposte " + d.tipo);
   schermata.appendChild(area);
   totem.appendChild(schermata);
-  if (d.tipo === "carosello") costruisciCarosello(area, d);
+  if (d.tipo === "cartella") costruisciCartella(area, d);
+  else if (d.tipo === "carosello") costruisciCarosello(area, d);
   else if (d.tipo === "slider") costruisciSlider(area, d);
   else costruisciElenco(area, d);
+}
+
+// D1: una cartella con un numero (min..max) che si fa crescere/calare scorrendo. Si conferma toccando la cartella
+// (senza trascinare) o con Invio/Spazio. Il numero diventa la lettera tramite le fasce in domande.js.
+var CARTELLA_PX_PER_UNITA = 1.3;   // trascinando: 1 unità ogni 1,3% della larghezza (~14 px su 1080)
+var CARTELLA_SOGLIA_PX = 10;       // sotto questa distanza un tocco è un clic, sopra è un trascinamento
+var CARTELLA_ROTELLA = 40;         // |deltaY| da cui un singolo scatto vale una unità; sotto si accumula (trackpad)
+
+function costruisciCartella(area, d) {
+  var valore = d.min;
+  var accumulo = 0;
+  var trascina = null;
+  var btn = el("button", "cartella-btn");
+  btn.type = "button";
+  btn.setAttribute("aria-label", "Numero di schede aperte");
+  var numero = el("span", "cartella-numero", String(valore));
+  btn.appendChild(numero);
+  area.appendChild(btn);
+  var schermata = area.parentElement;
+  schermata.classList.add("con-cartella");
+
+  // PUNTO DI AGGANCIO: tutta la modifica del numero passa da qui. Più avanti sarà collegata alla rotella/sensore
+  // fisico del totem (basterà chiamare cambiaValore(+1) / cambiaValore(-1)).
+  function cambiaValore(delta) {
+    if (stato.bloccato || stato.inTransizione) return;
+    var nuovo = Math.max(d.min, Math.min(d.max, valore + delta)); // si ferma agli estremi, senza giro
+    if (nuovo === valore) return;
+    valore = nuovo;
+    numero.textContent = String(valore);
+    numero.classList.remove("scatto");
+    void numero.offsetWidth; // riavvia l'animazione
+    numero.classList.add("scatto");
+  }
+
+  function conferma() {
+    if (stato.bloccato) return;
+    scegli(letteraDaValore(d.fasce, valore), btn);
+  }
+  // Per tastiera/tecnologie assistive (detail 0); mouse e touch passano da pointerup.
+  btn.addEventListener("click", function (e) { if (e.detail === 0) conferma(); });
+
+  schermata.addEventListener("pointerdown", function (e) {
+    if (stato.bloccato || (e.pointerType === "mouse" && e.button !== 0)) return;
+    trascina = { id: e.pointerId, y0: e.clientY, v0: valore, muove: false, suCartella: !!e.target.closest(".cartella-btn") };
+  });
+  schermata.addEventListener("pointermove", function (e) {
+    if (!trascina || e.pointerId !== trascina.id) return;
+    var dy = trascina.y0 - e.clientY; // verso l'alto = aumenta
+    if (!trascina.muove) {
+      if (Math.abs(dy) < CARTELLA_SOGLIA_PX) return;
+      trascina.muove = true;
+      try { schermata.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    var px = totem.clientWidth * CARTELLA_PX_PER_UNITA / 100;
+    cambiaValore(trascina.v0 + Math.round(dy / px) - valore);
+  });
+  function fine(e) {
+    if (!trascina || e.pointerId !== trascina.id) return;
+    var t = trascina;
+    trascina = null;
+    if (e.type === "pointerup" && !t.muove && t.suCartella) conferma(); // un trascinamento non conferma mai
+  }
+  schermata.addEventListener("pointerup", fine);
+  schermata.addEventListener("pointercancel", fine);
+
+  // Rotellina e tastiera sono sul documento: si tolgono da sole quando la domanda non c'è più.
+  function attivo() {
+    if (area.isConnected) return true;
+    document.removeEventListener("wheel", suRotella);
+    document.removeEventListener("keydown", suTasto);
+    return false;
+  }
+  function suRotella(e) {
+    if (!attivo()) return;
+    var dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+    if (Math.abs(dy) >= CARTELLA_ROTELLA) { accumulo = 0; cambiaValore(dy < 0 ? 1 : -1); return; } // scatto = 1
+    accumulo += dy; // trackpad: piccoli movimenti che si sommano
+    if (Math.abs(accumulo) >= CARTELLA_ROTELLA) { cambiaValore(accumulo < 0 ? 1 : -1); accumulo = 0; }
+  }
+  function suTasto(e) {
+    if (!attivo()) return;
+    if (e.key === "ArrowUp") { e.preventDefault(); cambiaValore(e.shiftKey ? 10 : 1); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); cambiaValore(e.shiftKey ? -10 : -1); }
+    else if (e.key === "PageUp") { e.preventDefault(); cambiaValore(10); }
+    else if (e.key === "PageDown") { e.preventDefault(); cambiaValore(-10); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); conferma(); }
+  }
+  document.addEventListener("wheel", suRotella, { passive: true });
+  document.addEventListener("keydown", suTasto);
 }
 
 function costruisciElenco(area, d) {

@@ -22,4 +22,11 @@ function rispostePerId(domande, lettereInOrdine) {
   domande.forEach(function (d, i) { perId[d.id] = lettereInOrdine[i]; });
   return perId;
 }
-if (typeof module !== "undefined") module.exports = { calcolaRisultato: calcolaRisultato, componiRisposte: componiRisposte, rispostePerId: rispostePerId };
+// Dal numero della cartella (D1) alla lettera, secondo le `fasce` di domande.js (ognuna vale "fino a" quel numero).
+function letteraDaValore(fasce, valore) {
+  for (var i = 0; i < fasce.length; i++) {
+    if (valore <= fasce[i].fino) return fasce[i].lettera;
+  }
+  return null;
+}
+if (typeof module !== "undefined") module.exports = { calcolaRisultato: calcolaRisultato, componiRisposte: componiRisposte, rispostePerId: rispostePerId, letteraDaValore: letteraDaValore };

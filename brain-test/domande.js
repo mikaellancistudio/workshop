@@ -1,7 +1,7 @@
 // Testi delle domande. Le lettere A-E corrispondono alle risposte nell'ordine scritto.
 // Ordine di visualizzazione (come nel Figma): oggetti, schede, valigia, superpotere.
 // "id" è la colonna del CSV/matrice: D1=schede, D2=valigia, D3=superpotere, D4=oggetti.
-// "tipo" decide la veste grafica: schede, slider (carte), cerchi, carosello.
+// "tipo" decide la veste grafica: cartella (numero 0-100), slider (carte), cerchi, carosello.
 var DOMANDE = [
   {
     id: "D4",
@@ -17,13 +17,18 @@ var DOMANDE = [
   {
     id: "D1",
     testo: "Se il tuo cervello fosse un computer, quante schede avresti aperte?",
-    tipo: "schede",
-    risposte: [
-      { lettera: "A", testo: "Zero" },
-      { lettera: "B", testo: "Una" },
-      { lettera: "C", testo: "Da 2 a 5" },
-      { lettera: "D", testo: "Da 6 a 10" },
-      { lettera: "E", testo: "Da 11 a 100" }
+    tipo: "cartella",
+    // Una cartella con un numero da `min` a `max`. Ogni fascia vale fino al numero `fino` (compreso) e
+    // registra la lettera della matrice. Per cambiare le soglie o aggiungere una fascia (es. la E) basta
+    // modificare questo elenco: l'ultima fascia deve arrivare a `max`. Le lettere sono quelle della matrice.
+    min: 0,
+    max: 100,
+    fasce: [
+      { fino: 20, lettera: "A" },
+      { fino: 40, lettera: "B" },
+      { fino: 60, lettera: "C" },
+      { fino: 80, lettera: "D" },
+      { fino: 100, lettera: "E" }
     ]
   },
   {

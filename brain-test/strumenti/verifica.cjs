@@ -60,6 +60,31 @@ for (const c of dati) {
 }
 console.log("Composizione per posizione -> D1..D4: " + giustiOrd + "/" + dati.length + " corretti");
 
+// Cartella D1: le fasce di domande.js devono coprire 0..100 senza buchi, con soglie crescenti e lettere A-E tutte raggiungibili.
+vm.runInContext("var D1d = DOMANDE.filter(function (d) { return d.id === 'D1'; })[0];", ctx);
+const fasce = vm.runInContext("D1d.fasce", ctx), vmin = vm.runInContext("D1d.min", ctx), vmax = vm.runInContext("D1d.max", ctx);
+const crescenti = fasce.every((f, i) => i === 0 || f.fino > fasce[i - 1].fino) && fasce[fasce.length - 1].fino === vmax;
+if (!crescenti) ko("fasce D1: soglie non crescenti o ultima fascia diversa da max");
+let buchi = 0;
+ctx.fasceD1 = fasce;
+const mappa = [];
+for (let v = vmin; v <= vmax; v++) {
+  ctx.valD1 = v;
+  const l = vm.runInContext("letteraDaValore(fasceD1, valD1)", ctx);
+  mappa.push(l);
+  if (!l || !"ABCDE".includes(l)) buchi++;
+}
+console.log("Cartella D1: valori " + vmin + ".." + vmax + " coperti: " + (mappa.length - buchi) + "/" + mappa.length);
+if (buchi) ko("fasce D1: " + buchi + " valori senza lettera");
+const attesi = { 0: "A", 20: "A", 21: "B", 40: "B", 41: "C", 60: "C", 61: "D", 80: "D", 81: "E", 100: "E" };
+const sbagliati = Object.keys(attesi).filter((v) => mappa[v - vmin] !== attesi[v]);
+console.log("Cartella D1, confini 0/20/21/40/41/60/61/80/81/100: " + (sbagliati.length ? "SBAGLIATI " + sbagliati.join(",") : "ok"));
+if (sbagliati.length) ko("fasce D1: confini sbagliati " + sbagliati.join(","));
+const raggiunte = new Set(mappa);
+const nonRaggiungibili = [..."ABCDE"].filter((l) => !raggiunte.has(l));
+console.log("Lettere D1 raggiungibili: " + [...raggiunte].join("") + (nonRaggiungibili.length ? " (NON raggiungibili: " + nonRaggiungibili.join("") + ")" : " (tutte)"));
+if (nonRaggiungibili.length) ko("lettere D1 non raggiungibili: " + nonRaggiungibili.join(","));
+
 // Combinazione inesistente: deve dare errore chiaro
 try { ctx.calcolaRisultato(["Z","A","A","A"]); ko("nessun errore per combinazione mancante"); }
 catch (e) { console.log("Combinazione mancante -> errore chiaro: " + e.message); }

@@ -27,7 +27,26 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .ha-scelta > :not(.scelta) { opacity: .35; }
 .scelta { background: #000 !important; color: #fff !important; transform: scale(1.04); }
 
-/* D1: schede da cartella */
+/* D1: cartella con il numero (misure dal Figma 1080x1920: corpo 683x468 a x198 y813, linguetta 252x101 a x629 y762) */
+.con-cartella { touch-action: none; }
+.cartella-btn {
+  position: absolute; left: 18.33cqw; top: 75.28cqw; width: 63.24cqw; height: 43.33cqw;
+  background: #d9d9d9; border-radius: 1cqw; display: flex; align-items: center; justify-content: center;
+  transition: background .12s, color .12s, transform .12s;
+}
+.cartella-btn::before {
+  content: ""; position: absolute; right: 0; top: -4.72cqw; width: 23.33cqw; height: 9.35cqw;
+  background: inherit; border-radius: 1cqw 1cqw 0 0;
+}
+.cartella-numero {
+  position: relative; font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; font-weight: 900;
+  font-size: 18.5cqw; line-height: 1; letter-spacing: 0.02em; font-variant-numeric: tabular-nums;
+}
+.cartella-numero.scatto { animation: scatto-numero 140ms ease-out; }
+@keyframes scatto-numero { 0% { transform: scale(1); } 40% { transform: scale(1.1); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .cartella-numero.scatto { animation: none; } }
+
+/* (vecchio) D1: schede da cartella, non più usate */
 .schede { flex-direction: column; justify-content: flex-start; gap: 4.4cqw; padding-top: 3cqw; }
 .schede .opzione {
   position: relative; background: #bdbdbd; text-align: left;

@@ -18,16 +18,25 @@ e azzera tutto. Dopo l'avvio per ~400 ms i tocchi sulle risposte sono ignorati.
 3. Esegui `node strumenti/verifica.cjs` per controllare 500 combinazioni e che il sito dia lo stesso risultato del CSV.
 
 ## Come modificare le domande
-Apri `domande.js`: ogni domanda ha `testo`, `tipo` (schede, slider, cerchi, carosello) e `risposte`
+Apri `domande.js`: ogni domanda ha `testo`, `tipo` (cartella, slider, cerchi, carosello) e `risposte`
 con la `lettera` (A-E) che deve corrispondere alla colonna D1-D4 del CSV. Se cambi il numero di risposte
 o di domande, aggiorna anche la matrice.
 
 ## Ordine delle domande e id
-Come nel wireframe Figma: 1/4 oggetti (carosello), 2/4 schede, 3/4 valigia, 4/4 superpotere.
-Ogni domanda ha un `id` che è la colonna del CSV: **D1 = schede, D2 = valigia, D3 = superpotere, D4 = oggetti**.
+Come nel wireframe Figma: 1/4 oggetti (carosello), 2/4 cartella con numero, 3/4 valigia, 4/4 superpotere.
+Ogni domanda ha un `id` che è la colonna del CSV: **D1 = cartella (numero), D2 = valigia, D3 = superpotere, D4 = oggetti**.
 L'array `DOMANDE` è nell'ordine di visualizzazione (D4, D1, D2, D3); l'app salva le risposte per `id` e
 `componiRisposte` (in `logica.js`) le rimette nell'ordine D1..D4 prima di cercare nella matrice. Per cambiare
 l'ordine basta riordinare `DOMANDE`: matrice e risultati non cambiano.
+
+## Domanda della cartella (D1)
+Una cartella grigia al centro con un numero da 0 a 100 (parte da 0, si ferma agli estremi). Si cambia con rotellina
+(uno scatto = 1), trascinamento verticale (verso l'alto aumenta, ~1 unità ogni 14 px), frecce su/giù (Maiusc = 10),
+PagSu/PagGiù (10). Si conferma toccando la cartella (senza trascinare) o con Invio/Spazio.
+Tutta la modifica del numero passa da `cambiaValore` in `costruisciCartella` (`app.js`): è il punto dove collegare il sensore.
+Le fasce numero -> lettera sono in `domande.js` (`fasce` della domanda D1, ognuna vale "fino a" quel numero):
+0-20 A, 21-40 B, 41-60 C, 61-80 D, 81-100 E. Per cambiarle modifica solo quell'elenco (l'ultima deve arrivare a `max`);
+`verifica.cjs` controlla che coprano tutti i valori senza buchi. I vecchi testi delle risposte non compaiono più a schermo.
 
 ## Domanda a carte (slider, valigia)
 La valigia (D2) è uno slider a carte: la carta centrale (rossa) è quella attiva, le altre sono laterali e inclinate.
