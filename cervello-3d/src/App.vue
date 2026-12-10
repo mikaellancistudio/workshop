@@ -3,6 +3,7 @@ import { onMounted, onBeforeUnmount, ref } from 'vue'
 import { createBrainScene } from './brain/scene.js'
 import { createPanel } from './brain/panel.js'
 import { loadBrain } from './brain/brainGeometry.js'
+import { exportAll } from './brain/export.js'
 
 const host = ref(null)
 const loading = ref(true)
@@ -16,12 +17,13 @@ onMounted(async () => {
     api = createBrainScene(host.value, brain)
     panel = createPanel(api)
     window.setArchetype = (id) => api.archetypes.set(id ?? null) // per totem/quiz: id o null (originale)
+    if (import.meta.env.DEV) window.exportAll = (opts) => exportAll(api, opts) // solo in sviluppo: esporta tutti i PNG
     loading.value = false
   } catch (e) {
     console.error('Impossibile caricare il cervello', e)
   }
 })
-onBeforeUnmount(() => { delete window.setArchetype; panel?.dispose(); api?.dispose() })
+onBeforeUnmount(() => { delete window.setArchetype; delete window.exportAll; panel?.dispose(); api?.dispose() })
 </script>
 
 <template>

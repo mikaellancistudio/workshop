@@ -4,6 +4,7 @@
 // Non disturba la vista dal vivo: camera, dimensioni, pixel ratio e stato dei passaggi vengono ripristinati.
 import * as THREE from 'three'
 import { mulberry32 } from './common.js'
+import { EXPORT_TIMES } from './archetypes/index.js'
 
 // Inquadratura fissa (identica per tutti): 3/4 da davanti a destra, livellata, cervello al centro, ritratto 4:5
 export const EXPORT_CAMERA = { azimuthDeg: 40, elevationDeg: 9, distance: 4.9, fov: 34, target: [0, 0.02, 0] }
@@ -89,12 +90,12 @@ export function exportImage(env, opts = {}) {
   const run = async () => {
     const { archetypes, renderer } = env
     const [W, H] = clampSize(renderer, opts.width ?? EXPORT_DEFAULTS.width, opts.height ?? EXPORT_DEFAULTS.height)
-    const time = opts.time ?? EXPORT_DEFAULTS.time
     const prev = archetypes.current()
     const id = opts.archetype === undefined ? prev : opts.archetype
-    if (id !== prev) archetypes.set(id)
+    const time = opts.time ?? EXPORT_TIMES[id] ?? EXPORT_DEFAULTS.time
+    if (id !== prev) await archetypes.set(id)   // attende anche le parti asincrone (es. mesh del Minimalista)
     try {
-      await archetypes.prepareFrame(time)   // costruisce il wireframe se serve
+      await archetypes.prepareFrame(time)   // attende `ready` e costruisce il wireframe se serve
       const blob = await renderShot(env, W, H, time)
       if (!blob) throw new Error('exportImage: il canvas non ha prodotto un PNG')
       if (opts.download) download(blob, id ? `archetipo-${id}.png` : 'cervello-originale.png')
@@ -106,4 +107,28 @@ export function exportImage(env, opts = {}) {
   const p = (env._exportQueue || Promise.resolve()).then(run, run)
   env._exportQueue = p.catch(() => {})
   return p
+}
+
+// Esporta tutti gli archetipi + l'originale, uno dopo l'altro (per controllo qualità / card).
+// opts: come exportImage (senza archetype) + { ids: ['performer'], suffix: '-prova' } +
+// { endpoint: 'http://localhost:5399' } per inviare ogni PNG a tools/receive-exports.mjs
+// Ritorna [{ name, bytes, sent }]. Usa il tempo di EXPORT_TIMES per archetipo, salvo opts.time.
+export async function exportAll(api, opts = {}) {
+  const { endpoint, ids: only, suffix = '', ...rest } = opts
+  const ids = only || [...api.archetypes.list().map((a) => a.id), null]   // ids: sottoinsieme (null = originale)
+  const out = []
+  for (const id of ids) {
+    const name = (id ? `archetipo-${id}` : 'cervello-originale') + suffix + '.png'
+    const blob = await api.exportImage({ ...rest, archetype: id, download: false })
+    let sent = false
+    if (endpoint) {
+      const r = await fetch(`${endpoint}/save?name=${encodeURIComponent(name)}`, { method: 'POST', body: blob })
+      sent = r.ok
+      if (!r.ok) console.error('exportAll: invio fallito', name, r.status)
+    }
+    out.push({ name, bytes: blob.size, sent })
+    console.log('exportAll:', name, blob.size, sent ? 'inviato' : '')
+  }
+  api.archetypes.set(null)   // nessun residuo: si torna al cervello originale
+  return out
 }

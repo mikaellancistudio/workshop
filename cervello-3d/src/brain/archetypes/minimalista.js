@@ -121,25 +121,29 @@ export default {
     let ramp = 0
     const mats = []   // { u: uniform di opacità, base }
 
-    // Tavolozza calma, quasi monocromatica verso il blu; il resto molto ridotto
-    look.wireframe = 0
-    look.surfaceOpacity = 0.22
-    look.filamentAmount = 0.1
-    look.filamentOpacity = 0.35
-    look.dendrites = 0
-    look.neuronGlow = 0.1
-    look.pulseDensity = 0.15
-    look.pulseBright = 0.7
-    look.burstRate = 0.3
-    look.bloom = 0.8
-    look.rimBoost = 0.45
-    look.hueShift = -0.03
+    // Tavolozza calma, quasi monocromatica verso il blu; il resto molto ridotto.
+    // Si applica solo a mesh pronta: prima il cervello resta com'è e poi sfuma nel look (niente fase "spenta")
+    function applyLook() {
+      look.wireframe = 0
+      look.surfaceOpacity = 0.22
+      look.filamentAmount = 0.1
+      look.filamentOpacity = 0.35
+      look.dendrites = 0
+      look.neuronGlow = 0.1
+      look.pulseDensity = 0.15
+      look.pulseBright = 0.7
+      look.burstRate = 0.3
+      look.bloom = 0.8
+      look.rimBoost = 0.45
+      look.hueShift = -0.03
+    }
 
     let dotMat = null
 
     async function build() {
       const { lp, ln, lr, fp, fn, fr, verts } = await (cached ||= compute(brain, kit))
       if (dead) return
+      applyLook()
       const rnd = kit.rng(22)
       const mk = (pos, nrm, rand) => {
         const g = new THREE.BufferGeometry()
@@ -177,9 +181,11 @@ export default {
       ctx.add(kit.glowPoints(shared, pp, { size: sz, material: dotMat, mix: 0.0, seed: 5 }))
     }
 
-    build()
+    // `ready`: si risolve quando la mesh è in scena (anche in caso di errore, per non bloccare l'esportazione)
+    const ready = build().catch((e) => console.error('Minimalista: errore nella mesh', e))
 
     const api = {
+      ready,
       update(dt, simTime) {
         ramp = dt === 0 ? 1 : Math.min(1, ramp + dt / 0.6)
         for (const m of mats) m.u.value = m.base * ramp

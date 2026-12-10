@@ -18,6 +18,8 @@ import performer from './performer.js'
 import multitasking from './multitasking.js'
 
 const MODULES = [precisino, secchione, creativo, ribelle, caotico, minimalista, smanettone, impulsivo, performer, multitasking]
+// Istante di simulazione consigliato per la foto (default 14); un solo posto da modificare
+export const EXPORT_TIMES = { creativo: 27 }
 const TAU = 0.13 // costante di tempo dell'easing: ~0.4 s per arrivare quasi in fondo
 
 // Valori di riposo: con questi il cervello è identico all'originale
@@ -109,14 +111,21 @@ export function createArchetypes(env) {
     if (mod) {
       const { ctx, rec } = makeCtx(mod)
       active = { mod, inst: null, rec }
-      try { active.inst = mod.create(ctx) } catch (e) {
+      try {
+        active.inst = mod.create(ctx)
+        // create() può ritornare `ready` (Promise): l'archetipo costruisce qualcosa in modo asincrono
+        active.ready = Promise.resolve(active.inst?.ready).catch(() => {})
+      } catch (e) {
         console.error('Archetipo: errore in create', mod.id, e)
         teardown()
       }
     }
     idle = false
     for (const f of listeners) f(current())
+    return whenReady()
   }
+  // Promise risolta quando l'archetipo attivo ha finito le parti asincrone (subito se non ne ha)
+  const whenReady = () => (active?.ready ? active.ready : Promise.resolve())
   const current = () => (active ? active.mod.id : null)
   const list = () => MODULES.map((m) => ({ id: m.id, label: m.label }))
   const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn) }
@@ -157,6 +166,7 @@ export function createArchetypes(env) {
   // --- per l'esportazione immagine ---
   // prepara (async: costruisce il wireframe se serve) e poi freeze() applica subito i valori obiettivo
   async function prepareFrame(time) {
+    await whenReady()
     safeUpdate(0, time)
     if (target.wireframe > 0.002) await env.surface.wire.ensure()
   }
@@ -170,5 +180,5 @@ export function createArchetypes(env) {
 
   function dispose() { teardown(); env.brainRoot.remove(archGroup); listeners.clear() }
 
-  return { set, current, list, onChange, update, prepareFrame, freeze, compose, dispose, look: cur, target, labels: Object.fromEntries(MODULES.map((m) => [m.id, m.label])) }
+  return { set, whenReady, current, list, onChange, update, prepareFrame, freeze, compose, dispose, look: cur, target, labels: Object.fromEntries(MODULES.map((m) => [m.id, m.label])) }
 }
