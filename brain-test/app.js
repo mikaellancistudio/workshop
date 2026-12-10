@@ -595,6 +595,8 @@ var CERVELLO_SVG =
   '<path d="M60 56c10 0 16 8 14 18M48 96c12-2 20 4 20 14M140 56c-10 0-16 8-14 18M152 96c-12-2-20 4-20 14"/>' +
   '</g></svg>';
 
+var LENTE_SVG = '<svg viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><path d="M1 9Q50 -4.5 99 9Q50 22.5 1 9Z"/></svg>';
+
 function mostraRisultato() {
   var nome, errore = null;
   try { nome = calcolaRisultato(componiRisposte(stato.risposte)); } catch (e) { errore = e.message; }
@@ -603,17 +605,24 @@ function mostraRisultato() {
   var card = el("div", "card");
   var zona = el("div", "zona-colore");
   // Il colore è impostato prima di inserire la schermata nel DOM: nessun lampo durante la sfocatura.
-  zona.style.backgroundColor = errore ? COLORE_RISERVA : coloreArchetipo(nome);
+  var colore = errore ? COLORE_RISERVA : coloreArchetipo(nome);
+  zona.style.backgroundColor = colore;
+  card.style.backgroundColor = colore; // dietro la zona bianca curva
+
   var cervello = el("div", "cervello");
   cervello.innerHTML = CERVELLO_SVG;
   zona.appendChild(cervello);
   card.appendChild(zona);
   var testi = el("div", "card-testi");
+  // "Lente" (due archi con contorno sottile) a cavallo del bordo curvo, con il nome dentro.
+  var lente = el("div", "lente");
+  lente.innerHTML = LENTE_SVG;
+  testi.appendChild(lente);
   if (errore) {
-    testi.appendChild(el("h1", "nome errore", "Errore"));
+    lente.appendChild(el("h1", "nome errore", "Errore"));
     testi.appendChild(el("p", "descrizione", errore));
   } else {
-    testi.appendChild(el("h1", "nome", nomeArchetipo(nome))); // "nome" è la chiave della matrice
+    lente.appendChild(el("h1", "nome", nomeArchetipo(nome))); // "nome" è la chiave della matrice
     var desc = descrizioneArchetipo(nome);
     if (desc) testi.appendChild(el("p", "descrizione", desc));
   }

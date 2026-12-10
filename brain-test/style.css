@@ -131,16 +131,26 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .oggetto.scelta .etichetta { color: #000; }
 
 /* Risultato */
-.risultato { justify-content: center; gap: 7cqw; }
-/* Carta: zona alta colorata (colore per archetipo da dati/archetipi.js, ~57% dell'altezza) + zona bassa bianca. */
-.card { background: #fff; color: #000; border-radius: 5cqw; overflow: hidden; text-align: center; height: 132cqw; display: flex; flex-direction: column; }
-.zona-colore { flex: 0 0 50%; display: flex; align-items: center; justify-content: center; background: #d9d9d9; }
-.card-testi { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 3cqw 6cqw 5cqw; }
-.cervello svg { width: 50cqw; height: auto; display: block; margin: 0 auto; }
-.nome { font-size: 11cqw; line-height: 1.05; margin-bottom: 3.5cqw; overflow-wrap: anywhere; text-wrap: balance; }
+/* Risultato: carta verticale 908x1527 (Figma 1080x1920) a x86 y220, zona colorata 75% + zona bianca curva 25%, RIPROVA sotto. */
+.schermata.risultato { background: #fff; padding: 20.37cqw 0 0; align-items: center; justify-content: flex-start; gap: 0; }
+.card {
+  position: relative; width: 84.07cqw; aspect-ratio: 908 / 1527; border-radius: 8.33cqw; overflow: hidden;
+  background: #d9d9d9; color: #000; text-align: center;
+}
+.zona-colore { position: absolute; left: 0; top: 0; width: 100%; height: 75%; display: flex; align-items: center; justify-content: center; background: #d9d9d9; padding-bottom: 6cqw; }
+.card .cervello svg { width: 63cqw; height: auto; display: block; margin: 0 auto; }
+/* Zona bianca = 25% in basso; il bordo superiore è un arco (ellisse larga il 150% della carta, ritagliata dalla carta). */
+.card-testi {
+  position: absolute; left: -25%; bottom: 0; width: 150%; height: 25%; background: #fff;
+  border-radius: 50% 50% 0 0 / 12cqw 12cqw 0 0; padding-top: 9.5cqw;
+}
+.lente { position: absolute; left: 50%; top: -3cqw; width: 64cqw; height: 12cqw; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; }
+.lente svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lente path { fill: #fff; stroke: #aeaeae; stroke-width: .1cqw; vector-effect: non-scaling-stroke; }
+.nome { position: relative; font-size: 4.2cqw; line-height: 1.05; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
 .nome.errore { color: #a00; }
-.descrizione { font-size: 3.9cqw; line-height: 1.32; font-weight: 600; color: #000; text-wrap: pretty; }
-.riprova { background: #000; color: #fff; font-size: 6.4cqw; padding: 5.5cqw; border-radius: 3cqw; }
+.descrizione { width: 61cqw; margin: 0 auto; text-align: left; font-size: 2.4cqw; line-height: 1.4; font-weight: 600; color: #000; text-wrap: pretty; }
+.riprova { background: #000; color: #fff; font-size: 3.4cqw; width: 30cqw; height: 8cqw; margin-top: 3.2cqw; border-radius: 2cqw; }
 .riprova:active { background: #444; }
 
 /* Idle */

@@ -63,7 +63,8 @@ Il codice è `costruisciSlider` in `app.js`; posizioni e colori delle carte sono
 - Nella domanda degli oggetti ogni risposta ha un campo `icona` (pc, cassa, agenda, coltellino) con icona SVG a linee in `ICONE` (`app.js`).
 
 ## Nomi, descrizioni e colori degli archetipi
-Nella carta finale la zona alta (col cervello) ha un colore diverso per archetipo; la zona bassa è bianca con nome e descrizione.
+Nella carta finale la zona alta (col cervello) ha un colore diverso per archetipo; la zona bassa (un quarto della carta, bordo superiore ad arco con una "lente" per il nome) è bianca con nome e descrizione.
+La carta è un rettangolo verticale 908x1527 (misure del Figma 1080x1920, in `style.css`, sezione "Risultato"); RIPROVA sta sotto la carta.
 Tutto sta in `dati/archetipi.js`: per ogni archetipo `nome` (mostrato a schermo), `descrizione` e `colore` (`#RRGGBB`).
 La **chiave** è il nome usato dalla matrice/CSV, che resta quello vecchio (Studioso, Nerd, Presentatore): oggi a schermo sono
 Secchione, Smanettone, Performer. Non cambiare le chiavi. Se manca il nome si mostra quello della matrice, se manca la descrizione
