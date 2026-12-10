@@ -11,4 +11,15 @@ function calcolaRisultato(lettere) {
   }
   return voce.archetipo;
 }
-if (typeof module !== "undefined") module.exports = { calcolaRisultato: calcolaRisultato };
+// Le risposte si salvano per id di domanda (D1..D4), non per posizione.
+// Questa funzione le mette nell'ordine D1, D2, D3, D4 richiesto dalla matrice.
+function componiRisposte(perId) {
+  return ["D1", "D2", "D3", "D4"].map(function (id) { return perId[id]; });
+}
+// Dalle lettere date in ordine di visualizzazione (come DOMANDE) all'oggetto per id.
+function rispostePerId(domande, lettereInOrdine) {
+  var perId = {};
+  domande.forEach(function (d, i) { perId[d.id] = lettereInOrdine[i]; });
+  return perId;
+}
+if (typeof module !== "undefined") module.exports = { calcolaRisultato: calcolaRisultato, componiRisposte: componiRisposte, rispostePerId: rispostePerId };

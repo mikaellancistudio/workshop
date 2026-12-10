@@ -43,6 +43,23 @@ for (const c of dati) {
 }
 console.log("Funzione di calcolo del sito: " + giusti + "/" + dati.length + " corretti");
 
+// Simula l'app: risposte in ordine di visualizzazione -> per id -> D1..D4 -> risultato.
+vm.runInContext(fs.readFileSync(path.join(radice, "domande.js"), "utf8"), ctx);
+const ordine = vm.runInContext("DOMANDE.map(function (d) { return d.id; })", ctx);
+console.log("Ordine di visualizzazione (id): " + ordine.join(", "));
+if (ordine.join() !== "D4,D1,D2,D3") ko("ordine domande inatteso");
+let giustiOrd = 0;
+for (const c of dati) {
+  const perId = { D1: c[0], D2: c[1], D3: c[2], D4: c[3] };
+  const visualizzate = ordine.map((id) => perId[id]); // cosa tocca l'utente, schermata per schermata
+  ctx.visualizzate = visualizzate;
+  let r;
+  try { r = vm.runInContext("calcolaRisultato(componiRisposte(rispostePerId(DOMANDE, visualizzate)))", ctx); }
+  catch (e) { r = "ECCEZIONE " + e.message; }
+  if (r === c[4]) giustiOrd++; else ko("ordine visualizzato " + visualizzate.join("-") + ": sito=" + r + " csv=" + c[4]);
+}
+console.log("Composizione per posizione -> D1..D4: " + giustiOrd + "/" + dati.length + " corretti");
+
 // Combinazione inesistente: deve dare errore chiaro
 try { ctx.calcolaRisultato(["Z","A","A","A"]); ko("nessun errore per combinazione mancante"); }
 catch (e) { console.log("Combinazione mancante -> errore chiaro: " + e.message); }

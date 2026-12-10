@@ -2,7 +2,7 @@
 var RITARDO_MS = 300;
 var totem = document.getElementById("totem");
 var ATTESA_MS = 400; // dopo l'avvio (o il ritorno all'idle) si ignorano i tocchi per questo tempo
-var stato = { fase: "idle", indice: 0, risposte: [], bloccato: false, caroselloPos: 0, accettaDa: 0 };
+var stato = { fase: "idle", indice: 0, risposte: {}, bloccato: false, caroselloPos: 0, accettaDa: 0 };
 
 function el(tag, classe, testo) {
   var e = document.createElement(tag);
@@ -15,7 +15,7 @@ function el(tag, classe, testo) {
 function ricomincia() {
   stato.fase = "idle";
   stato.indice = 0;
-  stato.risposte = [];
+  stato.risposte = {};
   stato.bloccato = false;
   stato.caroselloPos = 0;
   stato.accettaDa = Date.now() + ATTESA_MS;
@@ -29,7 +29,7 @@ function avviaTest() {
   if (stato.fase !== "idle" || Date.now() < stato.accettaDa) return;
   stato.fase = "test";
   stato.indice = 0;
-  stato.risposte = [];
+  stato.risposte = {};
   stato.bloccato = false;
   stato.caroselloPos = 0;
   stato.accettaDa = Date.now() + ATTESA_MS; // il gesto che avvia non deve scegliere una risposta
@@ -48,7 +48,7 @@ document.addEventListener("keydown", function (e) {
 function scegli(lettera, bottone) {
   if (stato.fase !== "test" || stato.bloccato || Date.now() < stato.accettaDa) return;
   stato.bloccato = true;
-  stato.risposte[stato.indice] = lettera;
+  stato.risposte[DOMANDE[stato.indice].id] = lettera; // per id di domanda
   var area = totem.querySelector(".risposte");
   area.classList.add("ha-scelta");
   bottone.classList.add("scelta");
@@ -151,7 +151,7 @@ var CERVELLO_SVG =
 
 function mostraRisultato() {
   var nome, errore = null;
-  try { nome = calcolaRisultato(stato.risposte); } catch (e) { errore = e.message; }
+  try { nome = calcolaRisultato(componiRisposte(stato.risposte)); } catch (e) { errore = e.message; }
   totem.innerHTML = "";
   var schermata = el("section", "schermata risultato");
   var card = el("div", "card");

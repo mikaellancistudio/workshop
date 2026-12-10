@@ -22,6 +22,13 @@ Apri `domande.js`: ogni domanda ha `testo`, `tipo` (schede, pulsanti, cerchi, ca
 con la `lettera` (A-E) che deve corrispondere alla colonna D1-D4 del CSV. Se cambi il numero di risposte
 o di domande, aggiorna anche la matrice.
 
+## Ordine delle domande e id
+Come nel wireframe Figma: 1/4 oggetti (carosello), 2/4 schede, 3/4 valigia, 4/4 superpotere.
+Ogni domanda ha un `id` che è la colonna del CSV: **D1 = schede, D2 = valigia, D3 = superpotere, D4 = oggetti**.
+L'array `DOMANDE` è nell'ordine di visualizzazione (D4, D1, D2, D3); l'app salva le risposte per `id` e
+`componiRisposte` (in `logica.js`) le rimette nell'ordine D1..D4 prima di cercare nella matrice. Per cambiare
+l'ordine basta riordinare `DOMANDE`: matrice e risultati non cambiano.
+
 ## File
 - `index.html`, `style.css`, `app.js` (schermate), `domande.js`, `logica.js` (calcolo), `dati/matrice.js` (generato)
 - `strumenti/genera-matrice.js`, `strumenti/verifica.js`
