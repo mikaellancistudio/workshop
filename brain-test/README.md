@@ -1,0 +1,27 @@
+# Brain Test (prototipo totem Open Day UniRSM)
+
+Schermata iniziale (idle), 4 domande, poi un risultato tra 10 archetipi. HTML + CSS + JavaScript semplice, nessuna dipendenza.
+
+## Avvio
+- Doppio clic su `index.html`, oppure
+- `python3 -m http.server 8765` nella cartella e apri http://localhost:8765
+
+## Schermata iniziale e RIPROVA
+All'apertura si vede l'idle ("gira la rotella"). Il test parte con clic/tocco, Invio/Spazio/Freccia giù o rotellina del mouse
+(funzione `avviaTest` in `app.js`: è il punto dove collegare in futuro il sensore). RIPROVA nel risultato torna all'idle
+e azzera tutto. Dopo l'avvio per ~400 ms i tocchi sulle risposte sono ignorati.
+
+## Come modificare la matrice
+1. Il file `dati/matrice-originale.csv` è la fonte (colonne D1,D2,D3,D4,Archetipo,Tipo,Punti,Secondo).
+   La colonna `Archetipo` è il risultato finale: il sito non somma punteggi, cerca solo la combinazione.
+2. Modifica il CSV, poi esegui `node strumenti/genera-matrice.js`: riscrive `dati/matrice.js` (non modificarlo a mano).
+3. Esegui `node strumenti/verifica.js` per controllare 500 combinazioni e che il sito dia lo stesso risultato del CSV.
+
+## Come modificare le domande
+Apri `domande.js`: ogni domanda ha `testo`, `tipo` (schede, pulsanti, cerchi, carosello) e `risposte`
+con la `lettera` (A-E) che deve corrispondere alla colonna D1-D4 del CSV. Se cambi il numero di risposte
+o di domande, aggiorna anche la matrice.
+
+## File
+- `index.html`, `style.css`, `app.js` (schermate), `domande.js`, `logica.js` (calcolo), `dati/matrice.js` (generato)
+- `strumenti/genera-matrice.js`, `strumenti/verifica.js`

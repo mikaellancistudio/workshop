@@ -1,0 +1,10 @@
+.git
+.gitignore
+.assetsignore
+.DS_Store
+node_modules
+wrangler.jsonc
+README.md
+strumenti
+dati/matrice-originale.csv
+.wrangler
