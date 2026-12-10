@@ -117,3 +117,6 @@ Per tornare indietro basta cambiare `TEMA_UI` in `"base"`, nessun revert.
 - **Idle e risultato** hanno la stessa cornice delle domande (`decoraCornice` in `app.js`): barra "BRAIN TEST", tessera ("0/4" nell'idle, "4/4" nel risultato), microtesti agli angoli, banda scorrevole,
   font Manrope/Roboto Mono. L'idle resta scuro (#04051a, 3D e scritte bianche) con barra nera e tessera verde; il risultato ha lo sfondo lavanda a quadrati pixel attorno alla carta (stessa carta,
   stessi colori per archetipo) e RIPROVA verde con freccia, angoli 0. Con `TEMA_UI = "base"` o `REF_ESTETICA = false` queste due schermate tornano come prima.
+- **Caricamento del 3D**: il cervello SVG è visibile subito (idle e carta); quando il 3D è pronto il canvas compare in dissolvenza (~400 ms, classi `con-3d`/`subito` in `style.css`, `segnaCon3d` in `app.js`),
+  nella stessa zona. Finché il 3D si carica c'è il microtesto `<CARICAMENTO...>` nella cornice; sparisce al "pronto" o all'errore (evento `cervello3d-errore`). Se WebGL manca o il modello non si scarica resta l'SVG definitivo.
+

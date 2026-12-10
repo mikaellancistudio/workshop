@@ -124,9 +124,13 @@ function montaCervello(zona, palette, bersagli) {
   zona._palette = palette;
   zona._bersagli = bersagli || [];
   var C = window.Cervello3D;
-  if (C && C.stato === "pronto" && C.montaIn(zona, palette)) segnaCon3d(zona);
+  if (C && C.stato === "pronto" && C.montaIn(zona, palette)) segnaCon3d(zona, true); // già pronto: il canvas compare subito
 }
-function segnaCon3d(zona) {
+// Il cervello SVG resta visibile finché il 3D non è montato; poi il canvas appare in dissolvenza (~400 ms, vedi style.css)
+// nella stessa zona e l'SVG sfuma sotto di lui. "subito" = nessuna dissolvenza (3D già pronto quando la schermata si apre).
+function segnaCon3d(zona, subito) {
+  zona.classList.toggle("subito", !!subito);
+  void zona.offsetWidth; // la partenza (canvas trasparente) deve essere calcolata prima della classe: sennò la dissolvenza non parte
   zona.classList.add("con-3d");
   var s = zona.closest(".schermata");
   if (s) s.classList.add("con-3d");
@@ -134,8 +138,13 @@ function segnaCon3d(zona) {
 }
 window.addEventListener("cervello3d-pronto", function () {
   var zona = document.querySelector(".zona-3d:not(.con-3d)");
-  if (zona && window.Cervello3D.montaIn(zona, zona._palette)) segnaCon3d(zona);
+  if (zona && window.Cervello3D.montaIn(zona, zona._palette)) segnaCon3d(zona, false);
+  totem.classList.remove("carica-3d");
 });
+// Indicatore "<CARICAMENTO...>" (microtesto nella cornice): c'è finché il 3D si carica; sparisce quando è pronto o se non funziona (ripiego SVG definitivo)
+totem.classList.add("carica-3d");
+window.addEventListener("cervello3d-errore", function () { totem.classList.remove("carica-3d"); });
+if (window.Cervello3D && window.Cervello3D.stato !== "caricamento") totem.classList.remove("carica-3d");
 
 
 // ---- Ritocco "reference estetica" (decorativo: aria-hidden, nessun input; si spegne con la classe ref-estetica) ----
@@ -191,6 +200,9 @@ function decoraCornice(schermata, tessera, hud) {
   schermata.appendChild(t);
   decoraHud(schermata, 0, hud);
   creaBanda(schermata);
+  var c = el("span", "deco tm-carica", "<CARICAMENTO...>");
+  c.setAttribute("aria-hidden", "true");
+  schermata.appendChild(c);
 }
 
 // Riquadro a quattro angoli (mirino) attorno all'elemento attivo, con coordinate numeriche deterministiche.

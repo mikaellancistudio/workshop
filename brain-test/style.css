@@ -180,7 +180,15 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
    Fondo scuro tinto; l'SVG resta come ripiego finché il 3D non è pronto o se non funziona. */
 .zona-3d { position: relative; overflow: hidden; }
 .cervello3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-.zona-3d.con-3d svg { display: none; }
+/* Dissolvenza ~400 ms: il canvas parte trasparente e compare sopra l'SVG (stessa zona, nessun salto); poi l'SVG si nasconde.
+   Il colore di fondo della zona/carta passa al tono scuro con la stessa durata. */
+.cervello3d-canvas { opacity: 0; transition: opacity .4s ease; }
+.zona-3d svg { transition: opacity .4s ease, visibility 0s; }
+.zona-3d.con-3d .cervello3d-canvas { opacity: 1; }
+.zona-3d.con-3d svg { opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s .4s; }
+.zona-3d.subito .cervello3d-canvas, .zona-3d.subito svg { transition: none; }
+.cervello, .zona-colore, .card { transition: background-color .4s ease; }
+@media (prefers-reduced-motion: reduce) { .cervello3d-canvas, .zona-3d svg, .cervello, .zona-colore, .card { transition: none !important; } }
 /* Cambio schermata: sfocatura (uscita 250 ms, entrata 300 ms). Con prefers-reduced-motion nessuna animazione. */
 .schermata.esce { animation: sfuma-esce 250ms ease-in forwards; pointer-events: none; }
 .schermata.entra { animation: sfuma-entra 300ms ease-out both; pointer-events: none; }
@@ -358,3 +366,12 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .tema-vv .riprova:active { background: var(--tv-viola); color: var(--tv-bianco); }
 /* Tema "base": idle e risultato restano come prima (niente microtesti nuovi) */
 .ref-estetica:not(.tema-vv) :is(.idle, .risultato) .hud { display: none; }
+
+/* Indicatore di caricamento del 3D: microtesto monospace nella cornice, solo mentre il cervello 3D si carica */
+.tm-carica { display: none; }
+.ref-estetica.tema-vv.carica-3d .tm-carica { display: block; position: absolute; left: 7cqw; top: 12.5cqw; z-index: 6; font: 500 2cqw/1 var(--tv-mono); letter-spacing: .08em; color: var(--tv-grigio-testo); animation: tm-lampeggia 1.2s steps(2, jump-none) infinite; }
+.ref-estetica.tema-vv.carica-3d .idle .tm-carica { color: var(--tv-verde); }
+@keyframes tm-lampeggia { 0% { opacity: 1; } 100% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .ref-estetica.tema-vv.carica-3d .tm-carica { animation: none; } }
+.ref-estetica:not(.tema-vv) .tm-carica { display: none; }
+.ref-estetica.tema-vv:not(.carica-3d) .tm-carica { display: none; }

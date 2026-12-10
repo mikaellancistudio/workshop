@@ -25,6 +25,7 @@ function fallisci(e) {
   if (C.stato === 'errore') return
   C.stato = 'errore'
   console.warn('Cervello 3D non disponibile, resta il cervello SVG:', e && e.message ? e.message : e)
+  window.dispatchEvent(new Event('cervello3d-errore'))
   C._ko(e)
 }
 
