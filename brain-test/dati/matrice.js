@@ -1,4 +1,4 @@
-// FILE GENERATO da strumenti/genera-matrice.js a partire da dati/matrice-originale.csv.
+// FILE GENERATO da strumenti/genera-matrice.cjs a partire da dati/matrice-originale.csv.
 // Non modificarlo a mano: cambia il CSV e rigenera.
 var MATRICE = {
  "A-A-A-A": {

@@ -38,11 +38,23 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
   background: inherit; border-radius: 2.4cqw 2.4cqw 0 0;
 }
 
-/* D2: pulsanti grandi */
-.pulsanti { flex-direction: column; justify-content: flex-start; gap: 3.6cqw; }
-.pulsanti .opzione {
-  background: #bdbdbd; font-size: 5.4cqw; padding: 5cqw 5cqw; border-radius: 3cqw; text-align: center; line-height: 1.15;
+/* D2: slider a carte. Lo slider copre la metà bassa dello schermo; le carte sono posizionate da app.js. */
+.schermata { position: relative; }
+.progresso, .titolo { position: relative; z-index: 5; }
+.slider {
+  position: absolute; left: 0; top: 80cqw; width: 100%; height: calc(100cqh - 80cqw);
+  overflow: hidden; touch-action: none; cursor: grab;
 }
+.slider.trascina { cursor: grabbing; }
+.carta {
+  position: absolute; transform-origin: 50% 0; border-radius: 4.5cqw; text-align: center; line-height: 1.15;
+  display: flex; align-items: flex-start; justify-content: center; padding-top: 6cqw; overflow-wrap: anywhere; outline: 0.8cqw solid transparent; outline-offset: -0.8cqw;
+  transition: left .35s ease, top .35s ease, width .35s ease, height .35s ease, rotate .35s ease,
+    font-size .35s ease, background-color .35s ease, color .35s ease, padding .35s ease, opacity .12s, transform .12s;
+}
+.slider.trascina .carta { transition: opacity .12s, transform .12s; }
+.carta.centro:focus-visible { outline-color: #000; }
+.slider .carta.scelta { outline-color: #fff; box-shadow: 0 0 0 1.2cqw #000; }
 
 /* D3: pentagono di cerchi */
 .cerchi { position: relative; display: block; }

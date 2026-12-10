@@ -87,6 +87,7 @@ function mostraDomanda() {
   schermata.appendChild(area);
   totem.appendChild(schermata);
   if (d.tipo === "carosello") costruisciCarosello(area, d);
+  else if (d.tipo === "slider") costruisciSlider(area, d);
   else costruisciElenco(area, d);
 }
 
@@ -136,6 +137,155 @@ function costruisciCarosello(area, d) {
     });
   }
   disegna();
+}
+
+// D2: slider a carte. La carta al centro è quella attiva; si conferma solo toccando la carta centrale
+// (o con Invio/Spazio). Si scorre con trascinamento, rotellina (una carta per gesto), frecce o tocco su una carta laterale.
+var SLIDER_PASSO_RELATIVO = 0.38; // trascinare di questa frazione della larghezza = una carta
+var SLIDER_SOGLIA_PX = 10;        // sotto questa distanza un tocco è un clic, sopra è un trascinamento
+var SLIDER_PAUSA_ROTELLA_MS = 250;
+// Posizioni per distanza dal centro (-2..2), in cqw sullo schermo 1080 di larghezza (x = centro della carta,
+// top = bordo superiore dalla cima dell'area dello slider).
+var SLIDER_CHIAVI = {
+  "-2": { x: -22, top: 50,   w: 36,   h: 90,   rot: -24, fs: 2.7, c: [217, 217, 217] },
+  "-1": { x: 13,  top: 38.5, w: 38,   h: 92,   rot: -19, fs: 2.7, c: [217, 217, 217] },
+  "0":  { x: 50,  top: 8.9,  w: 44.5, h: 95.2, rot: 0,   fs: 4.0, c: [232, 24, 26] },
+  "1":  { x: 88,  top: 23.7, w: 38,   h: 92,   rot: 9,   fs: 2.7, c: [160, 68, 68] },
+  "2":  { x: 122, top: 45,   w: 36,   h: 90,   rot: 14,  fs: 2.7, c: [160, 68, 68] }
+};
+
+function mescola(a, b, t) { return a + (b - a) * t; }
+
+function chiaveSlider(o) {
+  var m = Math.max(-2, Math.min(2, o));
+  var i = Math.floor(m), t = m - i;
+  if (i >= 2) { i = 1; t = 1; }
+  var A = SLIDER_CHIAVI[i], B = SLIDER_CHIAVI[i + 1], r = {};
+  ["x", "top", "w", "h", "rot", "fs"].forEach(function (k) { r[k] = mescola(A[k], B[k], t); });
+  r.c = [0, 1, 2].map(function (k) { return Math.round(mescola(A.c[k], B.c[k], t)); });
+  return r;
+}
+
+function costruisciSlider(area, d) {
+  var n = d.risposte.length;
+  var pos = 0;        // carta al centro (0 = A)
+  var posVista = 0;   // posizione mostrata (frazionaria durante il trascinamento)
+  var carte = [];
+  var trascina = null;
+  var ultimaRotella = 0;
+
+  function disegna() {
+    carte.forEach(function (b, i) {
+      var o = i - posVista;
+      var k = chiaveSlider(o);
+      b.style.left = (k.x - k.w / 2) + "cqw";
+      b.style.top = k.top + "cqw";
+      b.style.width = k.w + "cqw";
+      b.style.height = k.h + "cqw";
+      b.style.rotate = k.rot + "deg";
+      b.style.fontSize = k.fs + "cqw";
+      b.style.backgroundColor = "rgb(" + k.c.join(",") + ")";
+      b.style.zIndex = String(100 - Math.round(Math.abs(o) * 10));
+      var vicino = Math.round(o);
+      b.style.color = vicino < 0 ? "#000" : "#fff";
+      b.style.paddingLeft = (vicino < 0 ? 5 : vicino > 0 ? 8 : 4) + "cqw";
+      b.style.paddingRight = (vicino < 0 ? 9 : vicino > 0 ? 10 : 4) + "cqw";
+      var centro = vicino === 0;
+      b.classList.toggle("centro", centro);
+      b.tabIndex = centro ? 0 : -1;
+      b.setAttribute("aria-hidden", Math.abs(vicino) > 1 ? "true" : "false");
+    });
+  }
+
+  function vai(p) {
+    pos = Math.max(0, Math.min(n - 1, p));
+    posVista = pos;
+    disegna();
+  }
+
+  function conferma() {
+    if (stato.bloccato) return;
+    scegli(d.risposte[pos].lettera, carte[pos]);
+  }
+
+  // Un tocco/clic su una carta: laterale = la porta al centro, centrale = conferma.
+  function tocca(i) {
+    if (stato.bloccato) return;
+    if (i === pos) conferma();
+    else vai(i);
+  }
+
+  d.risposte.forEach(function (r, i) {
+    var b = el("button", "carta", r.testo);
+    b.type = "button";
+    b.dataset.indice = String(i);
+    // Per tastiera/tecnologie assistive (detail 0): il mouse e il touch passano da pointerup.
+    b.addEventListener("click", function (e) { if (e.detail === 0) tocca(i); });
+    carte.push(b);
+    area.appendChild(b);
+  });
+  disegna();
+
+  area.addEventListener("pointerdown", function (e) {
+    if (stato.bloccato || (e.pointerType === "mouse" && e.button !== 0)) return;
+    var carta = e.target.closest(".carta");
+    trascina = { id: e.pointerId, x0: e.clientX, pos0: pos, muove: false, carta: carta ? Number(carta.dataset.indice) : -1 };
+  });
+  area.addEventListener("pointermove", function (e) {
+    if (!trascina || e.pointerId !== trascina.id) return;
+    var dx = e.clientX - trascina.x0;
+    if (!trascina.muove) {
+      if (Math.abs(dx) < SLIDER_SOGLIA_PX) return;
+      trascina.muove = true;
+      area.classList.add("trascina");
+      try { area.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    var passo = totem.clientWidth * SLIDER_PASSO_RELATIVO;
+    posVista = Math.max(-0.35, Math.min(n - 1 + 0.35, trascina.pos0 - dx / passo));
+    disegna();
+  });
+  function fine(e) {
+    if (!trascina || e.pointerId !== trascina.id) return;
+    var t = trascina;
+    trascina = null;
+    area.classList.remove("trascina");
+    if (e.type === "pointercancel") { vai(t.pos0); return; }
+    if (t.muove) {
+      var dx = e.clientX - t.x0;
+      var passo = totem.clientWidth * SLIDER_PASSO_RELATIVO;
+      var dest = Math.round(posVista);
+      if (dest === t.pos0 && Math.abs(dx) > passo * 0.2) dest = t.pos0 + (dx < 0 ? 1 : -1); // piccolo colpo = una carta
+      vai(dest); // un trascinamento non conferma mai
+    } else if (t.carta >= 0) {
+      tocca(t.carta);
+    }
+  }
+  area.addEventListener("pointerup", fine);
+  area.addEventListener("pointercancel", fine);
+
+  // Rotellina e tastiera sono sul documento: si tolgono da soli quando la domanda non c'è più.
+  function attivo() {
+    if (area.isConnected) return true;
+    document.removeEventListener("wheel", suRotella);
+    document.removeEventListener("keydown", suTasto);
+    return false;
+  }
+  function suRotella(e) {
+    if (!attivo() || stato.bloccato) return;
+    var delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    var ora = Date.now();
+    if (Math.abs(delta) < 4 || ora - ultimaRotella < SLIDER_PAUSA_ROTELLA_MS) return;
+    ultimaRotella = ora;
+    vai(pos + (delta > 0 ? 1 : -1));
+  }
+  function suTasto(e) {
+    if (!attivo() || stato.bloccato) return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); vai(pos - 1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); vai(pos + 1); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); conferma(); }
+  }
+  document.addEventListener("wheel", suRotella, { passive: true });
+  document.addEventListener("keydown", suTasto);
 }
 
 var CERVELLO_SVG =

@@ -1,4 +1,4 @@
-// Verifica la matrice e la funzione di calcolo del sito. Uso: node strumenti/verifica.js
+// Verifica la matrice e la funzione di calcolo del sito. Uso: node strumenti/verifica.cjs
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");

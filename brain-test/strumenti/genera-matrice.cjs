@@ -1,5 +1,5 @@
 // Legge dati/matrice-originale.csv e scrive dati/matrice.js.
-// Uso: node strumenti/genera-matrice.js
+// Uso: node strumenti/genera-matrice.cjs
 const fs = require("fs");
 const path = require("path");
 
@@ -21,7 +21,7 @@ for (const riga of righe) {
 }
 
 const testo =
-  "// FILE GENERATO da strumenti/genera-matrice.js a partire da dati/matrice-originale.csv.\n" +
+  "// FILE GENERATO da strumenti/genera-matrice.cjs a partire da dati/matrice-originale.csv.\n" +
   "// Non modificarlo a mano: cambia il CSV e rigenera.\n" +
   "var MATRICE = " + JSON.stringify(matrice, null, 1) + ";\n" +
   "if (typeof module !== 'undefined') module.exports = MATRICE;\n";

@@ -1,7 +1,7 @@
 // Testi delle domande. Le lettere A-E corrispondono alle risposte nell'ordine scritto.
 // Ordine di visualizzazione (come nel Figma): oggetti, schede, valigia, superpotere.
 // "id" è la colonna del CSV/matrice: D1=schede, D2=valigia, D3=superpotere, D4=oggetti.
-// "tipo" decide la forma grafica: schede, pulsanti, cerchi, carosello.
+// "tipo" decide la forma grafica: schede, slider (carte), cerchi, carosello.
 var DOMANDE = [
   {
     id: "D4",
@@ -29,7 +29,7 @@ var DOMANDE = [
   {
     id: "D2",
     testo: "Come prepari la valigia prima di partire?",
-    tipo: "pulsanti",
+    tipo: "slider",
     risposte: [
       { lettera: "A", testo: "Preparo tutto qualche giorno prima." },
       { lettera: "B", testo: "Butto dentro quello che capita." },
