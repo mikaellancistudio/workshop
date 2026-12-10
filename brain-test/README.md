@@ -18,22 +18,22 @@ e azzera tutto. Dopo l'avvio per ~400 ms i tocchi sulle risposte sono ignorati.
 3. Esegui `node strumenti/verifica.cjs` per controllare 500 combinazioni e che il sito dia lo stesso risultato del CSV.
 
 ## Come modificare le domande
-Apri `domande.js`: ogni domanda ha `testo`, `tipo` (cartella, slider, cerchi, carosello) e `risposte`
+Apri `domande.js`: ogni domanda ha `testo`, `tipo` (numero, slider, cerchi, carosello) e `risposte`
 con la `lettera` (A-E) che deve corrispondere alla colonna D1-D4 del CSV. Se cambi il numero di risposte
 o di domande, aggiorna anche la matrice.
 
 ## Ordine delle domande e id
-Come nel wireframe Figma: 1/4 oggetti (carosello), 2/4 cartella con numero, 3/4 valigia, 4/4 superpotere.
-Ogni domanda ha un `id` che è la colonna del CSV: **D1 = cartella (numero), D2 = valigia, D3 = superpotere, D4 = oggetti**.
+Come nel wireframe Figma: 1/4 oggetti (carosello), 2/4 numero (schede), 3/4 valigia, 4/4 superpotere.
+Ogni domanda ha un `id` che è la colonna del CSV: **D1 = schede (numero), D2 = valigia, D3 = superpotere, D4 = oggetti**.
 L'array `DOMANDE` è nell'ordine di visualizzazione (D4, D1, D2, D3); l'app salva le risposte per `id` e
 `componiRisposte` (in `logica.js`) le rimette nell'ordine D1..D4 prima di cercare nella matrice. Per cambiare
 l'ordine basta riordinare `DOMANDE`: matrice e risultati non cambiano.
 
-## Domanda della cartella (D1)
-Una cartella grigia al centro con un numero da 0 a 50 (parte da 0, si ferma agli estremi). Si cambia con rotellina
+## Domanda del numero (D1)
+Un numero grande al centro (nessuna cartella) da 0 a 50 (parte da 0, si ferma agli estremi). Si cambia con rotellina
 (uno scatto = 1), trascinamento verticale (verso l'alto aumenta, ~1 unità ogni 18 px), frecce su/giù (Maiusc = 10),
-PagSu/PagGiù (10). Si conferma toccando la cartella (senza trascinare) o con Invio/Spazio.
-Tutta la modifica del numero passa da `cambiaValore` in `costruisciCartella` (`app.js`): è il punto dove collegare il sensore.
+PagSu/PagGiù (10). Si conferma toccando il numero (senza trascinare) o con Invio/Spazio.
+Tutta la modifica del numero passa da `cambiaValore` in `costruisciNumero` (`app.js`): è il punto dove collegare il sensore.
 Le fasce numero -> lettera sono in `domande.js` (`fasce` della domanda D1, ognuna vale "fino a" quel numero):
 0-10 A, 11-20 B, 21-30 C, 31-40 D, 41-50 E. Per cambiarle modifica solo quell'elenco (l'ultima deve arrivare a `max`);
 `verifica.cjs` controlla che coprano tutti i valori senza buchi. I vecchi testi delle risposte non compaiono più a schermo.
@@ -45,11 +45,13 @@ Invio/Spazio = conferma. D4 (oggetti): scorre il carosello, conferma l'oggetto c
 D3 (superpotere): un cerchio è sempre evidenziato (parte da A, giro circolare A-E); `muoviSelezione` e `confermaSelezione`
 in `costruisciCerchi` sono i punti dove collegare il sensore. Il tocco su un cerchio lo evidenzia e lo conferma.
 
-## Transizione della cartella
-Dopo la conferma di D1 la cartella si apre come un coperchio da sopra (cerniera sul bordo superiore, la linguetta ruota insieme), la telecamera ci entra dentro (zoom) e dal buio
-compare la valigia: ~2 secondi, nessun input durante l'animazione. Funzione `transizioneCartella` in `app.js`; durate, angolo,
-prospettiva e zoom si regolano nelle costanti `TRANSIZIONE_CARTELLA` in cima al file. Gli stili sono in `style.css`
-(`.tr-cartella`, `.cartella-interno`, `.entra-buio`). Con `prefers-reduced-motion` si usa la sfocatura normale. Gli altri passaggi restano con la sfocatura.
+## Schede sparse e transizione D1 -> D2
+Più il numero sale, più compaiono schede (finestre retro con bordo e barra blu) sparse nella pagina, dietro il numero: 0 a 0, fino a 24 a 50
+(`FINESTRE_MAX` in `app.js`). Posizioni, misure e rotazioni sono fisse (griglia con seme fisso, `posizioniFinestre`) e l'ordine di comparsa
+è sempre lo stesso. Dopo la conferma schede e numero si ingrandiscono verso la camera (~750 ms) mentre la pagina va al buio, poi la
+schermata successiva compare dal buio con la sfocatura: nessun input durante l'animazione. Funzione `transizioneNumero` in `app.js`;
+durate e zoom nelle costanti `TRANSIZIONE_SCHEDE` in cima al file; stili in `style.css` (`.tr-schede`, `.entra-buio`).
+Con `prefers-reduced-motion` si usa la sfocatura normale. Gli altri passaggi restano con la sfocatura.
 
 ## Domanda a carte (slider, valigia)
 La valigia (D2) è uno slider a carte: la carta centrale (rossa) è quella attiva, le altre sono laterali e inclinate.
@@ -88,8 +90,8 @@ Nella schermata idle e nella zona alta della carta c'è un cervello 3D (three.js
 
 ## Ritocco "reference estetica" delle domande
 Piccolo ritocco ispirato alle reference del Figma, solo sulle 4 domande (testi, risposte, controlli e animazioni invariati):
-mirino a quattro angoli blu con coordinate attorno all'elemento attivo (D1-D4), pila di finestre retro dietro la cartella
-(0 a 50 schede = 0-6 finestre), icone isometriche a linee in D4 (`ICONE_ISO` in `app.js`), microtesti HUD ai bordi.
+mirino a quattro angoli blu con coordinate attorno all'elemento attivo (D1-D4), schede (finestre retro) sparse nella pagina di D1
+(0-24 secondo il numero), icone isometriche a linee in D4 (`ICONE_ISO` in `app.js`), microtesti HUD ai bordi.
 Tutto è decorativo (`aria-hidden`, nessun input). **Interruttore unico**: `REF_ESTETICA` in `dati/estetica.js` (true/false),
 cioè la classe `ref-estetica` su `#totem`. Colori e misure (blu `--ref-blu`, spessore, opacità HUD) sono variabili in cima a `style.css`.
 Con `prefers-reduced-motion` le animazioni extra sono spente. Per annullare tutto: `git revert` del commit del ritocco.

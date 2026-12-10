@@ -8,15 +8,13 @@ var stato = { fase: "idle", indice: 0, risposte: {}, bloccato: false, caroselloP
 var USCITA_MS = 250;  // la schermata che esce sfuma e si sfoca
 var ENTRATA_MS = 300; // quella che entra parte sfocata e si mette a fuoco (totale ~550 ms)
 
-// Transizione speciale cartella (D1) -> valigia: la cartella si apre come uno sportello e la telecamera ci entra dentro.
-// Tutti i parametri da regolare sono qui (durate in ms, tempo totale ~2 secondi). Le altre transizioni restano con la sfocatura.
-var TRANSIZIONE_CARTELLA = {
-  numeroMs: 150,      // il numero resta visibile questo tempo dopo la conferma, poi sfuma
-  aperturaMs: 600,    // apertura dello sportello (rotazione 3D attorno al bordo SUPERIORE: il bordo basso si alza verso chi guarda)
-  angolo: 100,        // gradi di apertura dello sportello (cerniera in alto, rotateX; oltre 90 lo sportello sparisce di taglio)
-  prospettiva: 150,   // profondità 3D dell'apertura (in cqw: più piccolo = prospettiva più forte)
-  zoomMs: 800,        // ingresso della telecamera (accelera)
-  zoomScala: 16,      // ingrandimento finale verso il centro dell'apertura (12-20)
+// Transizione speciale D1 -> D2: le schede sparse e il numero si ingrandiscono verso la camera mentre la pagina va al buio,
+// poi compare la schermata successiva dal buio. Tutti i parametri da regolare sono qui (durate in ms, totale ~1,3 secondi).
+// Le altre transizioni restano con la sfocatura.
+var TRANSIZIONE_SCHEDE = {
+  attesaMs: 120,      // il numero resta fermo questo tempo dopo la conferma
+  zoomMs: 750,        // ingresso della camera (accelera)
+  zoomScala: 6,       // ingrandimento finale verso il numero (4-8)
   zoomCurva: "cubic-bezier(.6, 0, .9, .5)", // easing dello zoom
   comparsaMs: 400     // la schermata successiva compare dal buio (dissolvenza + messa a fuoco)
 };
@@ -178,22 +176,39 @@ function boxDa(elemento, schermata) {
   return { x: (r.left - s.left) / u, y: (r.top - s.top) / u, w: r.width / u, h: r.height / u };
 }
 
-// Pila di finestre retro dietro la cartella: più schede = più finestre (da 0 a FINESTRE_MAX).
-var FINESTRE_MAX = 6;
+// Schede (finestre retro) sparse nella pagina di D1: più il numero sale, più ne compaiono (0 a 0, FINESTRE_MAX a 50).
+// Posizioni, misure e rotazioni sono fisse (griglia 4x6 con scostamenti calcolati con un seme fisso) e l'ordine di comparsa
+// è fisso: scendendo spariscono le ultime comparse. Stanno dietro il numero.
+var FINESTRE_MAX = 24;
+var FINESTRE_SEME = 20261211;
+function posizioniFinestre() {
+  var seme = FINESTRE_SEME;
+  function r() { seme = (seme * 1664525 + 1013904223) % 4294967296; return seme / 4294967296; } // generatore con seme
+  var celle = [];
+  for (var k = 0; k < FINESTRE_MAX; k++) celle.push(k);
+  for (var m = celle.length - 1; m > 0; m--) { var q = Math.floor(r() * (m + 1)), t = celle[m]; celle[m] = celle[q]; celle[q] = t; } // ordine di comparsa
+  return celle.map(function (cella) {
+    var col = cella % 4, riga = Math.floor(cella / 4);
+    var w = 27 + r() * 11, h = w * 0.66;
+    var x = col * 25 + (25 - w) / 2 + (r() - 0.5) * 12, y = 42 + riga * 20.7 + (r() - 0.5) * 8;
+    return { x: Math.max(1, Math.min(99 - w, x)), y: Math.max(40, Math.min(166 - h, y)), w: w, h: h, rot: (r() - 0.5) * 10 };
+  });
+}
 function creaFinestre(schermata) {
   var c = el("div", "deco finestre");
   c.setAttribute("aria-hidden", "true");
-  var lista = [];
-  for (var i = 1; i <= FINESTRE_MAX; i++) {
+  var lista = posizioniFinestre().map(function (p) {
     var f = el("div", "finestra");
-    f.style.setProperty("--i", String(i));
+    f.style.left = p.x.toFixed(2) + "cqw"; f.style.top = p.y.toFixed(2) + "cqw";
+    f.style.width = p.w.toFixed(2) + "cqw"; f.style.height = p.h.toFixed(2) + "cqw";
+    f.style.setProperty("--rot", p.rot.toFixed(2) + "deg");
     var barra = el("b", "barra");
     barra.appendChild(el("u"));
     f.appendChild(barra);
     c.appendChild(f);
-    lista.push(f);
-  }
-  schermata.insertBefore(c, schermata.firstChild); // sotto la cartella
+    return f;
+  });
+  schermata.insertBefore(c, schermata.firstChild); // sotto il numero
   return function aggiorna(valore, max) {
     var n = Math.round(valore / max * FINESTRE_MAX);
     lista.forEach(function (f, i) { f.classList.toggle("on", i < n); });
@@ -230,35 +245,26 @@ function mostraDomanda() {
   var area = el("div", "risposte " + d.tipo);
   schermata.appendChild(area);
   totem.appendChild(schermata);
-  if (d.tipo === "cartella") costruisciCartella(area, d);
+  if (d.tipo === "numero") costruisciNumero(area, d);
   else if (d.tipo === "carosello") costruisciCarosello(area, d);
   else if (d.tipo === "slider") costruisciSlider(area, d);
   else if (d.tipo === "cerchi") costruisciCerchi(area, d);
   else costruisciElenco(area, d);
 }
 
-// Cartella -> schermata successiva: apertura a sportello, ingresso della telecamera (zoom), comparsa dal buio.
+// D1 -> schermata successiva: zoom verso la camera di numero e schede, pagina al buio, comparsa della nuova dal buio.
 // "fine" costruisce la schermata successiva (non cambia i dati: la risposta è già registrata da scegli).
-function transizioneCartella(schermata, btn, fine) {
-  var T = TRANSIZIONE_CARTELLA;
-  var numero = btn.querySelector(".cartella-numero");
+function transizioneNumero(schermata, btn, fine) {
+  var T = TRANSIZIONE_SCHEDE;
   stato.inTransizione = true;
-  schermata.classList.add("tr-cartella");
-  var interno = el("div", "cartella-interno"); // interno scuro, sotto lo sportello
-  btn.parentNode.insertBefore(interno, btn);
-  setTimeout(function () {
-    numero.style.transition = "opacity " + T.numeroMs + "ms linear";
-    numero.style.opacity = "0";
-    btn.classList.add("sportello");
-    btn.style.transition = "transform " + T.aperturaMs + "ms ease-in-out";
-    void btn.offsetWidth;
-    btn.style.transform = "perspective(" + T.prospettiva + "cqw) rotateX(" + T.angolo + "deg)";
-  }, T.numeroMs);
+  schermata.classList.add("tr-schede");
+  schermata.style.setProperty("--tr-zoom", T.zoomMs + "ms");
   setTimeout(function () {
     schermata.style.transition = "transform " + T.zoomMs + "ms " + T.zoomCurva;
     void schermata.offsetWidth;
     schermata.style.transform = "scale(" + T.zoomScala + ")";
-  }, T.numeroMs + T.aperturaMs);
+    schermata.classList.add("al-buio");
+  }, T.attesaMs);
   setTimeout(function () {
     fine();
     var nuova = totem.firstElementChild;
@@ -271,32 +277,32 @@ function transizioneCartella(schermata, btn, fine) {
       if (nuova) nuova.classList.remove("entra-buio");
       stato.inTransizione = false;
     }, T.comparsaMs);
-  }, T.numeroMs + T.aperturaMs + T.zoomMs);
+  }, T.attesaMs + T.zoomMs);
 }
 
-// D1: una cartella con un numero (min..max) che si fa crescere/calare scorrendo. Si conferma toccando la cartella
+// D1: un numero grande (min..max) che si fa crescere/calare scorrendo, con schede sparse che compaiono. Si conferma toccando il numero
 // (senza trascinare) o con Invio/Spazio. Il numero diventa la lettera tramite le fasce in domande.js.
-var CARTELLA_PX_PER_UNITA = 1.7;   // trascinando: 1 unità ogni 1,7% della larghezza (~18 px su 1080: 0->50 in ~900 px)
-var CARTELLA_SOGLIA_PX = 10;       // sotto questa distanza un tocco è un clic, sopra è un trascinamento
-var CARTELLA_ROTELLA = 40;         // |deltaY| da cui un singolo scatto vale una unità; sotto si accumula (trackpad)
+var NUMERO_PX_PER_UNITA = 1.7;   // trascinando: 1 unità ogni 1,7% della larghezza (~18 px su 1080: 0->50 in ~900 px)
+var NUMERO_SOGLIA_PX = 10;       // sotto questa distanza un tocco è un clic, sopra è un trascinamento
+var NUMERO_ROTELLA = 40;         // |deltaY| da cui un singolo scatto vale una unità; sotto si accumula (trackpad)
 
-function costruisciCartella(area, d) {
+function costruisciNumero(area, d) {
   var valore = d.min;
   var accumulo = 0;
   var trascina = null;
-  var btn = el("button", "cartella-btn");
+  var btn = el("button", "numero-btn");
   btn.type = "button";
   btn.setAttribute("aria-label", "Numero di schede aperte");
-  var numero = el("span", "cartella-numero", String(valore));
+  var numero = el("span", "numero-valore", String(valore));
   btn.appendChild(numero);
   area.appendChild(btn);
   var schermata = area.parentElement;
-  schermata.classList.add("con-cartella");
-  // Ritocco estetico: mirino attorno alla cartella (corpo + linguetta) e pila di finestre retro dietro di lei
-  var muoviMirino = creaMirino(schermata, true); // coordinate sotto: sopra ci sono le finestre
+  schermata.classList.add("con-numero");
+  // Ritocco estetico: mirino attorno al numero e schede sparse dietro di lui
+  var muoviMirino = creaMirino(schermata, true); // coordinate sotto il riquadro
   var aggiornaFinestre = creaFinestre(schermata);
   function decora() {
-    muoviMirino({ x: 18.33, y: 70.56, w: 63.24, h: 48.05 }, valore);
+    muoviMirino({ x: 30, y: 82, w: 40, h: 30 }, valore);
     aggiornaFinestre(valore, d.max);
   }
   decora();
@@ -317,31 +323,31 @@ function costruisciCartella(area, d) {
 
   function conferma() {
     if (stato.bloccato) return;
-    scegli(letteraDaValore(d.fasce, valore), btn, transizioneCartella);
+    scegli(letteraDaValore(d.fasce, valore), btn, transizioneNumero);
   }
   // Per tastiera/tecnologie assistive (detail 0); mouse e touch passano da pointerup.
   btn.addEventListener("click", function (e) { if (e.detail === 0) conferma(); });
 
   schermata.addEventListener("pointerdown", function (e) {
     if (stato.bloccato || (e.pointerType === "mouse" && e.button !== 0)) return;
-    trascina = { id: e.pointerId, y0: e.clientY, v0: valore, muove: false, suCartella: !!e.target.closest(".cartella-btn") };
+    trascina = { id: e.pointerId, y0: e.clientY, v0: valore, muove: false, suNumero: !!e.target.closest(".numero-btn") };
   });
   schermata.addEventListener("pointermove", function (e) {
     if (!trascina || e.pointerId !== trascina.id) return;
     var dy = trascina.y0 - e.clientY; // verso l'alto = aumenta
     if (!trascina.muove) {
-      if (Math.abs(dy) < CARTELLA_SOGLIA_PX) return;
+      if (Math.abs(dy) < NUMERO_SOGLIA_PX) return;
       trascina.muove = true;
       try { schermata.setPointerCapture(e.pointerId); } catch (err) {}
     }
-    var px = totem.clientWidth * CARTELLA_PX_PER_UNITA / 100;
+    var px = totem.clientWidth * NUMERO_PX_PER_UNITA / 100;
     cambiaValore(trascina.v0 + Math.round(dy / px) - valore);
   });
   function fine(e) {
     if (!trascina || e.pointerId !== trascina.id) return;
     var t = trascina;
     trascina = null;
-    if (e.type === "pointerup" && !t.muove && t.suCartella) conferma(); // un trascinamento non conferma mai
+    if (e.type === "pointerup" && !t.muove && t.suNumero) conferma(); // un trascinamento non conferma mai
   }
   schermata.addEventListener("pointerup", fine);
   schermata.addEventListener("pointercancel", fine);
@@ -356,9 +362,9 @@ function costruisciCartella(area, d) {
   function suRotella(e) {
     if (!attivo()) return;
     var dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
-    if (Math.abs(dy) >= CARTELLA_ROTELLA) { accumulo = 0; cambiaValore(dy < 0 ? 1 : -1); return; } // scatto = 1
+    if (Math.abs(dy) >= NUMERO_ROTELLA) { accumulo = 0; cambiaValore(dy < 0 ? 1 : -1); return; } // scatto = 1
     accumulo += dy; // trackpad: piccoli movimenti che si sommano
-    if (Math.abs(accumulo) >= CARTELLA_ROTELLA) { cambiaValore(accumulo < 0 ? 1 : -1); accumulo = 0; }
+    if (Math.abs(accumulo) >= NUMERO_ROTELLA) { cambiaValore(accumulo < 0 ? 1 : -1); accumulo = 0; }
   }
   function suTasto(e) {
     if (!attivo()) return;
