@@ -1,7 +1,7 @@
 // Filamenti: curve di livello del campo delle pieghe (seguono i solchi) + fasci interni
 import * as THREE from 'three'
 import { ImprovedNoise } from 'three/examples/jsm/math/ImprovedNoise.js'
-import { depthFadeGLSL } from './common.js'
+import { depthFadeGLSL, fadeGLSL } from './common.js'
 
 const P = new ImprovedNoise()
 
@@ -186,12 +186,14 @@ uniform float uTime; uniform float uOpacity; uniform float uAmount;
 uniform vec3 uColA; uniform vec3 uColB; uniform vec3 uAcc;
 varying vec4 vC;
 ${depthFadeGLSL}
+${fadeGLSL}
 void main(){
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  float fm = fMask(fHash(position + aRand));
+  vec4 mv = modelViewMatrix * vec4(position + vec3(0.0, (1.0 - fm) * 0.05, 0.0), 1.0);
   float vis = step(aRand, uAmount);
   float shimmer = 0.8 + 0.2 * sin(uTime * 0.9 + aRand * 80.0);
   vec3 c = mix(mix(uColA, uColB, aMix), uAcc, aAcc);
-  vC = vec4(c * 1.15, vis * uOpacity * aInt * shimmer * depthFade(mv));
+  vC = vec4(c * 1.15, vis * uOpacity * aInt * shimmer * depthFade(mv) * fm * uDim * (1.0 + fEdge(fm) * 1.2));
   gl_Position = projectionMatrix * mv;
 }`
 const frag = /* glsl */ `
@@ -201,7 +203,7 @@ void main(){ if (vC.a < 0.003) discard; gl_FragColor = vC; }`
 export function createLineMaterial(shared, opacity = 0.5) {
   return new THREE.ShaderMaterial({
     uniforms: {
-      uTime: shared.uTime, uColA: shared.uColA, uColB: shared.uColB, uAcc: shared.uAcc,
+      uTime: shared.uTime, uFade: shared.uFade, uDim: shared.uDim, uColA: shared.uColA, uColB: shared.uColB, uAcc: shared.uAcc,
       uOpacity: { value: opacity }, uAmount: { value: 1 },
     },
     vertexShader: vert, fragmentShader: frag,

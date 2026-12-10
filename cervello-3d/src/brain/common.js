@@ -28,6 +28,12 @@ export const defaultParams = {
   bloomRadius: 0.4,
   bloomThreshold: 0.25,
   autoRotate: 0.8,
+  // SUPERPOWERS (solo per prove)
+  spFreeze: false,   // Ferma il tempo
+  spFly: false,      // Vola
+  spInvisible: false, // Invisibilità
+  spClone: false,    // Clonazione
+  spSpeed: false,    // Supervelocità
 }
 
 // Uniform condivise tra tutti i materiali (colori e tempo)
@@ -38,6 +44,8 @@ export function createShared(p) {
     uColB: { value: new THREE.Color(p.colorB) },
     uAcc: { value: new THREE.Color(p.accent) },
     uScale: { value: 800 }, // pixel per unità a distanza 1 (per i punti)
+    uDim: { value: 1 },     // luminosità per-oggetto (solo cloni piccoli); 1 = originale
+    uFade: { value: 1 },    // 1 = visibile, 0 = invisibile (dissolvenza a grana)
   }
 }
 
@@ -47,3 +55,11 @@ float depthFade(vec4 mv){
   float rel = -mv.z - length(cameraPosition);
   return mix(1.0, 0.3, smoothstep(-0.7, 1.1, rel));
 }`
+
+// Dissolvenza a grana (Invisibilità): ogni elemento ha una soglia casuale h.
+// A uFade = 1 la maschera vale esattamente 1 e il bordo 0: l'aspetto originale non cambia.
+export const fadeGLSL = /* glsl */ `
+uniform float uFade; uniform float uDim;
+float fHash(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+float fMask(float h){ return uFade >= 0.999 ? 1.0 : smoothstep(h * 0.7, h * 0.7 + 0.3, uFade); }
+float fEdge(float m){ return 4.0 * m * (1.0 - m); }`

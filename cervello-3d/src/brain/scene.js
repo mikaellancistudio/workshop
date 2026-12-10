@@ -9,6 +9,7 @@ import { createSurface } from './surface.js'
 import { contourPolylines, smoothPolyline, resample, polylineLength, buildTracts, createLineMaterial, createFilamentLines, styleFor } from './filaments.js'
 import { createNeurons } from './neurons.js'
 import { createPulses } from './pulses.js'
+import { createSuperpowers } from './superpowers.js'
 import { createShared, defaultParams, mulberry32 } from './common.js'
 
 const M = 64 // punti per percorso degli impulsi
@@ -32,10 +33,13 @@ export function createBrainScene(container, brain) {
   controls.autoRotate = true
 
   const shared = createShared(params)
+  // radice del cervello: contiene tutto ciò che appartiene al cervello (si muove/si clona come un tutt'uno)
+  const brainRoot = new THREE.Group()
+  scene.add(brainRoot)
 
   // 1) superficie traslucida
   const surface = createSurface(brain.parts, shared)
-  scene.add(surface.group)
+  brainRoot.add(surface.group)
 
   // 2) filamenti sulla superficie (curve di livello) e fasci interni
   const items = []
@@ -50,11 +54,11 @@ export function createBrainScene(container, brain) {
   const tracts = buildTracts(rng, brain)
   for (const t of tracts) items.push({ pts: t.pts, ...styleFor(t.pts, rng, 'tract') })
   const filMat = createLineMaterial(shared, params.filamentOpacity)
-  scene.add(createFilamentLines(items, filMat))
+  brainRoot.add(createFilamentLines(items, filMat))
 
   // 3) neuroni con dendriti e sinapsi
   const neurons = createNeurons(rng, brain.sampleSurface, shared, 420)
-  scene.add(neurons.group)
+  brainRoot.add(neurons.group)
 
   // 4) percorsi degli impulsi: fili di superficie + fasci interni
   const paths = []
@@ -80,7 +84,7 @@ export function createBrainScene(container, brain) {
     }
   }
   const pulses = createPulses(paths, M, shared, rng, params)
-  scene.add(pulses.lines, pulses.heads)
+  brainRoot.add(pulses.lines, pulses.heads)
 
   // 5) bagliore (bloom)
   const composer = new EffectComposer(renderer)
@@ -89,6 +93,8 @@ export function createBrainScene(container, brain) {
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), params.bloomStrength, params.bloomRadius, params.bloomThreshold)
   composer.addPass(bloom)
   composer.addPass(new OutputPass())
+
+  const superpowers = createSuperpowers({ root: brainRoot, scene, camera, controls, shared, pulses, bloom, params })
 
   function applyParams() {
     shared.uColA.value.set(params.colorA)
@@ -121,19 +127,18 @@ export function createBrainScene(container, brain) {
   resize()
 
   let last = performance.now()
-  let now = 0
   renderer.setAnimationLoop(() => {
     const t = performance.now(); const dt = Math.min((t - last) / 1000, 0.05); last = t
-    now += dt
-    shared.uTime.value = now
+    // SUPERPOWERS calcola il tempo della simulazione (fermo/accelerato); camera e controlli usano il tempo reale
+    const sp = superpowers.update(dt)
     controls.update(dt)
-    pulses.update(dt, now)
+    pulses.update(sp.simDt, sp.pulseNow)
     composer.render()
   })
 
   return {
-    params, applyParams, camera, controls, scene, composer, renderer,
+    params, applyParams, superpowers, camera, controls, scene, composer, renderer,
     stats: { filamentSegments: items.reduce((a, i) => a + i.pts.length / 3 - 1, 0), pulsePaths: paths.length },
-    dispose() { renderer.setAnimationLoop(null); ro.disconnect(); composer.dispose(); renderer.dispose(); renderer.domElement.remove() },
+    dispose() { renderer.setAnimationLoop(null); superpowers.dispose(); ro.disconnect(); composer.dispose(); renderer.dispose(); renderer.domElement.remove() },
   }
 }

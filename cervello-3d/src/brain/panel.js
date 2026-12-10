@@ -23,6 +23,12 @@ export function createPanel(api) {
   fil.addBinding(p, 'bloomThreshold', { label: 'Soglia bagliore', min: 0, max: 1, step: 0.01 })
   const mov = pane.addFolder({ title: 'Movimento' })
   mov.addBinding(p, 'autoRotate', { label: 'Rotazione', min: 0, max: 5, step: 0.05 })
+  const sup = pane.addFolder({ title: 'SUPERPOWERS' })
+  sup.addBinding(p, 'spFreeze', { label: 'Ferma il tempo' })
+  sup.addBinding(p, 'spFly', { label: 'Vola' })
+  sup.addBinding(p, 'spInvisible', { label: 'Invisibilità' })
+  sup.addBinding(p, 'spClone', { label: 'Clonazione' })
+  sup.addBinding(p, 'spSpeed', { label: 'Supervelocità' })
   pane.on('change', () => api.applyParams())
   return { pane, dispose: () => pane.dispose() }
 }
