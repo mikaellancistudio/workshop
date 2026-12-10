@@ -46,6 +46,23 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 @keyframes scatto-numero { 0% { transform: scale(1); } 40% { transform: scale(1.1); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .cartella-numero.scatto { animation: none; } }
 
+/* Transizione cartella -> valigia (tempi e zoom in app.js: TRANSIZIONE_CARTELLA) */
+.tr-cartella { transform-origin: 50cqw 96.9cqw; will-change: transform; }
+.cartella-btn.sportello { transform-origin: left center; backface-visibility: hidden; }
+.cartella-interno {
+  position: absolute; left: 18.4cqw; top: 75.35cqw; width: 63.1cqw; height: 43.2cqw; border-radius: 1cqw;
+  background: radial-gradient(ellipse at 50% 50%, #111 0%, #111 35%, #050505 100%);
+  box-shadow: inset 0 3cqw 5cqw rgba(0, 0, 0, .85);
+}
+.schermata.entra-buio { background: #e6e6e6; }
+.schermata.entra-buio::after {
+  content: ""; position: absolute; inset: 0; background: #111; z-index: 50; pointer-events: none;
+  animation: velo-via var(--tr-comparsa, 400ms) ease-out both;
+}
+.schermata.entra-buio > * { animation: a-fuoco var(--tr-comparsa, 400ms) ease-out both; }
+@keyframes velo-via { from { opacity: 1; } to { opacity: 0; } }
+@keyframes a-fuoco { from { filter: blur(2.4cqw); } to { filter: blur(0); } }
+
 /* (vecchio) D1: schede da cartella, non più usate */
 .schede { flex-direction: column; justify-content: flex-start; gap: 4.4cqw; padding-top: 3cqw; }
 .schede .opzione {

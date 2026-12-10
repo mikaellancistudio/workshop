@@ -6,6 +6,19 @@ var stato = { fase: "idle", indice: 0, risposte: {}, bloccato: false, caroselloP
 var USCITA_MS = 250;  // la schermata che esce sfuma e si sfoca
 var ENTRATA_MS = 300; // quella che entra parte sfocata e si mette a fuoco (totale ~550 ms)
 
+// Transizione speciale cartella (D1) -> valigia: la cartella si apre come uno sportello e la telecamera ci entra dentro.
+// Tutti i parametri da regolare sono qui (durate in ms, tempo totale ~2 secondi). Le altre transizioni restano con la sfocatura.
+var TRANSIZIONE_CARTELLA = {
+  numeroMs: 150,      // il numero resta visibile questo tempo dopo la conferma, poi sfuma
+  aperturaMs: 600,    // apertura dello sportello (rotazione 3D con cerniera a sinistra)
+  angolo: 100,        // gradi di apertura dello sportello
+  prospettiva: 150,   // profondità 3D dell'apertura (in cqw: più piccolo = prospettiva più forte)
+  zoomMs: 800,        // ingresso della telecamera (accelera)
+  zoomScala: 16,      // ingrandimento finale verso il centro dell'apertura (12-20)
+  zoomCurva: "cubic-bezier(.6, 0, .9, .5)", // easing dello zoom
+  comparsaMs: 400     // la schermata successiva compare dal buio (dissolvenza + messa a fuoco)
+};
+
 // Cambia schermata con una breve sfocatura. "costruisci" disegna la nuova schermata dentro #totem.
 // Durante la transizione risposte e avvio sono bloccati; dopo l'entrata i tocchi restano ignorati per ~100 ms.
 function cambiaSchermata(costruisci) {
@@ -71,10 +84,24 @@ document.addEventListener("keydown", function (e) {
   }
 });
 
-function scegli(lettera, bottone) {
+function riduceMovimento() {
+  return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+
+// "animazione" (facoltativa): funzione(schermata, bottone, fine) che sostituisce il cambio schermata con sfocatura.
+// Con prefers-reduced-motion si usa sempre la sfocatura normale.
+function scegli(lettera, bottone, animazione) {
   if (stato.fase !== "test" || stato.bloccato || stato.inTransizione || Date.now() < stato.accettaDa) return;
   stato.bloccato = true;
   stato.risposte[DOMANDE[stato.indice].id] = lettera; // per id di domanda
+  if (animazione && !riduceMovimento()) {
+    animazione(totem.firstElementChild, bottone, function () {
+      stato.indice += 1;
+      stato.bloccato = false;
+      if (stato.indice < DOMANDE.length) mostraDomanda(); else mostraRisultato();
+    });
+    return;
+  }
   var area = totem.querySelector(".risposte");
   area.classList.add("ha-scelta");
   bottone.classList.add("scelta");
@@ -119,6 +146,43 @@ function mostraDomanda() {
   else costruisciElenco(area, d);
 }
 
+// Cartella -> schermata successiva: apertura a sportello, ingresso della telecamera (zoom), comparsa dal buio.
+// "fine" costruisce la schermata successiva (non cambia i dati: la risposta è già registrata da scegli).
+function transizioneCartella(schermata, btn, fine) {
+  var T = TRANSIZIONE_CARTELLA;
+  var numero = btn.querySelector(".cartella-numero");
+  stato.inTransizione = true;
+  schermata.classList.add("tr-cartella");
+  var interno = el("div", "cartella-interno"); // interno scuro, sotto lo sportello
+  btn.parentNode.insertBefore(interno, btn);
+  setTimeout(function () {
+    numero.style.transition = "opacity " + T.numeroMs + "ms linear";
+    numero.style.opacity = "0";
+    btn.classList.add("sportello");
+    btn.style.transition = "transform " + T.aperturaMs + "ms ease-in-out";
+    void btn.offsetWidth;
+    btn.style.transform = "perspective(" + T.prospettiva + "cqw) rotateY(-" + T.angolo + "deg)";
+  }, T.numeroMs);
+  setTimeout(function () {
+    schermata.style.transition = "transform " + T.zoomMs + "ms " + T.zoomCurva;
+    void schermata.offsetWidth;
+    schermata.style.transform = "scale(" + T.zoomScala + ")";
+  }, T.numeroMs + T.aperturaMs);
+  setTimeout(function () {
+    fine();
+    var nuova = totem.firstElementChild;
+    if (nuova) {
+      nuova.style.setProperty("--tr-comparsa", T.comparsaMs + "ms");
+      nuova.classList.add("entra-buio");
+    }
+    stato.accettaDa = Math.max(stato.accettaDa, Date.now() + T.comparsaMs + 100);
+    setTimeout(function () {
+      if (nuova) nuova.classList.remove("entra-buio");
+      stato.inTransizione = false;
+    }, T.comparsaMs);
+  }, T.numeroMs + T.aperturaMs + T.zoomMs);
+}
+
 // D1: una cartella con un numero (min..max) che si fa crescere/calare scorrendo. Si conferma toccando la cartella
 // (senza trascinare) o con Invio/Spazio. Il numero diventa la lettera tramite le fasce in domande.js.
 var CARTELLA_PX_PER_UNITA = 1.7;   // trascinando: 1 unità ogni 1,7% della larghezza (~18 px su 1080: 0->50 in ~900 px)
@@ -153,7 +217,7 @@ function costruisciCartella(area, d) {
 
   function conferma() {
     if (stato.bloccato) return;
-    scegli(letteraDaValore(d.fasce, valore), btn);
+    scegli(letteraDaValore(d.fasce, valore), btn, transizioneCartella);
   }
   // Per tastiera/tecnologie assistive (detail 0); mouse e touch passano da pointerup.
   btn.addEventListener("click", function (e) { if (e.detail === 0) conferma(); });
