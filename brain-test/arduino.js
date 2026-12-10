@@ -220,6 +220,7 @@
     pannello.className = "ard-pannello";
     pannello.setAttribute("aria-hidden", "true");
     pannello.hidden = true;
+    pannello.addEventListener("click", function (e) { e.stopPropagation(); }); // il clic sul pannello non avvia il test
     corpoPannello = document.createElement("pre");
     pannello.appendChild(corpoPannello);
     document.body.appendChild(pannello);
@@ -264,6 +265,7 @@
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = "ard-connetti"; btn.textContent = "CONNETTI SCHEDA";
       btn.addEventListener("click", function (e) { e.stopPropagation(); A.collega(); }); // il clic non deve avviare il test
+      box.addEventListener("click", function (e) { e.stopPropagation(); }); // nemmeno il clic su indicatore e messaggio
       var ind = document.createElement("div"); ind.className = "ard-indicatore";
       var msg = document.createElement("div"); msg.className = "ard-messaggio";
       box.appendChild(btn); box.appendChild(ind); box.appendChild(msg);

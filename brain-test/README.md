@@ -130,3 +130,19 @@ La rotella del totem e' un encoder EC11 su un Arduino Nano, letto dal browser co
 - Tasti: C connetti, S simulazione (anche `?sim=1`), D pannello dei valori; in simulazione `.` e `,` = scatto, `X` = clic.
 - Sketch e istruzioni di collegamento: `arduino/brain_test/brain_test.ino` e `arduino/LEGGIMI.txt` (la cartella `arduino` e' in `.assetsignore`: non va online).
 - Provato solo con simulazione e righe finte: non con la scheda vera.
+
+## Provare dal computer
+
+Si puo' rispondere anche senza scheda, con mouse, trackpad o tastiera (e con la scheda collegata resta tutto valido: i metodi non si disturbano).
+
+| Schermata | Mouse / trackpad / dito | Tastiera |
+|---|---|---|
+| Idle | clic o tocco in un punto qualsiasi (non sul pulsante CONNETTI SCHEDA ne' sul pannello D) | Invio, Spazio, freccia giu'; rotellina |
+| D4 oggetti | clic su un laterale lo porta al centro, clic sul centrale conferma; trascinamento sinistra/destra; rotellina | frecce, Invio/Spazio conferma |
+| D1 numero | trascinamento in su o a destra = piu', in giu' o a sinistra = meno (1 ogni ~18 px); clic sul numero o su AVANTI conferma; rotellina +/-1 | frecce +/-1, Shift+frecce e PagSu/PagGiu +/-10, Invio/Spazio conferma |
+| D2 valigia | clic su una carta laterale la porta al centro, clic sulla centrale conferma; trascinamento; rotellina | frecce, Invio/Spazio conferma |
+| D3 superpoteri | clic su un cerchio lo sceglie e conferma; rotellina | frecce, Invio/Spazio conferma |
+| Risultato | clic su RIPROVA | Invio o Spazio |
+| Qualsiasi | – | Esc = torna all'idle e azzera le risposte (comodo per le prove) |
+
+Non c'e' un tasto "indietro di una domanda".

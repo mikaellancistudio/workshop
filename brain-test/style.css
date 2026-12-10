@@ -125,7 +125,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .cerchi .opzione:nth-child(5) { left: calc(50% + -28.60cqw); top: calc(50% + -6.42cqw); }
 
 /* D4: carosello senza frecce. Oggetti assoluti: posizione, scala e trasparenza arrivano da app.js (--x, --s, --o) e scivolano con una transizione. */
-.carosello { position: relative; display: block; }
+.carosello { position: relative; display: block; touch-action: none; }
 .scena { position: absolute; inset: 0; }
 .oggetto {
   position: absolute; left: 50%; top: calc(50% - 34.5cqw); width: 60cqw; margin-left: -30cqw; background: none;
@@ -384,6 +384,6 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .ard-controlli[data-stato="collegata"] .ard-indicatore, .ard-controlli[data-stato="simulazione"] .ard-indicatore { color: var(--tv-verde, #43d46b); opacity: .9; }
 .ard-messaggio { font-size: 1.8cqw; letter-spacing: .06em; opacity: .75; max-width: 60cqw; }
 .ard-controlli[hidden], .ard-controlli [hidden] { display: none; }
-.ard-pannello { position: fixed; right: 8px; bottom: 8px; z-index: 50; background: rgba(0, 0, 0, .8); color: #7dffa8; font: 12px/1.4 "Roboto Mono", ui-monospace, monospace; padding: 8px 10px; border: 1px solid #43d46b; pointer-events: none; }
+.ard-pannello { position: fixed; right: 8px; bottom: 8px; z-index: 50; background: rgba(0, 0, 0, .8); color: #7dffa8; font: 12px/1.4 "Roboto Mono", ui-monospace, monospace; padding: 8px 10px; border: 1px solid #43d46b; }
 .ard-pannello[hidden] { display: none; }
 .ard-pannello pre { margin: 0; font: inherit; }

@@ -84,6 +84,10 @@ document.addEventListener("keydown", function (e) {
   if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
     e.preventDefault();
     avviaTest();
+    // Risultato: Invio/Spazio = RIPROVA (come il clic sul pulsante)
+    if (stato.fase === "test" && document.querySelector(".schermata.risultato") && !stato.inTransizione && Date.now() >= stato.accettaDa) ricomincia();
+  } else if (e.key === "Escape" && stato.fase !== "idle" && !stato.inTransizione) {
+    ricomincia(); // Esc = torna all'idle e azzera le risposte (comodo per le prove)
   }
 });
 
@@ -458,11 +462,13 @@ function costruisciNumero(area, d) {
 
   schermata.addEventListener("pointerdown", function (e) {
     if (stato.bloccato || (e.pointerType === "mouse" && e.button !== 0)) return;
-    trascina = { id: e.pointerId, y0: e.clientY, v0: valore, muove: false, suNumero: !!e.target.closest(".numero-btn") };
+    trascina = { id: e.pointerId, y0: e.clientY, x0: e.clientX, v0: valore, muove: false, suNumero: !!e.target.closest(".numero-btn") };
   });
   schermata.addEventListener("pointermove", function (e) {
     if (!trascina || e.pointerId !== trascina.id) return;
     var dy = trascina.y0 - e.clientY; // verso l'alto = aumenta
+    var dxo = e.clientX - trascina.x0; // verso destra = aumenta (vale l'asse in cui ci si muove di piu')
+    if (Math.abs(dxo) > Math.abs(dy)) dy = dxo;
     if (!trascina.muove) {
       if (Math.abs(dy) < NUMERO_SOGLIA_PX) return;
       trascina.muove = true;
@@ -620,6 +626,7 @@ var CAROSELLO_POS = {
   "2":  { x: 78,   s: 0.35, o: 0 }
 };
 
+var CAROSELLO_PASSO_PX_REL = 0.2; // trascinando: ogni 20% della larghezza = un oggetto
 function costruisciCarosello(area, d) {
   var n = d.risposte.length;
   var scena = el("div", "scena");
@@ -645,6 +652,7 @@ function costruisciCarosello(area, d) {
     if (n % 2 === 0 && t === n / 2) t = p >= 0 ? -n / 2 : n / 2;
     return t;
   }
+  var ultimoTrascinamento = 0;
   var voci = d.risposte.map(function (r, i) {
     var b = el("button", "oggetto");
     b.type = "button";
@@ -653,9 +661,9 @@ function costruisciCarosello(area, d) {
     b.appendChild(ic);
     b.appendChild(el("span", "etichetta", r.testo));
     b.addEventListener("click", function () {
-      if (stato.bloccato) return;
+      if (stato.bloccato || Date.now() - ultimoTrascinamento < 300) return; // dopo un trascinamento il clic non conta
       if (b._rel === 0) scegli(r.lettera, b);
-      else if (Math.abs(b._rel) === 1 && !stato.inTransizione) scorri(b._rel); // il tocco su un vicino lo porta al centro
+      else if (!stato.inTransizione) scorri(b._rel > 0 ? 1 : -1); // il tocco su un laterale lo porta verso il centro
     });
     applica(b, relDi(i, 0));
     scena.appendChild(b);
@@ -688,6 +696,32 @@ function costruisciCarosello(area, d) {
     var centro = scena.querySelector(".oggetto.centro");
     if (centro) scegli(d.risposte[stato.caroselloPos].lettera, centro);
   }
+  // Trascinamento (mouse, trackpad, dito): ogni CAROSELLO_PASSO_PX_REL della larghezza = un oggetto (a sinistra = successivo)
+  var trasc = null;
+  area.addEventListener("pointerdown", function (e) {
+    if (stato.bloccato || (e.pointerType === "mouse" && e.button !== 0)) return;
+    trasc = { id: e.pointerId, x0: e.clientX, fatti: 0, muove: false };
+  });
+  area.addEventListener("pointermove", function (e) {
+    if (!trasc || e.pointerId !== trasc.id) return;
+    var dx = e.clientX - trasc.x0;
+    if (!trasc.muove) {
+      if (Math.abs(dx) < SLIDER_SOGLIA_PX) return;
+      trasc.muove = true;
+      try { area.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    ultimoTrascinamento = Date.now();
+    var voluti = Math.round(-dx / (totem.clientWidth * CAROSELLO_PASSO_PX_REL));
+    while (trasc.fatti < voluti) { scorri(1); trasc.fatti++; }
+    while (trasc.fatti > voluti) { scorri(-1); trasc.fatti--; }
+  });
+  function fineTrasc(e) {
+    if (!trasc || e.pointerId !== trasc.id) return;
+    if (trasc.muove) ultimoTrascinamento = Date.now();
+    trasc = null;
+  }
+  area.addEventListener("pointerup", fineTrasc);
+  area.addEventListener("pointercancel", fineTrasc);
   registraManopola({
     area: area,
     scattiPerPasso: configRotella("scattiPerPassoOggetti", 1),
