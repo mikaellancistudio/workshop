@@ -86,6 +86,14 @@ Nella schermata idle e nella zona alta della carta c'è un cervello 3D (three.js
 - **Solo SVG**: se il WebGL manca o il caricamento fallisce resta da solo il cervello SVG (un avviso in console). Per forzarlo
   togli la riga `<script type="module" src="cervello3d/index.js">` da `index.html`.
 
+## Ritocco "reference estetica" delle domande
+Piccolo ritocco ispirato alle reference del Figma, solo sulle 4 domande (testi, risposte, controlli e animazioni invariati):
+mirino a quattro angoli blu con coordinate attorno all'elemento attivo (D1-D4), pila di finestre retro dietro la cartella
+(0 a 50 schede = 0-6 finestre), icone isometriche a linee in D4 (`ICONE_ISO` in `app.js`), microtesti HUD ai bordi.
+Tutto è decorativo (`aria-hidden`, nessun input). **Interruttore unico**: `REF_ESTETICA` in `dati/estetica.js` (true/false),
+cioè la classe `ref-estetica` su `#totem`. Colori e misure (blu `--ref-blu`, spessore, opacità HUD) sono variabili in cima a `style.css`.
+Con `prefers-reduced-motion` le animazioni extra sono spente. Per annullare tutto: `git revert` del commit del ritocco.
+
 ## File
 - `index.html`, `style.css`, `app.js` (schermate), `domande.js`, `logica.js` (calcolo), `dati/matrice.js` (generato), `dati/archetipi.js` (colori), `dati/cervello3d.js` (parametri 3D), `cervello3d/` (codice 3D), `vendor/three/`, `modelli/`
 - `strumenti/genera-matrice.cjs`, `strumenti/verifica.cjs`

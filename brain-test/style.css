@@ -1,3 +1,13 @@
+/* Ritocco "reference estetica" delle domande: variabili da regolare. Si spegne tutto togliendo la classe .ref-estetica
+   da #totem (costante REF_ESTETICA in dati/estetica.js). */
+:root {
+  --ref-blu: #2f4ea3;          /* unico accento nuovo: mirini, finestre retro, coordinate */
+  --ref-tratto: max(2px, .28cqw); /* spessore degli angoli del mirino e dei bordi delle finestre */
+  --ref-hud-opacita: .5;       /* microtesti HUD */
+  --ref-hud-colore: #000;
+  --ref-hud-corpo: 1.7cqw;     /* corpo dei microtesti */
+  --ref-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
 /* Totem verticale 1080x1920. Tutte le misure sono in cqw (1cqw = 1% della larghezza del totem). */
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; background: #1a1a1a; }
@@ -176,4 +186,57 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 @keyframes sfuma-entra { from { filter: blur(2.4cqw); opacity: 0; } to { filter: blur(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .schermata.esce, .schermata.entra { animation: none; }
+}
+
+/* ---- Ritocco "reference estetica" (tutto sotto .ref-estetica; il decorativo non riceve mai input) ---- */
+.deco { display: none; pointer-events: none; user-select: none; }
+.ref-estetica .deco { display: block; }
+
+/* D) Microtesti HUD ai bordi */
+.hud span {
+  position: absolute; z-index: 130; font: 500 var(--ref-hud-corpo)/1 var(--ref-mono); letter-spacing: .06em;
+  color: var(--ref-hud-colore); opacity: var(--ref-hud-opacita); white-space: nowrap;
+}
+.hud span:nth-child(1) { left: 7cqw; top: 2.4cqw; }
+.hud span:nth-child(2) { right: 7cqw; top: 2.4cqw; }
+.hud span:nth-child(3) { left: 7cqw; bottom: 2.4cqw; }
+.hud span:nth-child(4) { right: 7cqw; bottom: 2.4cqw; }
+
+/* A) Mirino: quattro angoli a L attorno all'elemento attivo, con coordinate; si muove con transizione fluida */
+.mirino { position: absolute; z-index: 120; left: 0; top: 0; width: 0; height: 0; color: var(--ref-blu);
+  transition: left .28s ease, top .28s ease, width .28s ease, height .28s ease, opacity .25s; }
+.mirino i { position: absolute; width: 2.8cqw; height: 2.8cqw; border: 0 solid currentColor; }
+.mirino .a { left: 0; top: 0; border-width: var(--ref-tratto) 0 0 var(--ref-tratto); }
+.mirino .b { right: 0; top: 0; border-width: var(--ref-tratto) var(--ref-tratto) 0 0; }
+.mirino .c { left: 0; bottom: 0; border-width: 0 0 var(--ref-tratto) var(--ref-tratto); }
+.mirino .d { right: 0; bottom: 0; border-width: 0 var(--ref-tratto) var(--ref-tratto) 0; }
+.mirino-coord { position: absolute; left: 0; top: -3.3cqw; font: 500 1.8cqw/1 var(--ref-mono); letter-spacing: .04em; white-space: nowrap; }
+.mirino.coord-sotto .mirino-coord { top: auto; bottom: -3.3cqw; }
+.mirino.scatto i { animation: mirino-lampo .3s ease-out; }
+@keyframes mirino-lampo { from { transform: scale(1.5); opacity: .3; } to { transform: none; opacity: 1; } }
+
+/* B) Pila di finestre retro dietro la cartella (D1): ognuna è sfalsata in alto a destra; compaiono col numero */
+.finestre { position: absolute; inset: 0; z-index: 0; }
+.finestra {
+  position: absolute; width: 38cqw; height: 26cqw; background: #fff; border: var(--ref-tratto) solid var(--ref-blu);
+  left: calc((14 + var(--i) * 6.2) * 1cqw); top: calc((66 - var(--i) * 4.6) * 1cqw); z-index: calc(10 - var(--i));
+  opacity: 0; transform: translate(-1.5cqw, 1.5cqw) scale(.94); transition: opacity .22s ease, transform .22s ease;
+}
+.finestra.on { opacity: 1; transform: none; }
+.finestra .barra { display: flex; justify-content: flex-end; align-items: center; height: 3.6cqw; background: var(--ref-blu); padding-right: .7cqw; }
+.finestra u { display: block; width: 2.2cqw; height: 2.2cqw; background: #fff; text-decoration: none; position: relative; }
+.finestra u::before, .finestra u::after { content: ""; position: absolute; left: 15%; top: 46%; width: 70%; height: var(--ref-tratto); background: var(--ref-blu); transform: rotate(45deg); }
+.finestra u::after { transform: rotate(-45deg); }
+.finestra::after { content: ""; position: absolute; left: 3cqw; top: 7cqw; width: 18cqw; height: .8cqw; background: #d9d9d9; box-shadow: 0 2.2cqw #d9d9d9, 0 4.4cqw #d9d9d9; }
+/* durante l'apertura dello sportello il decorativo sfuma */
+.tr-cartella .finestre, .tr-cartella .mirino, .tr-cartella .hud { opacity: 0; transition: opacity .25s; }
+
+/* C) Icone isometriche a linee (D4): al posto di quelle vecchie quando il ritocco è acceso */
+.icona .ic-iso { display: none; }
+.ref-estetica .icona .ic-iso { display: block; }
+.ref-estetica .icona .ic-vecchia { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mirino, .finestra { transition: none; }
+  .mirino.scatto i { animation: none; }
 }

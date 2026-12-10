@@ -1,6 +1,8 @@
 // Navigazione tra le schermate: idle, 4 domande, risultato (RIPROVA torna all'idle).
 var RITARDO_MS = 300;
 var totem = document.getElementById("totem");
+// Ritocco estetico delle domande: tutto il decorativo si accende/spegne con questa classe (vedi dati/estetica.js)
+totem.classList.toggle("ref-estetica", typeof REF_ESTETICA !== "undefined" && !!REF_ESTETICA);
 var ATTESA_MS = 400; // dopo l'avvio (o il ritorno all'idle) si ignorano i tocchi per questo tempo
 var stato = { fase: "idle", indice: 0, risposte: {}, bloccato: false, caroselloPos: 0, accettaDa: 0, inTransizione: false };
 var USCITA_MS = 250;  // la schermata che esce sfuma e si sfoca
@@ -134,6 +136,70 @@ window.addEventListener("cervello3d-pronto", function () {
   if (zona && window.Cervello3D.montaIn(zona, zona._palette)) segnaCon3d(zona);
 });
 
+
+// ---- Ritocco "reference estetica" (decorativo: aria-hidden, nessun input; si spegne con la classe ref-estetica) ----
+// Microtesti HUD ai bordi della schermata di domanda: solo etichette tecniche e numeri.
+function decoraHud(schermata, n) {
+  var hud = el("div", "deco hud");
+  hud.setAttribute("aria-hidden", "true");
+  var sigla = "0x" + (0x2F + n).toString(16).toUpperCase();
+  ["BRAIN-TEST // Q" + n + "/" + DOMANDE.length, "SYS " + sigla, "N 44.0634 E 12.5698", "SEQ " + ("000" + n).slice(-4)].forEach(function (t) {
+    hud.appendChild(el("span", null, t));
+  });
+  schermata.appendChild(hud);
+}
+
+// Riquadro a quattro angoli (mirino) attorno all'elemento attivo, con coordinate numeriche deterministiche.
+// box = { x, y, w, h } in cqw rispetto alla schermata; "seme" cambia i decimali al cambio di elemento.
+function creaMirino(schermata, coordSotto) {
+  var m = el("div", "deco mirino" + (coordSotto ? " coord-sotto" : ""));
+  m.setAttribute("aria-hidden", "true");
+  ["a", "b", "c", "d"].forEach(function (k) { m.appendChild(el("i", k)); });
+  var coord = el("span", "mirino-coord", "");
+  m.appendChild(coord);
+  schermata.appendChild(m);
+  return function muovi(box, seme, pad) {
+    pad = pad || 2.2;
+    m.style.left = (box.x - pad) + "cqw";
+    m.style.top = (box.y - pad) + "cqw";
+    m.style.width = (box.w + pad * 2) + "cqw";
+    m.style.height = (box.h + pad * 2) + "cqw";
+    var cx = (box.x + box.w / 2) * 10.8 + seme * 3.71, cy = (box.y + box.h / 2) * 10.8 + seme * 7.43;
+    coord.textContent = cx.toFixed(2) + ", " + cy.toFixed(2);
+    m.classList.remove("scatto");
+    void m.offsetWidth; // riavvia il piccolo lampo
+    m.classList.add("scatto");
+  };
+}
+
+// Box (in cqw, relativo alla schermata) di un elemento già in pagina.
+function boxDa(elemento, schermata) {
+  var r = elemento.getBoundingClientRect(), s = schermata.getBoundingClientRect(), u = s.width / 100;
+  return { x: (r.left - s.left) / u, y: (r.top - s.top) / u, w: r.width / u, h: r.height / u };
+}
+
+// Pila di finestre retro dietro la cartella: più schede = più finestre (da 0 a FINESTRE_MAX).
+var FINESTRE_MAX = 6;
+function creaFinestre(schermata) {
+  var c = el("div", "deco finestre");
+  c.setAttribute("aria-hidden", "true");
+  var lista = [];
+  for (var i = 1; i <= FINESTRE_MAX; i++) {
+    var f = el("div", "finestra");
+    f.style.setProperty("--i", String(i));
+    var barra = el("b", "barra");
+    barra.appendChild(el("u"));
+    f.appendChild(barra);
+    c.appendChild(f);
+    lista.push(f);
+  }
+  schermata.insertBefore(c, schermata.firstChild); // sotto la cartella
+  return function aggiorna(valore, max) {
+    var n = Math.round(valore / max * FINESTRE_MAX);
+    lista.forEach(function (f, i) { f.classList.toggle("on", i < n); });
+  };
+}
+
 function mostraIdle() {
   totem.innerHTML = "";
   if (window.Cervello3D) window.Cervello3D.fermaAnimazione();
@@ -160,6 +226,7 @@ function mostraDomanda() {
   var schermata = el("section", "schermata domanda");
   schermata.appendChild(el("div", "progresso", (stato.indice + 1) + "/" + DOMANDE.length));
   schermata.appendChild(el("h1", "titolo", d.testo));
+  decoraHud(schermata, stato.indice + 1);
   var area = el("div", "risposte " + d.tipo);
   schermata.appendChild(area);
   totem.appendChild(schermata);
@@ -225,6 +292,14 @@ function costruisciCartella(area, d) {
   area.appendChild(btn);
   var schermata = area.parentElement;
   schermata.classList.add("con-cartella");
+  // Ritocco estetico: mirino attorno alla cartella (corpo + linguetta) e pila di finestre retro dietro di lei
+  var muoviMirino = creaMirino(schermata, true); // coordinate sotto: sopra ci sono le finestre
+  var aggiornaFinestre = creaFinestre(schermata);
+  function decora() {
+    muoviMirino({ x: 18.33, y: 70.56, w: 63.24, h: 48.05 }, valore);
+    aggiornaFinestre(valore, d.max);
+  }
+  decora();
 
   // PUNTO DI AGGANCIO: tutta la modifica del numero passa da qui. Più avanti sarà collegata alla rotella/sensore
   // fisico del totem (basterà chiamare cambiaValore(+1) / cambiaValore(-1)).
@@ -237,6 +312,7 @@ function costruisciCartella(area, d) {
     numero.classList.remove("scatto");
     void numero.offsetWidth; // riavvia l'animazione
     numero.classList.add("scatto");
+    decora();
   }
 
   function conferma() {
@@ -327,8 +403,14 @@ function costruisciCerchi(area, d) {
     return b;
   });
 
+  var schermataC = area.parentElement;
+  var muoviMirino = creaMirino(schermataC);
   function mostraSelezione() {
     bottoni.forEach(function (b, i) { b.classList.toggle("evidenziato", i === sel); });
+    // Ritocco estetico: il mirino segue il cerchio evidenziato (posizione di layout, senza la scala dell'evidenziazione)
+    var b = bottoni[sel], s = schermataC.getBoundingClientRect(), r = area.getBoundingClientRect(), u = s.width / 100;
+    var w = b.offsetWidth / u, cx = (r.left - s.left + b.offsetLeft) / u, cy = (r.top - s.top + b.offsetTop) / u;
+    muoviMirino({ x: cx - w / 2, y: cy - w / 2, w: w, h: w }, sel, 3.4);
   }
 
   // PUNTO DI AGGANCIO: più avanti sarà collegata alla rotella/sensore fisico del totem (girare = muoviSelezione(+1 / -1)).
@@ -378,6 +460,7 @@ function costruisciElenco(area, d) {
 
 // Icone a linee nere (viewBox 64): stroke = currentColor, così diventano bianche sulla scelta.
 var ICONE = {};
+var ICONE_ISO = {"pc": "<svg class=\"ic-iso\" viewBox=\"0 0 64 64\" aria-hidden=\"true\" stroke=\"currentColor\" stroke-width=\"1.0\" stroke-linejoin=\"round\" stroke-linecap=\"round\" fill=\"currentColor\" fill-opacity=\".06\"><path d=\"M29.7 39.2 L45.7 48.4 L34.3 55.0 L18.3 45.8Z\"/><path d=\"M18.3 45.8 L34.3 55.0 L34.3 57.0 L18.3 47.8Z\"/><path d=\"M45.7 48.4 L34.3 55.0 L34.3 57.0 L45.7 50.4Z\"/><path d=\"M31.4 37.1 L35.5 39.5 L32.6 41.2 L28.5 38.9Z\"/><path d=\"M28.5 38.9 L32.6 41.2 L32.6 49.2 L28.5 46.8Z\"/><path d=\"M35.5 39.5 L32.6 41.2 L32.6 49.2 L35.5 47.4Z\"/><path d=\"M19.2 7.0 L48.9 24.2 L44.8 26.5 L15.1 9.4Z\"/><path d=\"M15.1 9.4 L44.8 26.5 L44.8 49.0 L15.1 31.8Z\"/><path d=\"M48.9 24.2 L44.8 26.5 L44.8 49.0 L48.9 46.6Z\"/><path d=\"M17.4 30.5 L42.5 45.0 L42.5 27.8 L17.4 13.3Z\"/></svg>", "cassa": "<svg class=\"ic-iso\" viewBox=\"0 0 64 64\" aria-hidden=\"true\" stroke=\"currentColor\" stroke-width=\"1.0\" stroke-linejoin=\"round\" stroke-linecap=\"round\" fill=\"currentColor\" fill-opacity=\".06\"><path d=\"M30.9 7.0 L45.7 15.5 L33.1 22.9 L18.3 14.3Z\"/><path d=\"M18.3 14.3 L33.1 22.9 L33.1 57.0 L18.3 48.5Z\"/><path d=\"M45.7 15.5 L33.1 22.9 L33.1 57.0 L45.7 49.7Z\"/><path d=\"M28.2 29.8 L28.1 28.8 L27.7 27.8 L27.2 26.8 L26.4 26.0 L25.7 25.4 L24.9 25.1 L24.2 25.1 L23.6 25.4 L23.3 26.0 L23.1 26.9 L23.3 27.9 L23.6 28.9 L24.2 29.8 L24.9 30.7 L25.7 31.3 L26.4 31.6 L27.2 31.6 L27.7 31.2 L28.1 30.6Z\"/><path d=\"M31.2 44.3 L31.0 42.8 L30.6 41.3 L30.0 39.7 L29.1 38.2 L28.0 36.8 L26.9 35.7 L25.7 34.8 L24.4 34.3 L23.3 34.1 L22.2 34.2 L21.4 34.7 L20.7 35.5 L20.3 36.6 L20.2 38.0 L20.3 39.5 L20.7 41.0 L21.4 42.6 L22.2 44.1 L23.3 45.5 L24.4 46.6 L25.7 47.5 L26.9 48.0 L28.0 48.2 L29.1 48.1 L30.0 47.6 L30.6 46.8 L31.0 45.6Z\"/><path d=\"M27.2 42.1 L27.1 41.3 L26.8 40.5 L26.3 39.8 L25.7 39.3 L25.1 39.1 L24.5 39.2 L24.2 39.6 L24.1 40.2 L24.2 41.0 L24.5 41.8 L25.1 42.5 L25.7 43.0 L26.3 43.2 L26.8 43.1 L27.1 42.7Z\"/></svg>", "agenda": "<svg class=\"ic-iso\" viewBox=\"0 0 64 64\" aria-hidden=\"true\" stroke=\"currentColor\" stroke-width=\"1.0\" stroke-linejoin=\"round\" stroke-linecap=\"round\" fill=\"currentColor\" fill-opacity=\".06\"><path d=\"M35.6 14.5 L57.0 26.8 L28.4 43.3 L7.0 31.0Z\"/><path d=\"M7.0 31.0 L28.4 43.3 L28.4 49.5 L7.0 37.2Z\"/><path d=\"M57.0 26.8 L28.4 43.3 L28.4 49.5 L57.0 33.0Z\"/><circle cx=\"32.6\" cy=\"16.2\" r=\"1.4\" fill=\"none\"/><circle cx=\"28.1\" cy=\"18.8\" r=\"1.4\" fill=\"none\"/><circle cx=\"23.5\" cy=\"21.4\" r=\"1.4\" fill=\"none\"/><circle cx=\"19.0\" cy=\"24.0\" r=\"1.4\" fill=\"none\"/><circle cx=\"14.5\" cy=\"26.6\" r=\"1.4\" fill=\"none\"/><circle cx=\"10.0\" cy=\"29.3\" r=\"1.4\" fill=\"none\"/><path d=\"M36.8 20.7 L48.7 27.5\" fill=\"none\"/><path d=\"M29.6 24.8 L41.5 31.7\" fill=\"none\"/><path d=\"M22.5 28.9 L30.8 33.7\" fill=\"none\"/></svg>", "coltellino": "<svg class=\"ic-iso\" viewBox=\"0 0 64 64\" aria-hidden=\"true\" stroke=\"currentColor\" stroke-width=\"1.0\" stroke-linejoin=\"round\" stroke-linecap=\"round\" fill=\"currentColor\" fill-opacity=\".06\"><path d=\"M14.0 20.4 L40.3 35.5 L33.3 39.6 L7.0 24.4Z\"/><path d=\"M7.0 24.4 L33.3 39.6 L33.3 43.6 L7.0 28.5Z\"/><path d=\"M40.3 35.5 L33.3 39.6 L33.3 43.6 L40.3 39.6Z\"/><path d=\"M39.5 36.1 L57.0 39.1 L55.7 41.4 L35.9 38.1Z\"/><path d=\"M10.5 22.4 L36.8 37.6\" fill=\"none\"/><circle cx=\"14.0\" cy=\"24.4\" r=\"1.6\" fill=\"none\"/></svg>"}; // versione isometrica a linee (ritocco estetico)
 (function () {
   var testa = '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">';
   ICONE.pc = testa + '<rect x="8" y="10" width="48" height="32" rx="3"/><path d="M22 54h20M32 42v12"/></svg>';
@@ -400,6 +483,8 @@ function costruisciCarosello(area, d) {
     return f;
   };
   var scena = el("div", "scena");
+  var schermataO = area.parentElement;
+  var muoviMirino = creaMirino(schermataO);
   area.appendChild(freccia("<", -1, "Precedente"));
   area.appendChild(scena);
   area.appendChild(freccia(">", 1, "Successiva"));
@@ -411,7 +496,7 @@ function costruisciCarosello(area, d) {
       var b = el("button", "oggetto " + (off === 0 ? "centro" : "lato"));
       b.type = "button";
       var ic = el("span", "icona");
-      ic.innerHTML = ICONE[r.icona];
+      ic.innerHTML = ICONE[r.icona].replace("<svg ", '<svg class="ic-vecchia" ') + (ICONE_ISO[r.icona] || "");
       b.appendChild(ic);
       b.appendChild(el("span", "etichetta", r.testo));
       b.addEventListener("click", function () {
@@ -423,6 +508,8 @@ function costruisciCarosello(area, d) {
       });
       scena.appendChild(b);
     });
+    var ic = scena.querySelector(".oggetto.centro .icona"); // ritocco estetico: il mirino sta sull'icona centrale
+    if (ic) muoviMirino(boxDa(ic, schermataO), stato.caroselloPos);
   }
   disegna();
 
@@ -493,6 +580,8 @@ function costruisciSlider(area, d) {
   var carte = [];
   var trascina = null;
   var ultimaRotella = 0;
+  var muoviMirino = creaMirino(area.parentElement); // ritocco estetico: mirino sulla carta centrale (posizione fissa)
+  function mirinoCarta() { muoviMirino({ x: 27.75, y: 88.9, w: 44.5, h: 84 }, pos); }
 
   function disegna() {
     carte.forEach(function (b, i) {
@@ -518,9 +607,11 @@ function costruisciSlider(area, d) {
   }
 
   function vai(p) {
+    var prima = pos;
     pos = Math.max(0, Math.min(n - 1, p));
     posVista = pos;
     disegna();
+    if (pos !== prima) mirinoCarta();
   }
 
   function conferma() {
@@ -545,6 +636,7 @@ function costruisciSlider(area, d) {
     area.appendChild(b);
   });
   disegna();
+  mirinoCarta();
 
   area.addEventListener("pointerdown", function (e) {
     if (stato.bloccato || (e.pointerType === "mouse" && e.button !== 0)) return;
