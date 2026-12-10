@@ -115,12 +115,14 @@ export async function creaScena(renderer, brain, palette, tempi) {
     shared.uColB.value.set(p.b)
     shared.uAcc.value.set(p.accento)
     scene.background.set(p.sfondo || cfg.sfondoPredefinito)
+    riempimento = p.riempimento || cfg.riempimento || 0.75 // facoltativo: quota di larghezza occupata dal cervello
   }
 
   // Camera fissa: il cervello (sfera di raggio brain.raggio) occupa la quota "riempimento" della dimensione più stretta
   let angolo = 0
+  let riempimento = cfg.riempimento || 0.75
   function posizionaCamera() {
-    const t = Math.tan((camera.fov * Math.PI) / 360) * Math.min(camera.aspect, 1) * (cfg.riempimento || 0.75)
+    const t = Math.tan((camera.fov * Math.PI) / 360) * Math.min(camera.aspect, 1) * riempimento
     const d = brain.raggio / (t / Math.sqrt(1 + t * t)) // distanza a cui la sfera appare grande come richiesto
     camera.position.set(dir.x, dir.y, dir.z).multiplyScalar(d).applyAxisAngle(new THREE.Vector3(0, 1, 0), angolo)
     camera.lookAt(0, 0, 0)

@@ -8,8 +8,9 @@ var CERVELLO3D = {
   fov: 40,                        // apertura dell'obiettivo (gradi)
   direzioneCamera: [3.7, 0.7, 1.9], // da che parte si guarda il cervello (solo la direzione: la distanza si calcola da sola)
   sfondoPredefinito: "#04051a",   // fondo scuro della scena e della zona alta dell'idle
-  // Colori della schermata idle (nella carta finale i colori arrivano da dati/archetipi.js)
-  paletteIdle: { a: "#8a5cff", b: "#3f7dff", accento: "#ff9a2a", sfondo: "#04051a" },
+  // Schermata idle: tutta la pagina ha questo sfondo (anche nel CSS: .idle). Qui i colori e quanto largo è il cervello (0.88 = 88%).
+  // Nella carta finale i colori arrivano da dati/archetipi.js
+  paletteIdle: { a: "#8a5cff", b: "#3f7dff", accento: "#ff9a2a", sfondo: "#04051a", riempimento: 0.88 },
   parametri: {
     pulseSpeed: 0.9,        // velocità impulsi (unità/secondo)
     pulseDensity: 0.3,      // quota di percorsi con impulso attivo
