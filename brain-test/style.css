@@ -126,8 +126,8 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .cerchi .scelta { transform: translate(-50%, -50%) scale(1.06); }
 @media (prefers-reduced-motion: reduce) { .cerchi .opzione { transition: none; } }
 /* Pentagono regolare di raggio 25cqw (lato 29.4cqw), centrato sul cervello (3.1cqw sopra il centro dell'area). Posizioni in cqw dal centro. */
-/* Cervello 3D dietro ai cerchi (superpoteri): sfuma ai bordi nel fondo della pagina. z-index -1: sta sopra ai quadratini e sotto ai cerchi */
-.cervello-d3 { position: absolute; left: 50%; top: 50%; width: 150cqw; height: 150cqw; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;
+/* Cervello 3D dietro ai quadrati (superpoteri), spostato 9cqw più in alto del centro dei quadrati così si vede di più: sfuma ai bordi nel fondo della pagina. z-index -1: sta sopra ai quadratini e sotto ai cerchi */
+.cervello-d3 { position: absolute; left: 50%; top: calc(50% - 9cqw); width: 150cqw; height: 150cqw; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;
   -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); }
 /* Cervello 3D come sfondo tenue delle altre domande: opacità da regolare qui sotto (più alta = più visibile) */
 .cervello-sfondo { position: absolute; left: 50%; top: 52%; width: 140cqw; height: 140cqw; transform: translate(-50%, -50%); z-index: -1; pointer-events: none; opacity: .55;
