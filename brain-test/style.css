@@ -2,15 +2,15 @@
    Vale solo per le schermate di domanda: idle, carta finale e cervello 3D non cambiano. Palette (stessa struttura delle variabili Figma "Brain Test UI"):
    sfondo, pixel, nero, bianco, verde acido, viola, blu etichetta, blu retro, grigio testo. ---- */
 :root {
-  --tv-sfondo: #e4dcfa;         /* lavanda molto chiaro (era il grigio #e9e9e9 / #e6e6e6) */
-  --tv-pixel: #d3c6f5;          /* quadrati pixel dello sfondo, un po' più scuri */
+  --tv-sfondo: #04051a;         /* blu notte, uguale alla prima slide col cervello 3D (era lavanda #e4dcfa) */
+  --tv-pixel: #0d0f33;          /* quadrati pixel dello sfondo, appena più chiari (era #d3c6f5) */
   --tv-nero: #000;
   --tv-bianco: #fff;
   --tv-verde: #39f06a;          /* verde acido (era il giallo): nero sopra e verde sul nero leggibili */
   --tv-viola: #6a3df0;          /* accento intenso: stati premuti e carte laterali di D2 */
   --tv-blu-etichetta: #1c1cff;  /* tag "OPEN /" */
   --tv-blu-retro: #2f4ea3;      /* finestre retro e mirini: resta questo blu, sul lavanda regge */
-  --tv-grigio-testo: #4a4466;   /* microtesti HUD e testi secondari (era #555 / nero al 50%) */
+  --tv-grigio-testo: #b4b2d6;   /* microtesti HUD e testi secondari, chiari sul blu notte (era #4a4466) */
   --tv-sans: "Manrope", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   --tv-mono: "Roboto Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --tv-pixelfont: "Pixelify Sans", "Courier New", ui-monospace, monospace;
@@ -252,6 +252,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 /* ======== Tema verde-viola ======== */
 .tema-vv { --ref-mono: var(--tv-mono); --ref-blu: var(--tv-blu-retro); --ref-hud-colore: var(--tv-grigio-testo); --ref-hud-opacita: 1; }
 .tema-vv .schermata.domanda, .tema-vv .schermata.domanda.entra-buio { background: var(--tv-sfondo); font-family: var(--tv-sans); isolation: isolate; }
+.tema-vv .schermata.domanda, .tema-vv .schermata.risultato { color: var(--tv-bianco); } /* testi bianchi sul fondo blu notte */
 .tema-vv .progresso { color: var(--tv-grigio-testo); font-family: var(--tv-mono); font-weight: 500; }
 .tema-vv .titolo { font-weight: 800; letter-spacing: -0.01em; }
 .tema-vv .mirino-coord { background: var(--tv-sfondo); }
