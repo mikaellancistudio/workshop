@@ -395,7 +395,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .ref-estetica.tema-vv .schermata.domanda.vola::before { opacity: 0; transition: opacity .6s ease; }
 /* Arrivo nella carta finale: i testi entrano dopo che il cervello è arrivato e ha preso i tratti dell'archetipo */
 @keyframes ris-entra { from { opacity: 0; } }
-.schermata.risultato.dopo-volo .ris-fondo, .schermata.risultato.dopo-volo .deco, .schermata.risultato.dopo-volo .ris-scrim { animation: ris-entra .9s ease both; animation-delay: .7s; }
+.schermata.risultato.dopo-volo .ris-fondo, .schermata.risultato.dopo-volo .deco, .schermata.risultato.dopo-volo .ris-scrim { animation: ris-entra 1.2s ease both; animation-delay: var(--ris-ritardo-testi, .7s); }
 @media (prefers-reduced-motion: reduce) { .schermata.risultato.dopo-volo .ris-fondo, .schermata.risultato.dopo-volo .deco, .schermata.risultato.dopo-volo .ris-scrim { animation: none; } }
 
 /* Carta finale: stessa texture a quadrati delle domande, sopra il cervello (che è a tutta pagina) e sotto sfumatura e testi; tinta dell'archetipo, leggera */
