@@ -114,7 +114,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .cerchi .opzione {
   position: absolute; width: 30cqw; height: 30cqw; border-radius: 50%; background: #bdbdbd;
   display: flex; align-items: center; justify-content: center; text-align: center;
-  font-size: 3.1cqw; line-height: 1.1; padding: 1.5cqw; transform: translate(-50%, -50%);
+  font-size: 3.9cqw; line-height: 1.1; padding: 2cqw; transform: translate(-50%, -50%);
 }
 .cerchi .scelta { transform: translate(-50%, -50%) scale(1.06); }
 /* Cerchio evidenziato (rotella): più grande, contorno nero spesso, scritta più scura. Se confermato diventa pieno nero (.scelta). */

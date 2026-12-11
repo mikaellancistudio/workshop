@@ -53,7 +53,7 @@ var DOMANDE = [
       { lettera: "B", testo: "Volare", effetto: "vola" },
       { lettera: "C", testo: "Invisibilità", effetto: "invisibilita" },
       { lettera: "D", testo: "Clonarmi", effetto: "clonazione" },
-      { lettera: "E", testo: "La supervelocità", effetto: "velocita" }
+      { lettera: "E", testo: "Super-velocità", effetto: "velocita" }
     ]
   }
 ];
