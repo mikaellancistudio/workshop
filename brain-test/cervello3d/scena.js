@@ -19,7 +19,7 @@ const M = 64 // punti per percorso degli impulsi
 // renderer: già creato (se il WebGL non c'è si scopre prima di scaricare il modello). palette: { a, b, accento, sfondo }
 export async function creaScena(renderer, brain, palette, tempi) {
   const cfg = impostazioni()
-  const params = { ...cfg.parametri, spFreeze: false, spFly: false, spInvisible: false, spClone: false, spSpeed: false } // spXxx = superpoteri (domanda D3)
+  const params = { ...cfg.parametri, spFreeze: false, spFly: false, spInvisible: false, spClone: false, spSpeed: false, spQuick: false } // spXxx = superpoteri (domanda D3)
   const rng = mulberry32(20261210)
   const lap = (() => { let t = performance.now(); return (nome) => { const n = performance.now(); tempi[nome] = Math.round(n - t); t = n } })()
   const pr = Math.min(window.devicePixelRatio || 1, cfg.pixelRatioMax || 1.5)
@@ -146,6 +146,7 @@ export async function creaScena(renderer, brain, palette, tempi) {
 
   // Cambia i colori (uniform condivise + fondo) senza ricostruire la scena
   function impostaPalette(p) {
+    dissolvenza = null
     pal = { a: p.a, b: p.b, accento: p.accento }
     applyMaterials()
     scene.background.set(p.sfondo || cfg.sfondoPredefinito)
@@ -153,6 +154,29 @@ export async function creaScena(renderer, brain, palette, tempi) {
     spostaSu = p.spostaSu || 0 // facoltativo: quota dell'altezza di cui il cervello sale rispetto al centro (pagina intera del risultato)
     applicaVista()
     posizionaCamera()
+  }
+  // Dissolvenza dei colori verso una nuova palette (arrivo nella carta finale): i colori si mescolano in "ms" millisecondi.
+  // La geometria (riempimento, spostaSu) non cambia: si imposta prima con impostaPalette.
+  let dissolvenza = null
+  function sfumaPalette(p, ms) {
+    const col = (h) => new THREE.Color(h)
+    dissolvenza = {
+      t: 0, ms: Math.max(1, ms || 800),
+      da: { a: col(pal.a), b: col(pal.b), accento: col(pal.accento), sfondo: scene.background.clone() },
+      a: { a: col(p.a), b: col(p.b), accento: col(p.accento), sfondo: col(p.sfondo || cfg.sfondoPredefinito) },
+    }
+  }
+  const _mix = new THREE.Color()
+  function passoDissolvenza(dt) {
+    const d = dissolvenza
+    if (!d) return
+    d.t += dt * 1000
+    const k = Math.min(1, d.t / d.ms), e = k * k * (3 - 2 * k)
+    const hex = (key) => '#' + _mix.copy(d.da[key]).lerp(d.a[key], e).getHexString()
+    pal = { a: hex('a'), b: hex('b'), accento: hex('accento') }
+    scene.background.copy(d.da.sfondo).lerp(d.a.sfondo, e)
+    applyMaterials()
+    if (k >= 1) dissolvenza = null
   }
   // Sposta l'inquadratura in verticale senza cambiare la prospettiva (setViewOffset): il cervello sale di "spostaSu" x altezza
   let spostaSu = 0, vistaW = 64, vistaH = 64
@@ -186,6 +210,7 @@ export async function creaScena(renderer, brain, palette, tempi) {
   let now = 0
   function passo(dt) {
     now += dt
+    passoDissolvenza(dt)
     // Si riparte da valori a riposo; i superpoteri e poi il gestore degli archetipi li moltiplicano
     bloom.strength = params.bloomStrength
     const m = pulses.mod
@@ -206,7 +231,7 @@ export async function creaScena(renderer, brain, palette, tempi) {
   lap('shader e primo frame')
 
   return {
-    params, applicaParametri, impostaPalette, archetipi, superpoteri, ridimensiona, passo, camera, scene,
+    params, applicaParametri, impostaPalette, sfumaPalette, archetipi, superpoteri, ridimensiona, passo, camera, scene,
     statistiche: { segmentiFilamenti: items.reduce((a, i) => a + i.pts.length / 3 - 1, 0), percorsiImpulsi: paths.length },
   }
 }

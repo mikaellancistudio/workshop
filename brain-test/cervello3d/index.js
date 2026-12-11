@@ -5,7 +5,8 @@
 //                                      archetipoId = id del cervello personale ("precisino", "secchione", ...); senza id (idle) il cervello è quello standard.
 //   Cervello3D.archetipoPronto         Promise: si risolve quando l'archetipo montato ha finito di costruirsi (subito se non ne ha)
 //   Cervello3D.impostaArchetipo(id)    cambia solo l'archetipo (null = standard); smonta pulito il precedente
-//   Cervello3D.impostaSuperpotere(id)  attiva un superpotere sul cervello ("tempo", "vola", "invisibilita", "clonazione", "velocita"; null = nessuno)
+//   Cervello3D.sfumaPalette(palette, ms)  passa gradualmente ai nuovi colori { a, b, accento, sfondo }
+//   Cervello3D.impostaSuperpotere(id, veloce)  attiva un superpotere sul cervello ("tempo", "vola", "invisibilita", "clonazione", "velocita"; null = nessuno)
 //   Cervello3D.fermaAnimazione()       ferma il ciclo di animazione (da chiamare quando il canvas non si vede)
 //   Cervello3D.impostaPalette(palette) cambia solo i colori { a, b, accento, sfondo }
 //   Cervello3D.misure           tempi di costruzione (ms) e fps stimati
@@ -66,9 +67,11 @@ C.fermaAnimazione = function () {
 }
 
 C.impostaPalette = function (p) { if (scena) scena.impostaPalette(p) }
+// Passa ai nuovi colori in modo graduale (ms millisecondi), senza cambiare l'inquadratura
+C.sfumaPalette = function (p, ms) { if (scena) scena.sfumaPalette(p, ms) }
 
 // Superpoteri (domanda D3): "tempo" | "vola" | "invisibilita" | "clonazione" | "velocita"; null/altro = nessuno. Uno solo alla volta.
-C.impostaSuperpotere = function (id) {
+C.impostaSuperpotere = function (id, veloce) {
   if (!scena) return
   const p = scena.params
   p.spFreeze = id === 'tempo'
@@ -76,6 +79,7 @@ C.impostaSuperpotere = function (id) {
   p.spInvisible = id === 'invisibilita'
   p.spClone = id === 'clonazione'
   p.spSpeed = id === 'velocita'
+  p.spQuick = !!veloce // true: i cloni spariscono in fretta (viaggio verso la carta finale)
 }
 
 // Smonta l'archetipo attuale (dispose: geometrie, materiali, texture) e crea il nuovo. Ritorna una Promise "pronto".
@@ -91,12 +95,14 @@ C.impostaArchetipo = function (id) {
   return C.archetipoPronto
 }
 
-C.montaIn = function (zona, palette, archetipoId) {
+C.montaIn = function (zona, palette, archetipoId, opzioni) {
   if (C.stato !== 'pronto' || !zona) return false
   const cfg = impostazioni()
   scena.impostaPalette(palette || cfg.paletteIdle)
-  C.impostaSuperpotere(null)
-  scena.superpoteri.reset() // ogni schermata parte da cervello a riposo
+  if (!(opzioni && opzioni.continua)) {
+    C.impostaSuperpotere(null)
+    scena.superpoteri.reset() // ogni schermata parte da cervello a riposo (con continua: true no, il viaggio dei superpoteri finisce da solo)
+  }
   C.impostaArchetipo(archetipoId)
   zona.appendChild(renderer.domElement)
   zonaAttuale = zona

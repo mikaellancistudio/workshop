@@ -166,13 +166,13 @@ function scegli(lettera, bottone, animazione) {
 // quando il 3D è pronto il canvas viene spostato lì dentro (stesso canvas per tutte le schermate).
 // "bersagli" sono gli elementi che prendono il colore di fondo scuro della palette quando il 3D è attivo.
 // "archetipo" (facoltativo) = id del cervello personale (carta finale); senza, cervello standard (idle).
-function montaCervello(zona, palette, bersagli, archetipo) {
+function montaCervello(zona, palette, bersagli, archetipo, opzioni) {
   zona.classList.add("zona-3d");
   zona._palette = palette;
   zona._bersagli = bersagli || [];
   zona._archetipo = archetipo || null;
   var C = window.Cervello3D;
-  if (C && C.stato === "pronto" && C.montaIn(zona, palette, archetipo)) {
+  if (C && C.stato === "pronto" && C.montaIn(zona, palette, archetipo, opzioni)) {
     applicaSuperpotere(zona);
     if (!archetipo) { segnaCon3d(zona, true); return; } // standard: il canvas compare subito
     // archetipo: la zona resta scura (canvas trasparente) finché non e' costruito, poi il canvas appare in dissolvenza
@@ -531,6 +531,40 @@ function passoRotella(e, memo) {
   return passo;
 }
 
+// D3 -> carta finale: il cervello "viaggia" dalla domanda dei superpoteri fino alla posizione che ha nella carta finale
+// (stesso canvas 3D, stessa grandezza circa), mentre titolo e quadrati sfumano. All'arrivo mostraRisultato() monta la carta
+// senza salti (stato.arrivoVolo) e subito dopo compaiono i colori e i tratti dell'archetipo (vedi mostraRisultato).
+var VOLO = { tieniMs: 300, voloMs: 1100 }; // pausa sul quadrato scelto, durata del viaggio
+function volaVersoRisultato(schermata, bottone, fine) {
+  var C = window.Cervello3D;
+  var zona = schermata.querySelector(".cervello-d3");
+  stato.inTransizione = true;
+  bottone.classList.add("scelta");
+  if (!C || C.stato !== "pronto" || !zona) { // senza 3D: cambio schermata normale
+    setTimeout(function () { stato.inTransizione = false; fine(); }, RITARDO_MS);
+    return;
+  }
+  setTimeout(function () {
+    var s = schermata.getBoundingClientRect(), z = zona.getBoundingClientRect();
+    var ris = CERVELLO3D.paletteRisultato || {};
+    var rFine = ris.riempimento || CERVELLO3D.riempimento || 0.75; // quota di larghezza del cervello nella carta finale
+    var rInizio = CERVELLO3D.riempimentoSuperpoteri || 0.5;        // ... e nella domanda dei superpoteri
+    var su = ris.spostaSu || 0;                                    // di quanto sale il cervello nella carta finale (quota dell'altezza)
+    var dx = (s.left + s.width / 2) - (z.left + z.width / 2);
+    var dy = (s.top + s.height * (0.5 - su)) - (z.top + z.height / 2);
+    var scala = (rFine * s.width) / (rInizio * z.width);
+    C.impostaSuperpotere(null, true); // gli effetti tornano a riposo durante il viaggio
+    schermata.classList.add("vola");
+    zona.style.transition = "transform " + VOLO.voloMs + "ms cubic-bezier(.45, .05, .2, 1)";
+    zona.style.transform = "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(" + scala + ")";
+    setTimeout(function () {
+      stato.inTransizione = false;
+      stato.arrivoVolo = true;
+      fine();
+    }, VOLO.voloMs);
+  }, VOLO.tieniMs);
+}
+
 // D3: cerchi del superpotere "a rotella". Un cerchio è sempre evidenziato (all'inizio il primo, A).
 // Rotella giù / frecce giù-destra = cerchio successivo, su / sinistra = precedente (giro circolare).
 // Invio/Spazio confermano l'evidenziato (come la pressione della rotella fisica). Il tocco su un cerchio lo evidenzia e conferma.
@@ -573,7 +607,7 @@ function costruisciCerchi(area, d) {
 
   // PUNTO DI AGGANCIO: più avanti sarà collegata alla pressione della rotella fisica del totem.
   function confermaSelezione() {
-    scegli(d.risposte[sel].lettera, bottoni[sel]);
+    scegli(d.risposte[sel].lettera, bottoni[sel], volaVersoRisultato);
   }
 
   mostraSelezione();
@@ -925,6 +959,8 @@ function costruisciSlider(area, d) {
   document.addEventListener("keydown", suTasto);
 }
 function mostraRisultato() {
+  var volo = !!stato.arrivoVolo; // arrivo dal viaggio del cervello (D3): niente dissolvenza del canvas, i colori si mescolano dopo
+  stato.arrivoVolo = false;
   var nome, errore = null;
   try { nome = stato.forzaRisultato || calcolaRisultato(componiRisposte(stato.risposte)); } catch (e) { errore = e.message; }
   totem.innerHTML = "";
@@ -982,7 +1018,19 @@ function mostraRisultato() {
   adattaTitolo(fondo.querySelector(".nome"));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (schermata.isConnected) adattaTitolo(fondo.querySelector(".nome")); });
   // Con il 3D lo sfondo diventa il colore dell'archetipo scurito e i fili prendono la sua tinta (paletteArchetipo, dati/archetipi.js)
-  montaCervello(cervello, palette, [cervello], errore ? null : id3dArchetipo(nome));
+  if (volo && !errore && window.Cervello3D && window.Cervello3D.stato === "pronto") {
+    // Il cervello arriva coi colori della domanda (paletteIdle) ma con l'inquadratura della carta finale: nessun salto.
+    // Poi i colori dell'archetipo si mescolano e il gestore degli archetipi fa comparire i suoi tratti; i testi entrano dopo.
+    var arrivo = Object.assign({}, CERVELLO3D.paletteIdle, { riempimento: palette.riempimento, spostaSu: palette.spostaSu });
+    montaCervello(cervello, arrivo, [cervello], id3dArchetipo(nome), { continua: true });
+    segnaCon3d(cervello, true);
+    schermata.style.setProperty("--ris-sfondo", arrivo.sfondo);
+    schermata.classList.add("dopo-volo");
+    window.Cervello3D.sfumaPalette(palette, 1400);
+    setTimeout(function () { if (schermata.isConnected) schermata.style.setProperty("--ris-sfondo", palette.sfondo); }, 700);
+  } else {
+    montaCervello(cervello, palette, [cervello], errore ? null : id3dArchetipo(nome));
+  }
 }
 // Il titolo sta su una riga sola: parte dalla misura massima (--ris-titolo) e si rimpicciolisce finché entra nella larghezza.
 function adattaTitolo(h) {
