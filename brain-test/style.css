@@ -383,7 +383,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 /* Tema verde-viola, senza barra e senza banda: D1 e D2 salgono verso il titolo e lasciano il fondo al tag */
 .tema-vv .numero-btn { top: 76cqw; }
 .tema-vv .tr-schede { transform-origin: 50cqw 90.9cqw; }
-.tema-vv .slider { top: 52cqw; height: 108cqw; }
+.tema-vv .slider { top: 52cqw; height: calc(100cqh - 52cqw); z-index: 1; } /* le carte escono dal bordo basso dello schermo; il tag <IN ATTESA...> (z-index 6) sta sopra di loro */
 
 /* Musica: etichetta discreta finche' il browser blocca l'audio (musica.js); sparisce da sola quando l'audio parte */
 .tm-audio { position: absolute; left: 50%; transform: translateX(-50%); bottom: 2.6cqw; z-index: 9; font: 500 2cqw/1 var(--tv-mono, ui-monospace, monospace); letter-spacing: .14em; color: #fff; opacity: .55; white-space: nowrap; pointer-events: auto; cursor: pointer; animation: tm-lampeggia 1.6s steps(2, jump-none) infinite; }

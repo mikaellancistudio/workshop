@@ -808,6 +808,15 @@ var SLIDER_CHIAVI = {
   "2":  { x: 122, top: 45,   w: 36,   h: 90,   rot: 14,  fs: 2.7, c: [160, 68, 68] }
 };
 
+// Tema verde-viola: la carta centrale e' molto piu' grande delle laterali; le carte escono dal bordo basso dello schermo (altezze che superano la base, tagliate dallo slider)
+var SLIDER_CHIAVI_VV = {
+  "-2": { x: -16, top: 62, w: 26, h: 140, rot: -16, fs: 2.2 },
+  "-1": { x: 14,  top: 50, w: 30, h: 140, rot: -12, fs: 2.4 },
+  "0":  { x: 50,  top: 8.9, w: 52, h: 120, rot: 0,  fs: 4.4 },
+  "1":  { x: 86,  top: 36, w: 30, h: 140, rot: 6,   fs: 2.4 },
+  "2":  { x: 116, top: 56, w: 26, h: 140, rot: 10,  fs: 2.2 }
+};
+
 // Colori delle carte nel tema verde-viola: grigio -> bianco, rosso -> verde acido, rosso scuro -> viola
 var SLIDER_COLORI_VV = { "-2": [255, 255, 255], "-1": [255, 255, 255], "0": [57, 240, 106], "1": [106, 61, 240], "2": [106, 61, 240] };
 
@@ -817,10 +826,10 @@ function chiaveSlider(o) {
   var m = Math.max(-2, Math.min(2, o));
   var i = Math.floor(m), t = m - i;
   if (i >= 2) { i = 1; t = 1; }
-  var A = SLIDER_CHIAVI[i], B = SLIDER_CHIAVI[i + 1], r = {};
+  var TAB = TEMA_VV ? SLIDER_CHIAVI_VV : SLIDER_CHIAVI;
+  var A = TAB[i], B = TAB[i + 1], r = {};
   ["x", "top", "w", "h", "rot", "fs"].forEach(function (k) { r[k] = mescola(A[k], B[k], t); });
   var CA = TEMA_VV ? SLIDER_COLORI_VV[i] : A.c, CB = TEMA_VV ? SLIDER_COLORI_VV[i + 1] : B.c;
-  if (TEMA_VV) r.h *= 0.945; // le carte finiscono sopra il tag <IN ATTESA...>
   r.c = [0, 1, 2].map(function (k) { return Math.round(mescola(CA[k], CB[k], t)); });
   return r;
 }
@@ -833,7 +842,7 @@ function costruisciSlider(area, d) {
   var trascina = null;
   var ultimaRotella = 0;
   var muoviMirino = creaMirino(area.parentElement); // ritocco estetico: mirino sulla carta centrale (posizione fissa)
-  function mirinoCarta() { muoviMirino({ x: 27.75, y: TEMA_VV ? 60.9 : 88.9, w: 44.5, h: 84 }, pos); }
+  function mirinoCarta() { muoviMirino(TEMA_VV ? { x: 24, y: 60.9, w: 52, h: 90 } : { x: 27.75, y: 88.9, w: 44.5, h: 84 }, pos); }
 
   function disegna() {
     carte.forEach(function (b, i) {
@@ -849,8 +858,8 @@ function costruisciSlider(area, d) {
       b.style.zIndex = String(100 - Math.round(Math.abs(o) * 10));
       var vicino = Math.round(o);
       b.style.color = TEMA_VV ? (vicino > 0 ? "#fff" : "#000") : (vicino < 0 ? "#000" : "#fff");
-      b.style.paddingLeft = (vicino < 0 ? 5 : vicino > 0 ? 8 : 4) + "cqw";
-      b.style.paddingRight = (vicino < 0 ? 9 : vicino > 0 ? 10 : 4) + "cqw";
+      b.style.paddingLeft = (TEMA_VV ? (vicino < 0 ? 3 : vicino > 0 ? 7 : 4) : (vicino < 0 ? 5 : vicino > 0 ? 8 : 4)) + "cqw";
+      b.style.paddingRight = (TEMA_VV ? (vicino < 0 ? 8 : vicino > 0 ? 3 : 4) : (vicino < 0 ? 9 : vicino > 0 ? 10 : 4)) + "cqw";
       var centro = vicino === 0;
       b.classList.toggle("centro", centro);
       b.tabIndex = centro ? 0 : -1;
