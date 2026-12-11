@@ -191,7 +191,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 /* Idle: tutta la pagina è scura (#04051a, uguale al fondo della scena 3D: il canvas si fonde senza bordi), scritte e freccia bianche.
    In alto la zona del cervello (canvas 3D, o l'SVG di ripiego), sotto i testi. */
 .idle { background: #04051a; color: #fff; align-items: center; justify-content: flex-end; gap: 4cqw; padding: 0 7cqw 8cqw; }
-.idle .cervello { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; } /* il cervello occupa tutta la pagina ed e' centrato; i testi stanno sopra, in basso */
+.idle .cervello { position: absolute; left: 0; top: 0; width: 100%; height: 88%; display: flex; align-items: center; justify-content: center; } /* il cervello e' centrato nel 88% alto della pagina (un po' sopra il centro); i testi stanno sopra, in basso */
 .idle-testi, .idle-freccia { position: relative; z-index: 1; }
 .idle .cervello svg { width: 78cqw; margin: 0 auto; }
 .idle-testi { text-align: center; }
