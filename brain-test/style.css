@@ -416,3 +416,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .schermata.mazzo-sale .slider .carta:nth-child(4) { animation-delay: calc(var(--tr-mazzo-ritardo, 250ms) + 270ms); }
 .schermata.mazzo-sale .slider .carta:nth-child(5) { animation-delay: calc(var(--tr-mazzo-ritardo, 250ms) + 360ms); }
 @media (prefers-reduced-motion: reduce) { .schermata.mazzo-sale .slider .carta { animation: none; } }
+
+/* Carta finale dopo il viaggio del cervello: la texture a quadrati compare piano (non di colpo), insieme alla colorazione dello sfondo */
+.ref-estetica.tema-vv .schermata.risultato.dopo-volo::before { animation: ris-entra 2.8s ease-in-out .4s both; }
+@media (prefers-reduced-motion: reduce) { .ref-estetica.tema-vv .schermata.risultato.dopo-volo::before { animation: none; } }
