@@ -13,16 +13,16 @@
   --tv-grigio-testo: #b4b2d6;   /* microtesti HUD e testi secondari, chiari sul blu notte (era #4a4466) */
   --tv-sans: "Gravity Expanded", "Manrope", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   --tv-mono: "Gravity Expanded", "Roboto Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --tv-pixelfont: "Pixelify Sans", "Courier New", ui-monospace, monospace;
+  --tv-pixelfont: "Press Start 2P", "Courier New", ui-monospace, monospace;
 }
 /* Font locali (SIL Open Font License), sottoinsieme latino: nessun collegamento esterno, il totem funziona offline. */
-/* ABC Gravity Expanded (versione Trial): tutte le scritte. I numeri grandi restano in Pixelify Sans (--tv-pixelfont). */
+/* ABC Gravity Expanded (versione Trial): tutte le scritte. I numeri grandi sono in Press Start 2P (--tv-pixelfont). */
 @font-face { font-family: "Gravity Expanded"; src: url("font/GravityExpanded-Regular.otf") format("opentype"); font-weight: 100 599; font-display: swap; }
 @font-face { font-family: "Gravity Expanded"; src: url("font/GravityExpanded-Bold.otf") format("opentype"); font-weight: 600 799; font-display: swap; }
 @font-face { font-family: "Gravity Expanded"; src: url("font/GravityExpanded-Black.otf") format("opentype"); font-weight: 800 900; font-display: swap; }
 @font-face { font-family: "Manrope"; src: url("font/Manrope.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 @font-face { font-family: "Roboto Mono"; src: url("font/RobotoMono.woff2") format("woff2"); font-weight: 100 700; font-display: swap; }
-@font-face { font-family: "Pixelify Sans"; src: url("font/PixelifySans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Press Start 2P"; src: url("font/PressStart2P.woff2") format("woff2"); font-weight: 400; font-display: swap; } /* un solo peso: niente grassetto finto */
 /* Ritocco "reference estetica" delle domande: variabili da regolare. Si spegne tutto togliendo la classe .ref-estetica
    da #totem (costante REF_ESTETICA in dati/estetica.js). */
 :root {
@@ -153,7 +153,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 
 /* Risultato: pagina intera. Il canvas 3D è lo sfondo (bordo a bordo), sopra testi neon in un solo colore (--ris-acc), stile poster scuro.
    Tutte le misure in cqw (1080 px = 100cqw). Variabili in cima per ritoccare a occhio. */
-.schermata.risultato { --ris-lato: 7cqw; --ris-titolo: 11cqw; --ris-desc: 2.7cqw; --ris-desc-larg: 75%; --ris-num: 17cqw;
+.schermata.risultato { --ris-lato: 7cqw; --ris-titolo: 11cqw; --ris-desc: 2.7cqw; --ris-desc-larg: 75%; --ris-num: 9cqw;
   background: var(--ris-sfondo, #04051a); color: #fff; padding: 0; position: relative; overflow: hidden; font-family: var(--tv-sans, system-ui, sans-serif); }
 .schermata.risultato .cervello { position: absolute; inset: 0; z-index: 0; }
 .ris-scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none;
@@ -172,7 +172,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .riprova::after { content: ""; width: 0; height: 0; border: 1.1cqw solid transparent; border-left: 1.8cqw solid currentColor; border-right: 0; }
 .riprova:active { background: #fff; }
 .ris-num { display: flex; align-items: baseline; gap: 1.2cqw; color: var(--ris-acc); }
-.ris-num b { font: 700 var(--ris-num)/.9 var(--tv-pixelfont, "Pixelify Sans", monospace); letter-spacing: 0; }
+.ris-num b { font: 400 var(--ris-num)/1 var(--tv-pixelfont, "Press Start 2P", monospace); letter-spacing: 0; }
 .ris-num small { font: 500 2.6cqw/1 var(--tv-mono, ui-monospace, monospace); letter-spacing: .1em; opacity: .8; }
 /* Microtesti tecnici (solo etichette e numeri): visibili con REF_ESTETICA */
 .ris-micro { position: absolute; z-index: 3; font: 500 2cqw/1 var(--tv-mono, ui-monospace, monospace); letter-spacing: .22em; text-transform: uppercase; color: var(--ris-acc); opacity: .8; white-space: nowrap; pointer-events: none; }
@@ -303,7 +303,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 
 /* D1: numero a font pixel su tessera verde */
 .tema-vv .numero-btn { background: var(--tv-verde); }
-.tema-vv .numero-valore { font-family: var(--tv-pixelfont); font-weight: 700; font-size: 21cqw; letter-spacing: 0; text-shadow: none; }
+.tema-vv .numero-valore { font-family: var(--tv-pixelfont); font-weight: 400; font-size: 12cqw; letter-spacing: 0; text-shadow: none; }
 
 /* Finestre retro: titolo e contenuto tecnico; finestra nera /SYS con barra bianca e icona a 6 puntini */
 .tema-vv .finestra::after { display: none; }

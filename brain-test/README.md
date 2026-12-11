@@ -109,7 +109,7 @@ Per tornare indietro basta cambiare `TEMA_UI` in `"base"`, nessun revert.
   verde acido `#39f06a`, viola `#6a3df0`, blu etichetta `#1c1cff`, blu retro `#2f4ea3` (finestre e mirini, regge sul lavanda), grigio testo `#4a4466`.
   Giallo del Figma diventa verde, grigio diventa lavanda/viola. Contrasti: nero su lavanda 15,9:1, nero su verde 13,8:1, verde su nero 13,8:1, bianco su blu 7,7-7,9:1, bianco su viola 5,9:1, grigio testo su lavanda 6,9:1.
 - **Font** in `font/` (SIL Open Font License, copie delle licenze `OFL-*.txt`, sottoinsieme latino, scaricati da Google Fonts/fonts.gstatic.com, nessun collegamento esterno):
-  Manrope (titoli/testo, 24 KB), Roboto Mono (tecnico, 13 KB), Pixelify Sans (numero di D1, 8 KB).
+  Manrope (titoli/testo, 24 KB), Roboto Mono (tecnico, 13 KB), Press Start 2P (numeri pixel di D1 e del risultato, 5 KB).
 - **Sfondo a quadrati**: maschera SVG 14x14 in `style.css` (un tile che si ripete), colore dalla variabile `--tv-pixel`.
 - **In alto** (domande): sulla stessa riga il tag blu `OPEN /` a sinistra e i quattro quadratini di progresso a destra. Non ci sono piu' la barra "BRAIN TEST", la tessera col contatore ne' la banda scorrevole in basso.
 - **Tag nero sotto le risposte** `<IN ATTESA...>` (centrato, in basso): alla conferma (`scegli` -> `segnaConferma` in `app.js`: clic, tastiera, rotella Arduino) diventa `<` spunta `>` con una piccola comparsa (~150 ms). Una conferma ignorata non lo cambia.

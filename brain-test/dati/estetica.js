@@ -5,7 +5,7 @@
 var REF_ESTETICA = true;
 
 // Tema colori e font delle domande (non tocca idle, carta finale e cervello 3D):
-//   "verde-viola" = sfondo lavanda a quadrati pixel, verde acido, font Manrope / Roboto Mono / Pixelify Sans (predefinito)
+//   "verde-viola" = sfondo lavanda a quadrati pixel, verde acido, font Manrope / Roboto Mono / Press Start 2P (predefinito)
 //   "base"        = grigio e nero di prima.
 // Le variabili dei colori sono in cima a style.css (--tv-*). Si cambia anche da console: document.getElementById("totem").classList.toggle("tema-vv").
 var TEMA_UI = "verde-viola";
