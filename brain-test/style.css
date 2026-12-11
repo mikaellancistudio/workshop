@@ -190,15 +190,14 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 
 /* Idle: tutta la pagina è scura (#04051a, uguale al fondo della scena 3D: il canvas si fonde senza bordi), scritte e freccia bianche.
    In alto la zona del cervello (canvas 3D, o l'SVG di ripiego), sotto i testi. */
-.idle { background: #04051a; color: #fff; align-items: center; justify-content: space-between; padding: 117cqw 7cqw 8cqw; }
-.idle .cervello { position: absolute; left: 0; top: 0; width: 100%; height: 122cqw; display: flex; align-items: center; justify-content: center;
-  -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); } /* il bordo basso sfuma nel fondo: nessuno stacco */
+.idle { background: #04051a; color: #fff; align-items: center; justify-content: flex-end; gap: 4cqw; padding: 0 7cqw 8cqw; }
+.idle .cervello { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; } /* il cervello occupa tutta la pagina ed e' centrato; i testi stanno sopra, in basso */
+.idle-testi, .idle-freccia { position: relative; z-index: 1; }
 .idle .cervello svg { width: 78cqw; margin: 0 auto; }
 .idle-testi { text-align: center; }
-.idle-titolo { font-size: 7.6cqw; line-height: 1.1; font-weight: 900; letter-spacing: 0.06em; }
-.idle-sotto { font-size: 5cqw; font-weight: 600; margin-top: 3cqw; letter-spacing: 0.02em; }
+.idle-sotto { font-size: 4.2cqw; font-weight: 600; letter-spacing: 0.02em; }
 .idle-freccia { color: #fff; }
-.idle-freccia svg { width: 11cqw; height: 11cqw; display: block; animation: su-giu 1.4s ease-in-out infinite; }
+.idle-freccia svg { width: 8.5cqw; height: 8.5cqw; display: block; animation: su-giu 1.4s ease-in-out infinite; }
 @keyframes su-giu { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.5cqw); } }
 
 /* Cervello 3D: un solo canvas, spostato nella zona della schermata corrente (cervello3d/index.js).
@@ -345,7 +344,6 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 /* ---- Idle e risultato (tema verde-viola) ---- */
 #totem.tema-vv { background: var(--tv-sfondo); } /* tra una schermata e l'altra non compare il grigio */
 .tema-vv .schermata.idle { font-family: var(--tv-sans); }
-.tema-vv .idle-titolo { font-weight: 800; letter-spacing: 0.02em; }
 .tema-vv .idle-sotto { font-family: var(--tv-mono); font-weight: 500; letter-spacing: .08em; }
 .ref-estetica.tema-vv .idle { padding-bottom: 9cqw; }
 /* Idle scuro: microtesti chiari */

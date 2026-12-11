@@ -339,7 +339,6 @@ function mostraIdle() {
   var cervello = el("div", "cervello");
   schermata.appendChild(cervello);
   var testi = el("div", "idle-testi");
-  testi.appendChild(el("h1", "idle-titolo", "SCOPRI CHE STUDENTE SEI"));
   testi.appendChild(el("p", "idle-sotto", "gira la rotella"));
   schermata.appendChild(testi);
   var freccia = el("div", "idle-freccia");
