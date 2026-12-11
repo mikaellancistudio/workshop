@@ -1,4 +1,4 @@
-// Navigazione tra le schermate: idle, 4 domande, risultato (RIPROVA riparte dalla prima domanda; 20 s senza tocchi sulla carta = idle).
+// Navigazione tra le schermate: idle, 4 domande, risultato (RIPROVA riparte dalla prima domanda; 30 s senza tocchi sulla carta = idle).
 var RITARDO_MS = 300;
 var totem = document.getElementById("totem");
 // Ritocco estetico delle domande: tutto il decorativo si accende/spegne con questa classe (vedi dati/estetica.js)
@@ -6,7 +6,7 @@ totem.classList.toggle("ref-estetica", typeof REF_ESTETICA !== "undefined" && !!
 // Tema colori e font delle domande (vedi dati/estetica.js): "verde-viola" (predefinito) oppure "base" (grigio/nero di prima)
 var TEMA_VV = typeof TEMA_UI === "undefined" || TEMA_UI === "verde-viola";
 totem.classList.toggle("tema-vv", TEMA_VV);
-var RISULTATO_INATTIVO_MS = 20000; // carta finale: dopo tanto tempo senza che nessuno tocchi lo schermo si torna alla schermata iniziale
+var RISULTATO_INATTIVO_MS = 30000; // carta finale: dopo tanto tempo senza che nessuno tocchi lo schermo si torna alla schermata iniziale
 var ATTESA_MS = 400; // dopo l'avvio (o il ritorno all'idle) si ignorano i tocchi per questo tempo
 var stato = { fase: "idle", indice: 0, risposte: {}, bloccato: false, caroselloPos: 0, accettaDa: 0, inTransizione: false };
 var USCITA_MS = 250;  // la schermata che esce sfuma e si sfoca
@@ -167,7 +167,7 @@ document.addEventListener("keydown", function (e) {
 //   D2 valigia .. scatto = carta successiva / precedente; clic = conferma la carta al centro
 //   D3 cerchi ... scatto = cerchio successivo / precedente (giro circolare); clic = conferma l'evidenziato
 //   D4 oggetti .. scatto = oggetto successivo / precedente; clic = conferma l'oggetto al centro
-//   Risultato ... clic = RIPROVA (riparte dalla prima domanda); dopo 20 s senza tocchi si torna all'idle
+//   Risultato ... clic = RIPROVA (riparte dalla prima domanda); dopo 30 s senza tocchi si torna all'idle
 // Ogni domanda si registra con registraManopola({ area, scattiPerPasso, passo(n, velocita), clic() }).
 // I parametri (quanti scatti per passo, accelerazione) sono in dati/arduino.js.
 // Anti-doppio-input: durante le transizioni e subito dopo un cambio schermata (stato.accettaDa) la rotella e' ignorata.
