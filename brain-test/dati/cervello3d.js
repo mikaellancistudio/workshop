@@ -11,6 +11,9 @@ var CERVELLO3D = {
   // Schermata idle: tutta la pagina ha questo sfondo (anche nel CSS: .idle). Qui i colori e quanto largo è il cervello (0.88 = 88%).
   // Nella carta finale i colori arrivano da dati/archetipi.js
   paletteIdle: { a: "#8a5cff", b: "#3f7dff", accento: "#ff9a2a", sfondo: "#04051a", riempimento: 0.88 },
+  // Pagina finale a tutto schermo: il cervello occupa 'riempimento' della larghezza e sale di 'spostaSu' x altezza rispetto al centro,
+  // per lasciare aria ai testi in basso. I colori arrivano da dati/archetipi.js.
+  paletteRisultato: { riempimento: 0.70, spostaSu: 0.12 },
   parametri: {
     pulseSpeed: 0.9,        // velocità impulsi (unità/secondo)
     pulseDensity: 0.3,      // quota di percorsi con impulso attivo

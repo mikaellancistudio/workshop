@@ -147,6 +147,16 @@ export async function creaScena(renderer, brain, palette, tempi) {
     applyMaterials()
     scene.background.set(p.sfondo || cfg.sfondoPredefinito)
     riempimento = p.riempimento || cfg.riempimento || 0.75 // facoltativo: quota di larghezza occupata dal cervello
+    spostaSu = p.spostaSu || 0 // facoltativo: quota dell'altezza di cui il cervello sale rispetto al centro (pagina intera del risultato)
+    applicaVista()
+    posizionaCamera()
+  }
+  // Sposta l'inquadratura in verticale senza cambiare la prospettiva (setViewOffset): il cervello sale di "spostaSu" x altezza
+  let spostaSu = 0, vistaW = 64, vistaH = 64
+  function applicaVista() {
+    if (spostaSu) camera.setViewOffset(vistaW, vistaH, 0, Math.round(spostaSu * vistaH), vistaW, vistaH)
+    else camera.clearViewOffset()
+    camera.updateProjectionMatrix()
   }
 
   // Camera fissa: il cervello (sfera di raggio brain.raggio) occupa la quota "riempimento" della dimensione più stretta
@@ -163,7 +173,8 @@ export async function creaScena(renderer, brain, palette, tempi) {
     renderer.setSize(w, h, false) // la dimensione a schermo la decide il CSS (canvas al 100% della zona)
     composer.setSize(w, h)
     camera.aspect = w / h
-    camera.updateProjectionMatrix()
+    vistaW = w; vistaH = h
+    applicaVista()
     shared.uScale.value = (h * pr) / (2 * Math.tan((camera.fov * Math.PI) / 360))
     posizionaCamera()
   }

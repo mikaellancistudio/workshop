@@ -147,3 +147,20 @@ function paletteArchetipo(chiave) {
   ["a", "b", "accento", "sfondo"].forEach(function (k) { if (/^#[0-9a-fA-F]{6}$/.test(o[k] || "")) p[k] = o[k]; });
   return p;
 }
+
+// Pagina finale a tutto schermo: un solo colore vivo per titolo, microtesti, numero e anelli (monocromo neon, come i poster del riferimento).
+// Stessa tonalità dei filamenti (per Multitasking quella di palette3d.a), saturazione piena; i grigi (Minimalista) restano argento chiaro.
+function accentoArchetipo(chiave) {
+  var a = ARCHETIPI[chiave] || {};
+  var base = /^#[0-9a-fA-F]{6}$/.test((a.palette3d || {}).a || "") ? a.palette3d.a : (/^#[0-9a-fA-F]{6}$/.test(a.colore || "") ? a.colore : COLORE_RISERVA);
+  var hsl = hslDaHex(base);
+  if (hsl.s < 0.12) return "#e6e9f5";
+  return hexDaHsl(hsl.h, 1, 0.62);
+}
+// Posizione dell'archetipo nell'elenco (1..10, ordine di ARCHETIPI) e numero romano; 0 se sconosciuto.
+function indiceArchetipo(chiave) { return Object.keys(ARCHETIPI).indexOf(chiave) + 1; }
+function numeroRomano(n) {
+  var t = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]], r = "";
+  t.forEach(function (c) { while (n >= c[0]) { r += c[1]; n -= c[0]; } });
+  return r;
+}

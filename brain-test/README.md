@@ -66,8 +66,8 @@ Il codice è `costruisciSlider` in `app.js`; posizioni e colori delle carte sono
 - Nella domanda degli oggetti ogni risposta ha un campo `icona` (pc, cassa, agenda, coltellino) con icona SVG a linee in `ICONE` (`app.js`).
 
 ## Nomi, descrizioni e colori degli archetipi
-Nella carta finale la zona alta (col cervello) ha un colore diverso per archetipo; la zona bassa (un quarto della carta, bordo superiore ad arco) è bianca con il nome centrato (senza contorno ovale) e la descrizione.
-La carta è un rettangolo verticale 908x1527 (misure del Figma 1080x1920, in `style.css`, sezione "Risultato"); RIPROVA sta sotto la carta.
+Nella pagina finale (a tutto schermo, senza carta) il cervello 3D è lo sfondo e il suo colore scuro cambia per archetipo; sopra ci sono nome (grande, in basso a sinistra, un solo colore neon per archetipo: `accentoArchetipo` in `dati/archetipi.js`) e descrizione bianca.
+Sotto: dieci anelli (quello acceso è l'archetipo), RIPROVA a sinistra e il numero `01`..`10` a destra. Misure e variabili in cima alla sezione "Risultato" di `style.css` (`--ris-*`); inquadratura del cervello in `paletteRisultato` di `dati/cervello3d.js` (`riempimento`, `spostaSu`). Il nome si rimpicciolisce da solo se non entra in una riga.
 Tutto sta in `dati/archetipi.js`: per ogni archetipo `nome` (mostrato a schermo), `descrizione` e `colore` (`#RRGGBB`).
 La **chiave** è il nome usato dalla matrice/CSV, che resta quello vecchio (Studioso, Nerd, Presentatore): oggi a schermo sono
 Secchione, Smanettone, Performer. Non cambiare le chiavi. Se manca il nome si mostra quello della matrice, se manca la descrizione
@@ -75,7 +75,7 @@ nessun testo, se manca il colore un grigio chiaro. Nello stesso file c'è spazio
 `node strumenti/verifica.cjs` controlla che tutti e 10 abbiano nome, descrizione e colore, e che nomi e colori siano tutti diversi.
 
 ## Cervello 3D
-Nella schermata idle e nella zona alta della carta c'è un cervello 3D (three.js, scena adattata dal branch `cervello-3d`).
+Nella schermata idle e nella pagina finale c'è un cervello 3D (three.js, scena adattata dal branch `cervello-3d`).
 - Codice in `cervello3d/` (moduli ES nativi, nessun build): `index.js` è il punto d'ingresso e crea `window.Cervello3D`
   (`pronto`, `montaIn(zona, palette)`, `fermaAnimazione()`, `impostaPalette()`, `misure`; evento `cervello3d-pronto`).
   Una sola scena e un solo canvas, spostato nella zona della schermata corrente; l'animazione si ferma fuori da idle e carta.
@@ -114,8 +114,7 @@ Per tornare indietro basta cambiare `TEMA_UI` in `"base"`, nessun revert.
 - **In alto** (domande): sulla stessa riga il tag blu `OPEN /` a sinistra e i quattro quadratini di progresso a destra. Non ci sono piu' la barra "BRAIN TEST", la tessera col contatore ne' la banda scorrevole in basso.
 - **Tag nero sotto le risposte** `<IN ATTESA...>` (centrato, in basso): alla conferma (`scegli` -> `segnaConferma` in `app.js`: clic, tastiera, rotella Arduino) diventa `<` spunta `>` con una piccola comparsa (~150 ms). Una conferma ignorata non lo cambia.
 - D2: le carte usano `SLIDER_COLORI_VV` (grigio -> bianco, rosso -> verde, rosso scuro -> viola) quando il tema e' verde-viola.
-- **Idle e risultato** hanno solo i microtesti agli angoli in basso (`decoraCornice` in `app.js`) e i font Manrope/Roboto Mono. L'idle resta scuro (#04051a, 3D e scritte bianche); il risultato ha lo sfondo lavanda a quadrati pixel attorno alla carta (stessa carta,
-  stessi colori per archetipo) e RIPROVA verde con freccia, angoli 0. Con `TEMA_UI = "base"` o `REF_ESTETICA = false` queste due schermate tornano come prima.
+- **Idle e risultato** hanno solo i microtesti agli angoli in basso (`decoraCornice` in `app.js`) e i font Manrope/Roboto Mono. L'idle resta scuro (#04051a, 3D e scritte bianche); il risultato è a tutto schermo (vedi sopra) con RIPROVA nel colore dell'archetipo, angoli 0. Con `REF_ESTETICA = false` spariscono i microtesti e gli anelli; con `TEMA_UI = "base"` l'idle torna come prima.
 - **Caricamento del 3D**: finché non è pronto la zona resta scura con `<CARICAMENTO...>`; quando è pronto il canvas compare in dissolvenza (~400 ms, classi `con-3d`/`subito` in `style.css`, `segnaCon3d` in `app.js`),
   nella stessa zona. Finché il 3D si carica c'è il microtesto `<CARICAMENTO...>` nella cornice; sparisce al "pronto" o all'errore (evento `cervello3d-errore`). Se WebGL manca o il modello non si scarica resta la zona scura, senza ripiego.
 

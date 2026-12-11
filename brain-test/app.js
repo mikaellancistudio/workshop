@@ -913,37 +913,69 @@ function mostraRisultato() {
   try { nome = stato.forzaRisultato || calcolaRisultato(componiRisposte(stato.risposte)); } catch (e) { errore = e.message; }
   totem.innerHTML = "";
   var schermata = el("section", "schermata risultato");
-  var card = el("div", "card");
-  var zona = el("div", "zona-colore");
-  // Il colore è impostato prima di inserire la schermata nel DOM: nessun lampo durante la sfocatura.
-  var colore = errore ? COLORE_RISERVA : coloreArchetipo(nome);
-  zona.style.backgroundColor = colore;
-  card.style.backgroundColor = colore; // dietro la zona bianca curva
+  var palette = Object.assign({}, paletteArchetipo(errore ? "" : nome), CERVELLO3D.paletteRisultato);
+  var accento = errore ? "#ffffff" : accentoArchetipo(nome);
+  // Colori impostati prima di inserire la schermata nel DOM: nessun lampo durante la sfocatura.
+  schermata.style.setProperty("--ris-sfondo", palette.sfondo);
+  schermata.style.setProperty("--ris-acc", accento);
 
+  // Il cervello 3D occupa tutta la pagina; sopra, una sfumatura scura in basso (leggibilità) e un'ombra leggera ai bordi.
   var cervello = el("div", "cervello");
-  zona.appendChild(cervello);
-  card.appendChild(zona);
-  var testi = el("div", "card-testi");
-  // Il nome sta centrato nella zona bianca, appena sotto il bordo ad arco (niente contorno ovale).
+  schermata.appendChild(cervello);
+  schermata.appendChild(el("div", "ris-scrim"));
+
+  var n = errore ? 0 : indiceArchetipo(nome), totale = Object.keys(ARCHETIPI).length;
+  var due = function (v) { return ("0" + v).slice(-2); };
+  function deco(classe, testo) { var d = el("span", "deco ris-micro " + classe, testo); d.setAttribute("aria-hidden", "true"); schermata.appendChild(d); return d; }
+  deco("ris-tl", "ARCHETIPO");
+  deco("ris-tr", n ? numeroRomano(n) : "—");
+  deco("ris-tr2", "N 44.0634 E 12.5698");
+  deco("ris-sx", "BRAIN-TEST // RISULTATO");
+  deco("ris-dx", "SYS 0x34");
+
+  var fondo = el("div", "ris-fondo");
   if (errore) {
-    testi.appendChild(el("h1", "nome errore", "Errore"));
-    testi.appendChild(el("p", "descrizione", errore));
+    fondo.appendChild(el("h1", "nome errore", "Errore"));
+    fondo.appendChild(el("p", "descrizione", errore));
   } else {
-    testi.appendChild(el("h1", "nome", nomeArchetipo(nome))); // "nome" è la chiave della matrice
+    fondo.appendChild(el("h1", "nome", nomeArchetipo(nome))); // "nome" è la chiave della matrice
     var desc = descrizioneArchetipo(nome);
-    if (desc) testi.appendChild(el("p", "descrizione", desc));
+    if (desc) fondo.appendChild(el("p", "descrizione", desc));
   }
-  card.appendChild(testi);
-  schermata.appendChild(card);
+  var anelli = el("div", "deco ris-anelli");
+  anelli.setAttribute("aria-hidden", "true");
+  for (var k = 1; k <= totale; k++) anelli.appendChild(el("i", k === n ? "acceso" : ""));
+  fondo.appendChild(anelli);
+  var riga = el("div", "ris-riga");
   var riprova = el("button", "riprova", "RIPROVA");
   riprova.type = "button";
   riprova.addEventListener("click", function () { if (!stato.inTransizione) ricomincia(); });
-  schermata.appendChild(riprova);
+  riga.appendChild(riprova);
+  if (n) {
+    var num = el("div", "ris-num");
+    num.setAttribute("aria-hidden", "true");
+    num.appendChild(el("b", null, due(n)));
+    num.appendChild(el("small", null, "/" + due(totale)));
+    riga.appendChild(num);
+  }
+  fondo.appendChild(riga);
+  schermata.appendChild(fondo);
   registraManopola({ area: riprova, clic: function () { if (!stato.inTransizione) ricomincia(); } }); // la rotella: clic = RIPROVA
-  decoraCornice(schermata, ["N 44.0634 E 12.5698", "SEQ " + ("000" + (DOMANDE.length + 1)).slice(-4)]);
   totem.appendChild(schermata);
+  adattaTitolo(fondo.querySelector(".nome"));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (schermata.isConnected) adattaTitolo(fondo.querySelector(".nome")); });
   // Con il 3D lo sfondo diventa il colore dell'archetipo scurito e i fili prendono la sua tinta (paletteArchetipo, dati/archetipi.js)
-  montaCervello(cervello, paletteArchetipo(errore ? "" : nome), [zona, card], errore ? null : id3dArchetipo(nome));
+  montaCervello(cervello, palette, [cervello], errore ? null : id3dArchetipo(nome));
+}
+// Il titolo sta su una riga sola: parte dalla misura massima (--ris-titolo) e si rimpicciolisce finché entra nella larghezza.
+function adattaTitolo(h) {
+  if (!h || !h.isConnected) return;
+  h.style.fontSize = "";
+  var max = h.clientWidth;
+  if (max > 0 && h.scrollWidth > max) {
+    var base = parseFloat(getComputedStyle(h).fontSize);
+    h.style.fontSize = (base * max / h.scrollWidth * 0.99) + "px";
+  }
 }
 
 ricomincia();

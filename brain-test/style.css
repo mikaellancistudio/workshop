@@ -141,26 +141,37 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .oggetto.scelta .etichetta { color: #000; }
 @media (prefers-reduced-motion: reduce) { .oggetto { transition: none; } }
 
-/* Risultato */
-/* Risultato: carta verticale 908x1527 (Figma 1080x1920) a x86 y220, zona colorata 75% + zona bianca curva 25%, RIPROVA sotto. */
-.schermata.risultato { background: #fff; padding: 20.37cqw 0 0; align-items: center; justify-content: flex-start; gap: 0; }
-.card {
-  position: relative; width: 84.07cqw; aspect-ratio: 908 / 1527; border-radius: 8.33cqw; overflow: hidden;
-  background: #d9d9d9; color: #000; text-align: center;
-}
-.zona-colore { position: absolute; left: 0; top: 0; width: 100%; height: 75%; display: flex; align-items: center; justify-content: center; background: #d9d9d9; padding-bottom: 6cqw; }
-.zona-colore .cervello { position: absolute; inset: 0; padding-bottom: 6cqw; display: flex; align-items: center; justify-content: center; }
-.card .cervello svg { width: 63cqw; height: auto; display: block; margin: 0 auto; }
-/* Zona bianca = 25% in basso; il bordo superiore è un arco (ellisse larga il 150% della carta, ritagliata dalla carta). */
-.card-testi {
-  position: absolute; left: -25%; bottom: 0; width: 150%; height: 25%; background: #fff;
-  border-radius: 50% 50% 0 0 / 12cqw 12cqw 0 0; padding-top: 6.5cqw;
-}
-.nome { position: relative; margin-bottom: 2.6cqw; font-size: 4.2cqw; line-height: 1.05; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
-.nome.errore { color: #a00; }
-.descrizione { width: 61cqw; margin: 0 auto; text-align: left; font-size: 2.4cqw; line-height: 1.4; font-weight: 600; color: #000; text-wrap: pretty; }
-.riprova { background: #000; color: #fff; font-size: 3.4cqw; width: 30cqw; height: 8cqw; margin-top: 3.2cqw; border-radius: 2cqw; }
-.riprova:active { background: #444; }
+/* Risultato: pagina intera. Il canvas 3D è lo sfondo (bordo a bordo), sopra testi neon in un solo colore (--ris-acc), stile poster scuro.
+   Tutte le misure in cqw (1080 px = 100cqw). Variabili in cima per ritoccare a occhio. */
+.schermata.risultato { --ris-lato: 7cqw; --ris-titolo: 11cqw; --ris-desc: 2.7cqw; --ris-desc-larg: 75%; --ris-num: 17cqw;
+  background: var(--ris-sfondo, #04051a); color: #fff; padding: 0; position: relative; overflow: hidden; font-family: var(--tv-sans, system-ui, sans-serif); }
+.schermata.risultato .cervello { position: absolute; inset: 0; z-index: 0; }
+.ris-scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to top, rgba(0, 0, 0, .92) 0%, rgba(0, 0, 0, .78) 22%, rgba(0, 0, 0, .35) 42%, transparent 58%),
+    radial-gradient(ellipse 85% 70% at 50% 40%, transparent 55%, rgba(0, 0, 0, .45) 100%); }
+.ris-fondo { position: absolute; left: var(--ris-lato); right: var(--ris-lato); bottom: 8cqw; z-index: 3; display: flex; flex-direction: column; align-items: stretch; }
+.nome { margin: 0 0 3cqw; font-size: var(--ris-titolo); line-height: 1; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; color: var(--ris-acc, #fff); }
+.nome.errore { color: #ff8a8a; }
+.descrizione { width: var(--ris-desc-larg); margin: 0; text-align: left; font-size: var(--ris-desc); line-height: 1.4; font-weight: 600; color: #f4f5fb; text-wrap: pretty; }
+.ref-estetica .deco.ris-anelli { display: flex; gap: 1.6cqw; margin-top: 5cqw; }
+.ris-anelli i { width: 3cqw; height: 3cqw; border-radius: 50%; border: .3cqw solid var(--ris-acc); opacity: .45; box-sizing: border-box; }
+.ris-anelli i.acceso { opacity: 1; background: radial-gradient(circle, var(--ris-acc) 0 28%, transparent 32%); }
+.ris-riga { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 3cqw; }
+.riprova { display: flex; align-items: center; justify-content: center; gap: 2cqw; min-width: 34cqw; height: 9.6cqw; padding: 0 5cqw; margin-bottom: 2cqw;
+  background: var(--ris-acc, #fff); color: #000; border-radius: 0; font: 500 3.4cqw/1 var(--tv-mono, ui-monospace, monospace); letter-spacing: .04em; }
+.riprova::after { content: ""; width: 0; height: 0; border: 1.1cqw solid transparent; border-left: 1.8cqw solid currentColor; border-right: 0; }
+.riprova:active { background: #fff; }
+.ris-num { display: flex; align-items: baseline; gap: 1.2cqw; color: var(--ris-acc); }
+.ris-num b { font: 700 var(--ris-num)/.9 var(--tv-pixelfont, "Pixelify Sans", monospace); letter-spacing: 0; }
+.ris-num small { font: 500 2.6cqw/1 var(--tv-mono, ui-monospace, monospace); letter-spacing: .1em; opacity: .8; }
+/* Microtesti tecnici (solo etichette e numeri): visibili con REF_ESTETICA */
+.ris-micro { position: absolute; z-index: 3; font: 500 2cqw/1 var(--tv-mono, ui-monospace, monospace); letter-spacing: .22em; text-transform: uppercase; color: var(--ris-acc); opacity: .8; white-space: nowrap; pointer-events: none; }
+.ris-tl { left: var(--ris-lato); top: 7cqw; }
+.ris-tr { right: var(--ris-lato); top: 7cqw; font-size: 2.6cqw; }
+.ris-tr2 { right: var(--ris-lato); top: 11.6cqw; font-size: 1.6cqw; letter-spacing: .14em; opacity: .6; }
+.ris-sx { left: 2.4cqw; top: 40cqw; writing-mode: vertical-rl; transform: rotate(180deg); }
+.ris-dx { right: 2.4cqw; top: 40cqw; writing-mode: vertical-rl; }
+.ris-sx, .ris-dx { opacity: .55; }
 
 /* Idle: tutta la pagina è scura (#04051a, uguale al fondo della scena 3D: il canvas si fonde senza bordi), scritte e freccia bianche.
    In alto la zona del cervello (canvas 3D, o l'SVG di ripiego), sotto i testi. */
@@ -186,8 +197,8 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .zona-3d.con-3d .cervello3d-canvas { opacity: 1; }
 .zona-3d.con-3d svg { opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s .4s; }
 .zona-3d.subito .cervello3d-canvas, .zona-3d.subito svg { transition: none; }
-.cervello, .zona-colore, .card { transition: background-color .4s ease; }
-@media (prefers-reduced-motion: reduce) { .cervello3d-canvas, .zona-3d svg, .cervello, .zona-colore, .card { transition: none !important; } }
+.cervello { transition: background-color .4s ease; }
+@media (prefers-reduced-motion: reduce) { .cervello3d-canvas, .zona-3d svg, .cervello { transition: none !important; } }
 /* Cambio schermata: sfocatura (uscita 250 ms, entrata 300 ms). Con prefers-reduced-motion nessuna animazione. */
 .schermata.esce { animation: sfuma-esce 250ms ease-in forwards; pointer-events: none; }
 .schermata.entra { animation: sfuma-entra 300ms ease-out both; pointer-events: none; }
@@ -321,7 +332,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 
 /* ---- Idle e risultato (tema verde-viola) ---- */
 #totem.tema-vv { background: var(--tv-sfondo); } /* tra una schermata e l'altra non compare il grigio */
-.tema-vv .schermata.idle, .tema-vv .schermata.risultato { font-family: var(--tv-sans); }
+.tema-vv .schermata.idle { font-family: var(--tv-sans); }
 .tema-vv .idle-titolo { font-weight: 800; letter-spacing: 0.02em; }
 .tema-vv .idle-sotto { font-family: var(--tv-mono); font-weight: 500; letter-spacing: .08em; }
 .ref-estetica.tema-vv .idle { padding-bottom: 9cqw; }
@@ -329,21 +340,8 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .ref-estetica.tema-vv .idle .hud span { color: var(--tv-bianco); opacity: .65; }
 .tema-vv .idle .cervello { z-index: 0; }
 
-/* Risultato: sfondo lavanda a quadrati pixel; la carta resta com'è (stessa dimensione, colori per archetipo) */
-.tema-vv .schermata.risultato { background: var(--tv-sfondo); isolation: isolate; }
-.ref-estetica.tema-vv .schermata.risultato::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--tv-pixel);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h-1zM3 0h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100.8cqw 100.8cqw repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h-1zM3 0h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100.8cqw 100.8cqw repeat;
-}
-.tema-vv .nome { font-weight: 800; }
-.tema-vv .descrizione { font-weight: 600; }
-/* RIPROVA nello stile dei pulsanti nuovi: rettangolare angoli 0, freccia, verde con testo nero; premuto viola */
-.tema-vv .riprova { display: flex; align-items: center; justify-content: center; gap: 2cqw; width: auto; min-width: 30cqw; padding: 0 4.6cqw; height: 8.6cqw;
-  background: var(--tv-verde); color: var(--tv-nero); border-radius: 0; font: 500 3.4cqw/1 var(--tv-mono); letter-spacing: .04em; z-index: 2; }
-.tema-vv .riprova::after { content: ""; width: 0; height: 0; border: 1cqw solid transparent; border-left: 1.7cqw solid currentColor; border-right: 0; }
-.tema-vv .riprova:active { background: var(--tv-viola); color: var(--tv-bianco); }
 /* Tema "base": idle e risultato restano come prima (niente microtesti nuovi) */
-.ref-estetica:not(.tema-vv) :is(.idle, .risultato) .hud { display: none; }
+.ref-estetica:not(.tema-vv) .idle .hud { display: none; }
 
 /* Indicatore di caricamento del 3D: microtesto monospace nella cornice, solo mentre il cervello 3D si carica */
 .tm-carica { display: none; }
@@ -375,4 +373,3 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .tema-vv .numero-btn { top: 76cqw; }
 .tema-vv .tr-schede { transform-origin: 50cqw 90.9cqw; }
 .tema-vv .slider { top: 52cqw; height: 108cqw; }
-.ref-estetica.tema-vv .schermata.risultato { padding-top: 12cqw; }
