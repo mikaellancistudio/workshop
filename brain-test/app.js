@@ -434,14 +434,6 @@ function costruisciNumero(area, d) {
     aggiornaFinestre(valore, d.max);
   }
   decora();
-  // Tema verde-viola: pulsante AVANTI (stessa conferma del tocco sul numero; non prende il focus, Invio resta sulla tastiera)
-  var avanti = el("button", "tm-avanti", "AVANTI");
-  avanti.type = "button";
-  avanti.tabIndex = -1;
-  avanti.setAttribute("aria-hidden", "true");
-  avanti.appendChild(el("i"));
-  avanti.addEventListener("click", function () { conferma(); });
-  schermata.appendChild(avanti);
 
   // PUNTO DI AGGANCIO: tutta la modifica del numero passa da qui. Più avanti sarà collegata alla rotella/sensore
   // fisico del totem (basterà chiamare cambiaValore(+1) / cambiaValore(-1)).

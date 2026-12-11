@@ -285,7 +285,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h-1zM3 0h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100.8cqw 100.8cqw repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h-1zM3 0h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100.8cqw 100.8cqw repeat;
 }
 
-.tm-tag, .tm-passi, .tm-sotto, .tm-avanti, .finestra s, .finestra em, .finestra-nera { display: none; }
+.tm-tag, .tm-passi, .tm-sotto, .finestra s, .finestra em, .finestra-nera { display: none; }
 /* Nel tema verde-viola il contatore "1/4" in tessera non c'e' piu': lo sostituiscono i quadratini in alto */
 .ref-estetica.tema-vv .progresso { display: none; }
 .ref-estetica.tema-vv .schermata.domanda { padding-top: 16cqw; }
@@ -300,12 +300,6 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .tm-passi i { width: 4.2cqw; height: 4.2cqw; background: var(--tv-bianco); border: var(--ref-tratto) solid var(--tv-nero); }
 .tm-passi i.fatto { background: var(--tv-nero); }
 .tm-passi i.attivo { background: var(--tv-verde); }
-
-/* Pulsante primario rettangolare (angoli 0) con freccia; lo stato premuto è viola */
-.ref-estetica.tema-vv .tm-avanti { display: flex; align-items: center; gap: 2cqw; position: absolute; left: 50%; transform: translateX(-50%); top: 152cqw; z-index: 140; height: 9cqw; padding: 0 4.6cqw;
-  background: var(--tv-verde); color: var(--tv-nero); border-radius: 0; font: 500 3.4cqw/1 var(--tv-mono); letter-spacing: .04em; }
-.tm-avanti i { width: 0; height: 0; border: 1cqw solid transparent; border-left: 1.7cqw solid currentColor; border-right: 0; }
-.tm-avanti:active { background: var(--tv-viola); color: var(--tv-bianco); }
 
 /* D1: numero a font pixel su tessera verde */
 .tema-vv .numero-btn { background: var(--tv-verde); }
@@ -381,7 +375,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 @keyframes tm-spunta { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .tm-sotto .spunta { animation: none; } }
 
-/* Tema verde-viola, senza barra e senza banda: D1 e D2 salgono verso il titolo e lasciano il fondo al pulsante AVANTI e al tag */
+/* Tema verde-viola, senza barra e senza banda: D1 e D2 salgono verso il titolo e lasciano il fondo al tag */
 .tema-vv .numero-btn { top: 76cqw; }
 .tema-vv .tr-schede { transform-origin: 50cqw 90.9cqw; }
 .tema-vv .slider { top: 52cqw; height: 108cqw; }
