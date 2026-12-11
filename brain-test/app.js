@@ -73,7 +73,7 @@ function ricomincia() {
 // Parte una sola volta: finché non si torna in idle, le altre chiamate sono ignorate.
 // Idle -> prima domanda: il cervello NON sparisce. Scritte e cornice dell'idle sfumano, il cervello resta (e scende piano nella posizione
 // "sfondo" delle domande) mentre i testi della prima domanda entrano in dissolvenza. Senza 3D pronto: sfocatura normale.
-var TRANSIZIONE_IDLE = { esceMs: 450, cervelloMs: 1000, entraMs: 700 };
+var TRANSIZIONE_IDLE = { esceMs: 800, cervelloMs: 2000, entraMs: 1600, texturaRitardoMs: 500 }; // la texture a quadrati dello sfondo entra per ultima, piano
 function transizioneIdle() {
   var idle = totem.firstElementChild, C = window.Cervello3D;
   if (!idle || riduceMovimento() || !C || C.stato !== "pronto") { cambiaSchermata(mostraDomanda); return; }
@@ -99,11 +99,10 @@ function transizioneIdle() {
       zona.style.opacity = "";
       setTimeout(function () { zona.style.transition = ""; }, T.cervelloMs + 50);
     }
+    if (nuova) nuova.style.setProperty("--tr-textura-ritardo", T.texturaRitardoMs + "ms");
     stato.accettaDa = Math.max(stato.accettaDa, Date.now() + T.entraMs + 100);
-    setTimeout(function () {
-      if (nuova) nuova.classList.remove("entra-testi");
-      stato.inTransizione = false;
-    }, T.entraMs);
+    setTimeout(function () { stato.inTransizione = false; }, T.entraMs);
+    setTimeout(function () { if (nuova) nuova.classList.remove("entra-testi"); }, T.entraMs + T.texturaRitardoMs + 100);
   }, T.esceMs);
 }
 function avviaTest() {
