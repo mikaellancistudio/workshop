@@ -533,7 +533,7 @@ function passoRotella(e, memo) {
 // D3 -> carta finale: il cervello "viaggia" dalla domanda dei superpoteri fino alla posizione che ha nella carta finale
 // (stesso canvas 3D, stessa grandezza circa), mentre titolo e quadrati sfumano. All'arrivo mostraRisultato() monta la carta
 // senza salti (stato.arrivoVolo) e subito dopo compaiono i colori e i tratti dell'archetipo (vedi mostraRisultato).
-var VOLO = { tieniMs: 300, voloMs: 1100 }; // pausa sul quadrato scelto, durata del viaggio
+var VOLO = { tieniMs: 300, voloMs: 1300 }; // pausa sul quadrato scelto, durata del viaggio
 function volaVersoRisultato(schermata, bottone, fine) {
   var C = window.Cervello3D;
   var zona = schermata.querySelector(".cervello-d3");
@@ -1018,15 +1018,22 @@ function mostraRisultato() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (schermata.isConnected) adattaTitolo(fondo.querySelector(".nome")); });
   // Con il 3D lo sfondo diventa il colore dell'archetipo scurito e i fili prendono la sua tinta (paletteArchetipo, dati/archetipi.js)
   if (volo && !errore && window.Cervello3D && window.Cervello3D.stato === "pronto") {
-    // Il cervello arriva coi colori della domanda (paletteIdle) ma con l'inquadratura della carta finale: nessun salto.
-    // Poi i colori dell'archetipo si mescolano e il gestore degli archetipi fa comparire i suoi tratti; i testi entrano dopo.
+    // Suspense in 3 tempi dopo l'arrivo: 1) si colora lo sfondo, 2) il cervello prende colori e tratti dell'archetipo, 3) entrano le scritte.
+    var T = { sfondo: 1500, pausa: 400, cervello: 1800, pausaTesti: 500 }; // millisecondi
     var arrivo = Object.assign({}, CERVELLO3D.paletteIdle, { riempimento: palette.riempimento, spostaSu: palette.spostaSu });
-    montaCervello(cervello, arrivo, [cervello], id3dArchetipo(nome), { continua: true });
+    var C3 = window.Cervello3D;
+    montaCervello(cervello, arrivo, [cervello], null, { continua: true }); // ancora senza archetipo: i suoi tratti arrivano al tempo 2
     segnaCon3d(cervello, true);
     schermata.style.setProperty("--ris-sfondo", arrivo.sfondo);
+    schermata.style.setProperty("--ris-ritardo-testi", (T.sfondo + T.pausa + T.cervello + T.pausaTesti) + "ms");
     schermata.classList.add("dopo-volo");
-    window.Cervello3D.sfumaPalette(palette, 1400);
-    setTimeout(function () { if (schermata.isConnected) schermata.style.setProperty("--ris-sfondo", palette.sfondo); }, 700);
+    C3.sfumaPalette({ a: arrivo.a, b: arrivo.b, accento: arrivo.accento, sfondo: palette.sfondo }, T.sfondo); // tempo 1: solo lo sfondo
+    setTimeout(function () { if (schermata.isConnected) schermata.style.setProperty("--ris-sfondo", palette.sfondo); }, T.sfondo / 2);
+    setTimeout(function () { // tempo 2: il cervello diventa quello dell'archetipo
+      if (!schermata.isConnected) return;
+      C3.sfumaPalette(palette, T.cervello);
+      C3.impostaArchetipo(id3dArchetipo(nome));
+    }, T.sfondo + T.pausa);
   } else {
     montaCervello(cervello, palette, [cervello], errore ? null : id3dArchetipo(nome));
   }
