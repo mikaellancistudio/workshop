@@ -24,6 +24,9 @@ window.Cervello3D = C
 let renderer = null, scena = null, zonaAttuale = null, ro = null, attivo = false, ultimo = 0
 let fps = { frame: 0, da: 0 }
 
+// Fotogramma subito (per salvare la card come immagine): ridisegna e legge il canvas nello stesso istante
+C.fotogramma = () => { try { if (!scena || !renderer) return null; scena.passo(0); return renderer.domElement.toDataURL('image/png') } catch (e) { return null } }
+
 C.pronto = new Promise((risolvi, rifiuta) => { C._ok = risolvi; C._ko = rifiuta })
 C.pronto.catch(() => {}) // niente "unhandled rejection": l'errore è già gestito con un avviso
 

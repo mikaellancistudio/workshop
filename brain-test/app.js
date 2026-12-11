@@ -1092,6 +1092,17 @@ function mostraRisultato() {
   deco("ris-tr", n ? numeroRomano(n) : "—");
   deco("ris-tr2", "N 44.0634 E 12.5698");
   deco("ris-sx", "BRAIN-TEST // RISULTATO");
+  // QR code in alto a destra: apre card.html con l'archetipo (si scarica la card dal telefono)
+  if (!errore && window.qrcode && !stato.modoCard) {
+    try {
+      var qr = qrcode(0, "M");
+      qr.addData(location.origin + location.pathname.replace(/[^\/]*$/, "") + "?card=" + encodeURIComponent(nome) + "&muto=1");
+      qr.make();
+      var qrBox = deco("ris-qr", "");
+      qrBox.innerHTML = qr.createSvgTag({ cellSize: 1, margin: 2, scalable: true });
+      qrBox.setAttribute("title", "Scansiona per scaricare la tua card");
+    } catch (e) { /* senza QR la card funziona lo stesso */ }
+  }
   deco("ris-dx", "SYS 0x34");
 
   var fondo = el("div", "ris-fondo");
@@ -1108,9 +1119,9 @@ function mostraRisultato() {
   for (var k = 1; k <= totale; k++) anelli.appendChild(el("i", k === n ? "acceso" : ""));
   fondo.appendChild(anelli);
   var riga = el("div", "ris-riga");
-  var riprova = el("button", "riprova", "RIPROVA");
+  var riprova = el("button", "riprova", stato.modoCard ? "SCARICA" : "RIPROVA");
   riprova.type = "button";
-  riprova.addEventListener("click", function () { riprovaTest(); });
+  riprova.addEventListener("click", function () { if (stato.modoCard) scaricaCard(nome); else riprovaTest(); });
   riga.appendChild(riprova);
   if (n) {
     var num = el("div", "ris-num");
@@ -1121,9 +1132,9 @@ function mostraRisultato() {
   }
   fondo.appendChild(riga);
   schermata.appendChild(fondo);
-  registraManopola({ area: riprova, clic: function () { riprovaTest(); } }); // la rotella: clic = RIPROVA
+  registraManopola({ area: riprova, clic: function () { if (stato.modoCard) scaricaCard(nome); else riprovaTest(); } }); // la rotella: clic = RIPROVA
   totem.appendChild(schermata);
-  armaTimerRisultato(); // dopo RISULTATO_INATTIVO_MS senza tocchi si torna all'idle
+  if (!stato.modoCard) armaTimerRisultato(); // dopo RISULTATO_INATTIVO_MS senza tocchi si torna all'idle (non sul telefono)
   if (window.Musica) Musica.risultato(errore ? null : id3dArchetipo(nome)); // variazione musicale dell'archetipo (dati/musica.js)
   adattaTitolo(fondo.querySelector(".nome"));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (schermata.isConnected) adattaTitolo(fondo.querySelector(".nome")); });
@@ -1161,11 +1172,43 @@ function adattaTitolo(h) {
 }
 
 ricomincia();
+// Salva la card com'è a schermo come immagine PNG (usata dal telefono, aperto dal QR code della card: modalità ?card=).
+function scaricaCard(nome) {
+  var btn = totem.querySelector(".riprova"), canvas = totem.querySelector("canvas.cervello3d-canvas"), img = null;
+  if (!window.htmlToImage || (btn && btn.disabled)) return;
+  if (btn) { btn.disabled = true; btn.style.visibility = "hidden"; }
+  var pronto = Promise.resolve();
+  var C3 = window.Cervello3D;
+  if (canvas && C3 && C3.fotogramma) {
+    var url = C3.fotogramma();
+    if (url) { // il canvas 3D non si copia da solo: lo si sostituisce un attimo con una sua foto
+      img = new Image(); img.src = url; img.className = canvas.className; img.style.cssText = canvas.style.cssText;
+      canvas.parentNode.insertBefore(img, canvas); canvas.style.visibility = "hidden";
+      pronto = img.decode ? img.decode().catch(function () {}) : Promise.resolve();
+    }
+  }
+  function ripristina() {
+    if (img) img.remove();
+    if (canvas) canvas.style.visibility = "";
+    if (btn) { btn.disabled = false; btn.style.visibility = ""; }
+  }
+  pronto.then(function () {
+    return htmlToImage.toPng(totem, { pixelRatio: 2, cacheBust: false });
+  }).then(function (dataUrl) {
+    ripristina();
+    var a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = "brain-test-" + String(nomeArchetipo(nome)).toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".png";
+    document.body.appendChild(a); a.click(); a.remove();
+  }).catch(function (e) { ripristina(); console.warn("Salvataggio della card non riuscito:", e && e.message ? e.message : e); });
+}
 // Solo per le prove: ?risultato=Nerd (chiave della matrice o nome mostrato, es. Smanettone) apre subito la carta di quell'archetipo.
 // Non cambia il calcolo del risultato; RIPROVA torna all'idle normale.
 (function () {
-  var q = new URLSearchParams(location.search).get("risultato");
+  var sp = new URLSearchParams(location.search);
+  var q = sp.get("risultato") || sp.get("card");
   if (!q) return;
+  if (sp.get("card")) stato.modoCard = true; // dal QR code: card fissa con pulsante SCARICA, niente ritorno automatico all'idle
   var chiave = Object.keys(ARCHETIPI).filter(function (k) { return k.toLowerCase() === q.toLowerCase() || (ARCHETIPI[k].nome || "").toLowerCase() === q.toLowerCase(); })[0];
   if (!chiave) return;
   stato.forzaRisultato = chiave;

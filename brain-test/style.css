@@ -184,6 +184,9 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .ris-tl { left: var(--ris-lato); top: 7cqw; }
 .ris-tr { right: var(--ris-lato); top: 7cqw; font-size: 2.6cqw; }
 .ris-tr2 { right: var(--ris-lato); top: 11.6cqw; font-size: 1.6cqw; letter-spacing: .14em; opacity: .6; }
+/* QR code: piccolo, in alto a destra sotto le coordinate, su fondo bianco per essere letto dal telefono */
+.ref-estetica .deco.ris-qr { display: block; right: var(--ris-lato); top: 16cqw; width: 15cqw; height: 15cqw; opacity: 1; background: #fff; line-height: 0; }
+.ris-qr svg { width: 100%; height: 100%; display: block; }
 .ris-sx { left: 2.4cqw; top: 40cqw; writing-mode: vertical-rl; transform: rotate(180deg); }
 .ris-dx { right: 2.4cqw; top: 40cqw; writing-mode: vertical-rl; }
 .ris-sx, .ris-dx { opacity: .55; }

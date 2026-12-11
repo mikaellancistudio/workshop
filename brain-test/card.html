@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La tua card · Brain Test</title>
+  <style>
+    @font-face { font-family: "Manrope"; src: url("font/Manrope.woff2") format("woff2"); font-weight: 200 800; }
+    html, body { margin: 0; min-height: 100%; background: #04051a; color: #fff; font-family: "Manrope", system-ui, sans-serif; }
+    body { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 28px 16px; text-align: center; }
+    h1 { margin: 0; font: 700 13px/1 "Manrope", sans-serif; letter-spacing: .22em; text-transform: uppercase; opacity: .7; }
+    p { margin: 0; max-width: 440px; font-size: 14px; line-height: 1.5; opacity: .75; }
+    #elenco { display: none; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 440px; }
+    #elenco a { color: #39f06a; border: 1px solid #39f06a; padding: 10px 14px; text-decoration: none; font-weight: 700; font-size: 14px; }
+  </style>
+  <script src="dati/archetipi.js"></script>
+</head>
+<body>
+  <h1>Brain Test // La tua card</h1>
+  <p id="msg">Apro la tua card…</p>
+  <div id="elenco"></div>
+  <script>
+    // Pagina di appoggio: porta alla card vera del totem (index.html?card=...), dove si scarica come immagine.
+    (function () {
+      var chiave = new URLSearchParams(location.search).get("a");
+      if (chiave && !ARCHETIPI[chiave]) { // accetta anche maiuscole diverse e il nome mostrato (es. "Secchione")
+        var cercata = chiave.trim().toLowerCase();
+        Object.keys(ARCHETIPI).forEach(function (k) {
+          if (k.toLowerCase() === cercata || nomeArchetipo(k).toLowerCase() === cercata) chiave = k;
+        });
+      }
+      function vai(k) { return "index.html?card=" + encodeURIComponent(k) + "&muto=1"; }
+      if (chiave && ARCHETIPI[chiave]) { location.replace(vai(chiave)); return; }
+      document.getElementById("msg").textContent = "Non trovo il tuo archetipo: apri questa pagina dal QR code della card finale, oppure scegli qui sotto.";
+      var lista = document.getElementById("elenco"); lista.style.display = "flex";
+      Object.keys(ARCHETIPI).forEach(function (k) {
+        var a = document.createElement("a"); a.href = vai(k); a.textContent = nomeArchetipo(k); lista.appendChild(a);
+      });
+    })();
+  </script>
+</body>
+</html>
