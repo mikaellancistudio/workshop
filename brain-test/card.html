@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La tua card · Brain Test</title>
+  <style>
+    @font-face { font-family: "Gravity Expanded"; src: url("font/GravityExpanded-Black.otf") format("opentype"); font-weight: 800 900; }
+    @font-face { font-family: "Gravity Expanded"; src: url("font/GravityExpanded-Bold.otf") format("opentype"); font-weight: 600 799; }
+    @font-face { font-family: "Manrope"; src: url("font/Manrope.woff2") format("woff2"); font-weight: 200 800; }
+    @font-face { font-family: "Press Start 2P"; src: url("font/PressStart2P.woff2") format("woff2"); font-weight: 400; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #04051a; color: #fff; font-family: "Manrope", system-ui, sans-serif; }
+    body { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 22px 16px 34px; }
+    h1 { margin: 0; font: 700 13px/1 "Manrope", sans-serif; letter-spacing: .22em; text-transform: uppercase; opacity: .7; }
+    canvas { width: min(100%, 440px); height: auto; display: block; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+    button { font: 700 15px/1 "Manrope", sans-serif; letter-spacing: .06em; padding: 16px 26px; border: 0; background: #39f06a; color: #000; cursor: pointer; width: min(100%, 440px); }
+    button:active { background: #fff; }
+    p { margin: 0; max-width: 440px; text-align: center; font-size: 13px; line-height: 1.5; opacity: .65; }
+    .errore { display: none; }
+  </style>
+  <script src="dati/archetipi.js"></script>
+</head>
+<body>
+  <h1>Brain Test // La tua card</h1>
+  <canvas id="card" width="1080" height="1350" aria-label="La tua card"></canvas>
+  <button id="scarica" type="button">SCARICA LA TUA CARD</button>
+  <p id="nota">Tieni premuta l'immagine, o usa il pulsante, per salvarla sul telefono.</p>
+  <p class="errore" id="errore">Archetipo non trovato. Rifai il test al totem per ottenere la tua card.</p>
+  <script>
+    (function () {
+      var chiave = new URLSearchParams(location.search).get("a");
+      var canvas = document.getElementById("card"), ctx = canvas.getContext("2d");
+      var W = canvas.width, H = canvas.height;
+      if (!chiave || !ARCHETIPI[chiave]) {
+        canvas.style.display = "none";
+        document.getElementById("scarica").style.display = "none";
+        document.getElementById("nota").style.display = "none";
+        document.getElementById("errore").style.display = "block";
+        return;
+      }
+      var pal = paletteArchetipo(chiave), accento = accentoArchetipo(chiave);
+      var n = indiceArchetipo(chiave), tot = Object.keys(ARCHETIPI).length;
+      var due = function (v) { return ("0" + v).slice(-2); };
+      // va a capo il testo in righe della larghezza data
+      function righe(testo, larg) {
+        var parole = testo.split(/\s+/), out = [], r = "";
+        parole.forEach(function (p) {
+          var prova = r ? r + " " + p : p;
+          if (ctx.measureText(prova).width > larg && r) { out.push(r); r = p; } else r = prova;
+        });
+        if (r) out.push(r);
+        return out;
+      }
+      function disegna() {
+        var colore = ARCHETIPI[chiave].colore || "#d9d9d9";
+        ctx.fillStyle = pal.sfondo; ctx.fillRect(0, 0, W, H);
+        // alone dell'archetipo al posto del cervello 3D
+        var g = ctx.createRadialGradient(W / 2, 430, 20, W / 2, 430, 520);
+        g.addColorStop(0, pal.accento || accento); g.addColorStop(.35, pal.a); g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.globalAlpha = .75; ctx.fillStyle = g; ctx.fillRect(0, 0, W, 900); ctx.globalAlpha = 1;
+        ctx.fillStyle = accento; ctx.textBaseline = "top";
+        ctx.font = "500 26px 'Manrope', sans-serif"; ctx.textAlign = "left"; ctx.fillText("ARCHETIPO", 70, 70);
+        ctx.textAlign = "right"; ctx.font = "400 34px 'Press Start 2P', monospace"; ctx.fillText(due(n), W - 70, 64);
+        // nome
+        ctx.textAlign = "left"; ctx.fillStyle = "#fff";
+        var nome = nomeArchetipo(chiave).toUpperCase(), px = 110;
+        ctx.font = "900 " + px + "px 'Gravity Expanded', sans-serif";
+        while (ctx.measureText(nome).width > W - 140 && px > 40) { px -= 4; ctx.font = "900 " + px + "px 'Gravity Expanded', sans-serif"; }
+        ctx.fillText(nome, 70, 780);
+        // descrizione
+        ctx.font = "600 38px 'Manrope', sans-serif"; ctx.fillStyle = "#f4f5fb";
+        var y = 780 + px + 40;
+        righe(descrizioneArchetipo(chiave), W - 140).forEach(function (r) { ctx.fillText(r, 70, y); y += 54; });
+        // piede
+        ctx.fillStyle = accento; ctx.font = "500 26px 'Manrope', sans-serif"; ctx.fillText("BRAIN-TEST", 70, H - 80);
+        ctx.textAlign = "right"; ctx.fillText(due(n) + " / " + due(tot), W - 70, H - 80);
+      }
+      disegna();
+      // ridisegna quando i font sono pronti
+      var caricamenti = ["900 40px 'Gravity Expanded'", "600 38px 'Manrope'", "400 34px 'Press Start 2P'"].map(function (f) { return document.fonts.load(f); });
+      Promise.all(caricamenti).then(disegna, disegna);
+      document.getElementById("scarica").addEventListener("click", function () {
+        canvas.toBlob(function (blob) {
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "brain-test-" + nomeArchetipo(chiave).toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".png";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        }, "image/png");
+      });
+    })();
+  </script>
+</body>
+</html>

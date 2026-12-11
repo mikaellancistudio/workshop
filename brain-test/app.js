@@ -1090,6 +1090,17 @@ function mostraRisultato() {
   deco("ris-tr", n ? numeroRomano(n) : "—");
   deco("ris-tr2", "N 44.0634 E 12.5698");
   deco("ris-sx", "BRAIN-TEST // RISULTATO");
+  // QR code in alto a destra: apre card.html con l'archetipo (si scarica la card dal telefono)
+  if (!errore && window.qrcode) {
+    try {
+      var qr = qrcode(0, "M");
+      qr.addData(new URL("card.html?a=" + encodeURIComponent(nome), location.href).href);
+      qr.make();
+      var qrBox = deco("ris-qr", "");
+      qrBox.innerHTML = qr.createSvgTag({ cellSize: 1, margin: 2, scalable: true });
+      qrBox.setAttribute("title", "Scansiona per scaricare la tua card");
+    } catch (e) { /* senza QR la card funziona lo stesso */ }
+  }
   deco("ris-dx", "SYS 0x34");
 
   var fondo = el("div", "ris-fondo");
