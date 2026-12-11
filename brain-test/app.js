@@ -104,6 +104,38 @@ function armaTimerRisultato() {
 // PUNTO DI AGGANCIO: avvia il test (idle -> domanda 1).
 // Oggi lo chiamano clic, tasti e rotellina del mouse; in futuro lo chiamerà il sensore della rotella.
 // Parte una sola volta: finché non si torna in idle, le altre chiamate sono ignorate.
+// Idle -> prima domanda: il cervello NON sparisce. Scritte e cornice dell'idle sfumano, il cervello resta (e scende piano nella posizione
+// "sfondo" delle domande) mentre i testi della prima domanda entrano in dissolvenza. Senza 3D pronto: sfocatura normale.
+var TRANSIZIONE_IDLE = { cervelloMs: 1300, entraMs: 1500, texturaRitardoMs: 300 };
+function transizioneIdle() {
+  var idle = totem.firstElementChild, C = window.Cervello3D;
+  if (!idle || riduceMovimento() || !C || C.stato !== "pronto") { cambiaSchermata(mostraDomanda); return; }
+  var T = TRANSIZIONE_IDLE;
+  stato.inTransizione = true;
+  // 1) Mentre le scritte dell'idle sfumano, il cervello si sposta e si attenua fino alla posizione e all'opacità che ha come sfondo delle domande.
+  //    La zona è a tutta pagina: scala .955 e discesa di 13,7cqw portano il cervello dove sarà (centro al 52% dell'altezza, 84cqw di larghezza).
+  idle.style.setProperty("--tr-esce", T.cervelloMs + "ms");
+  idle.classList.add("idle-esce");
+  var zonaIdle = idle.querySelector(".cervello");
+  if (zonaIdle) {
+    zonaIdle.style.transition = "transform " + T.cervelloMs + "ms cubic-bezier(.4, 0, .2, 1), opacity " + T.cervelloMs + "ms ease";
+    zonaIdle.style.transform = "translateY(13.7cqw) scale(.955)";
+    zonaIdle.style.opacity = ".55";
+  }
+  // 2) Quando il cervello è già a posto, entra la domanda: nessuna sovrapposizione tra risposte e cervello in movimento.
+  setTimeout(function () {
+    mostraDomanda();
+    var nuova = totem.firstElementChild;
+    if (nuova) {
+      nuova.style.setProperty("--tr-entra", T.entraMs + "ms");
+      nuova.style.setProperty("--tr-textura-ritardo", T.texturaRitardoMs + "ms");
+      nuova.classList.add("entra-testi");
+    }
+    stato.accettaDa = Math.max(stato.accettaDa, Date.now() + T.entraMs + 100);
+    setTimeout(function () { stato.inTransizione = false; }, T.entraMs);
+    setTimeout(function () { if (nuova) nuova.classList.remove("entra-testi"); }, T.entraMs + T.texturaRitardoMs + 100);
+  }, T.cervelloMs);
+}
 function avviaTest() {
   if (stato.fase !== "idle" || stato.inTransizione || Date.now() < stato.accettaDa) return;
   stato.fase = "test";
@@ -112,7 +144,7 @@ function avviaTest() {
   stato.bloccato = false;
   stato.caroselloPos = 0;
   stato.accettaDa = Date.now() + ATTESA_MS; // il gesto che avvia non deve scegliere una risposta
-  cambiaSchermata(mostraDomanda);
+  transizioneIdle();
 }
 
 document.addEventListener("click", function () { avviaTest(); });
