@@ -71,16 +71,18 @@ C.impostaPalette = function (p) { if (scena) scena.impostaPalette(p) }
 // Impulsi (le "sinapsi"): { velocita, quantita, scia, scarica } = pulseSpeed, pulseDensity, pulseTrail, burstRate. La prima pagina li guida col sensore
 // di distanza (sinapsi.js). ripristinaImpulsi() torna ai valori di dati/cervello3d.js (non fa nulla se non erano stati cambiati).
 let impulsiForzati = false
-C.impostaImpulsi = function (v) {
+C.impostaImpulsi = function (v, energia) {
   if (!scena) return
   const p = scena.params
   p.pulseSpeed = v.velocita; p.pulseDensity = v.quantita; p.pulseTrail = v.scia; p.burstRate = v.scarica
+  p.energia = energia === undefined ? 1 : energia // luce e rotazione: 0 = spento e fermo, 1 = tutto al massimo
   impulsiForzati = true
 }
 C.ripristinaImpulsi = function () {
   if (!scena || !impulsiForzati) return
   const b = impostazioni().parametri, p = scena.params
   p.pulseSpeed = b.pulseSpeed; p.pulseDensity = b.pulseDensity; p.pulseTrail = b.pulseTrail; p.burstRate = b.burstRate
+  delete p.energia
   impulsiForzati = false
 }
 // Passa ai nuovi colori in modo graduale (ms millisecondi), senza cambiare l'inquadratura

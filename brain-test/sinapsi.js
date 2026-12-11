@@ -44,7 +44,7 @@
     S.valori = S.calcola(S.prossimita, cas, fattori);
     var inPrimaPagina = !!document.querySelector(".schermata.idle");
     S.attive = !!(d && d.dati && inPrimaPagina && C && C.stato === "pronto" && C.impostaImpulsi);
-    if (S.attive) C.impostaImpulsi(S.valori);
+    if (S.attive) C.impostaImpulsi(S.valori, S.prossimita);
     else if (C && C.ripristinaImpulsi) C.ripristinaImpulsi();
     requestAnimationFrame(passo);
   }

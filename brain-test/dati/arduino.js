@@ -31,7 +31,7 @@ var ARDUINO_CONFIG = {
   },
   // Valori MASSIMI delle sinapsi (quando l'utente e' vicinissimo); da 0 (nessuno) a questi. Sono i parametri del cervello 3D:
   // velocita = pulseSpeed, quantita = pulseDensity, scia = pulseTrail, scarica = burstRate (vedi dati/cervello3d.js)
-  sinapsi: { velocita: 0.80, quantita: 0.21, scia: 0.24, scarica: 3.2 },
+  sinapsi: { velocita: 1.8, quantita: 0.45, scia: 0.45, scarica: 7 },   // (prima 0.80 / 0.21 / 0.24 / 3.2: resi molto piu' forti)
 
   // ---- Prove senza scheda ----
   simulazione: false           // true = parte subito la simulazione (si può anche aprire il sito con ?sim=1, oppure premere S)

@@ -115,20 +115,24 @@ export async function creaScena(renderer, brain, palette, tempi) {
   }
 
   // Parametri e look insieme (opacità, luci, colori con la rotazione di tinta dell'archetipo)
+  // Energia (0..1) data dalla prima pagina col sensore di distanza: 0 = nessuno, cervello spento e quasi fermo; 1 = qualcuno vicinissimo, tutto acceso.
+  // 1 = nessun effetto (e' il valore normale fuori dalla prima pagina). Luce: da 0.12 (spento) a 2.2 (vicino); 0.5 energia ~ luce normale.
+  const luceEnergia = () => { const e = params.energia; return e === undefined ? 1 : 0.12 + 2.1 * e }
   function applyMaterials() {
+    const LE = luceEnergia()
     tint(shared.uColA.value, pal.a, look.hueShift)
     tint(shared.uColB.value, pal.b, look.hueShift)
     tint(shared.uAcc.value, pal.accento, look.hueShift)
-    const fo = params.filamentOpacity * look.filamentOpacity
+    const fo = params.filamentOpacity * look.filamentOpacity * Math.min(3, LE)
     const fa = Math.min(1, params.filamentAmount * look.filamentAmount)
     filMat.uniforms.uOpacity.value = fo
     filMat.uniforms.uAmount.value = fa
     neurons.lineMat.uniforms.uOpacity.value = fo * look.dendrites
     neurons.lineMat.uniforms.uAmount.value = fa
     neurons.lineMat.visible = look.dendrites > 0.002
-    surface.material.uniforms.uOpacity.value = params.surfaceOpacity * look.surfaceOpacity * (1 - 0.85 * look.wireframe)
-    neurons.somaMat.uniforms.uGlow.value = params.neuronGlow * look.neuronGlow * 0.8
-    neurons.synMat.uniforms.uGlow.value = params.neuronGlow * look.neuronGlow * 0.35 * look.dendrites
+    surface.material.uniforms.uOpacity.value = params.surfaceOpacity * look.surfaceOpacity * Math.min(2, LE) * (1 - 0.85 * look.wireframe)
+    neurons.somaMat.uniforms.uGlow.value = params.neuronGlow * look.neuronGlow * 0.8 * LE
+    neurons.synMat.uniforms.uGlow.value = params.neuronGlow * look.neuronGlow * 0.35 * look.dendrites * LE
   }
   const archetipi = createArchetypes({
     scene, brainRoot, camera, renderer, composer, bloom, params, shared, surface, filMat, neurons, pulses,
@@ -212,12 +216,15 @@ export async function creaScena(renderer, brain, palette, tempi) {
     now += dt
     passoDissolvenza(dt)
     // Si riparte da valori a riposo; i superpoteri e poi il gestore degli archetipi li moltiplicano
-    bloom.strength = params.bloomStrength
+    const LE = luceEnergia()
+    bloom.strength = params.bloomStrength * Math.min(2.5, LE)
     const m = pulses.mod
-    m.speed = 1; m.burst = 1; m.trail = 1; m.bright = 1; m.density = 1
+    m.speed = 1; m.burst = 1; m.trail = 1; m.bright = LE; m.density = 1
+    if (params.energia !== undefined) applyMaterials() // cambia piano piano col sensore: si riapplica a ogni immagine
     const sp = superpoteri.update(dt) // scrive shared.uTime (tempo simulato), impulsi, bagliore; ts = tempo fermo/normale
     camK = sp.camK
-    const velRot = archetipi.current() ? params.autoRotate : (params.autoRotateIdle ?? params.autoRotate) // prima pagina (nessun archetipo) un po' piu' veloce
+    let velRot = archetipi.current() ? params.autoRotate : (params.autoRotateIdle ?? params.autoRotate) // prima pagina (nessun archetipo) un po' piu' veloce
+    if (params.energia !== undefined) velRot *= 0.08 + 2.4 * params.energia // sensore: quasi fermo se non c'e' nessuno, molto veloce se qualcuno e' vicino
     angolo += dt * velRot * sp.ts * (Math.PI * 2 / 60) // autoRotate 1 = un giro al minuto
     posizionaCamera()
     archetipi.update(dt, sp.simDt)
