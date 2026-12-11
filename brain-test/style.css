@@ -195,7 +195,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .idle-testi, .idle-freccia { position: relative; z-index: 1; }
 .idle .cervello svg { width: 78cqw; margin: 0 auto; }
 .idle-testi { text-align: center; }
-.idle-sotto { font-size: 4.2cqw; font-weight: 600; letter-spacing: 0.02em; }
+.idle-sotto { font-size: 3.4cqw; font-weight: 600; letter-spacing: 0.02em; }
 .idle-freccia { color: #fff; }
 .idle-freccia svg { width: 8.5cqw; height: 8.5cqw; display: block; animation: su-giu 1.4s ease-in-out infinite; }
 @keyframes su-giu { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.5cqw); } }
