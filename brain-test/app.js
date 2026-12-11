@@ -353,7 +353,7 @@ function mostraIdle() {
   if (window.Musica) Musica.montaIndicatore(schermata.querySelector(".ard-controlli") || schermata); // AUDIO ● (musica.js)
   if (window.Musica) Musica.base(); // idle: loop base
   totem.appendChild(schermata);
-  montaCervello(cervello, CERVELLO3D.paletteIdle, [cervello]); // dopo l'inserimento nella pagina: serve la misura della zona
+  montaCervello(cervello, Object.assign({}, CERVELLO3D.paletteIdle, { spostaSu: 0.06 }), [cervello]); // (zona a tutta pagina, cervello 6% più in alto del centro) dopo l'inserimento nella pagina: serve la misura della zona
 }
 
 function mostraDomanda() {
