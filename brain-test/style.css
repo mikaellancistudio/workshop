@@ -14,7 +14,6 @@
   --tv-sans: "Manrope", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   --tv-mono: "Roboto Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --tv-pixelfont: "Pixelify Sans", "Courier New", ui-monospace, monospace;
-  --tv-banda-ms: 90s;           /* giro completo della banda scorrevole (lento) */
 }
 /* Font locali (SIL Open Font License), sottoinsieme latino: nessun collegamento esterno, il totem funziona offline. */
 @font-face { font-family: "Manrope"; src: url("font/Manrope.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
@@ -166,7 +165,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 /* Idle: tutta la pagina è scura (#04051a, uguale al fondo della scena 3D: il canvas si fonde senza bordi), scritte e freccia bianche.
    In alto la zona del cervello (canvas 3D, o l'SVG di ripiego), sotto i testi. */
 .idle { background: #04051a; color: #fff; align-items: center; justify-content: space-between; padding: 117cqw 7cqw 8cqw; }
-.idle .cervello { position: absolute; left: 0; top: 0; width: 100%; height: 112cqw; display: flex; align-items: center; justify-content: center;
+.idle .cervello { position: absolute; left: 0; top: 0; width: 100%; height: 122cqw; display: flex; align-items: center; justify-content: center;
   -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); } /* il bordo basso sfuma nel fondo: nessuno stacco */
 .idle .cervello svg { width: 78cqw; margin: 0 auto; }
 .idle-testi { text-align: center; }
@@ -207,10 +206,8 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
   position: absolute; z-index: 130; font: 500 var(--ref-hud-corpo)/1 var(--ref-mono); letter-spacing: .06em;
   color: var(--ref-hud-colore); opacity: var(--ref-hud-opacita); white-space: nowrap;
 }
-.hud span:nth-child(1) { left: 7cqw; top: 2.4cqw; }
-.hud span:nth-child(2) { right: 7cqw; top: 2.4cqw; }
-.hud span:nth-child(3) { left: 7cqw; bottom: 2.4cqw; }
-.hud span:nth-child(4) { right: 7cqw; bottom: 2.4cqw; }
+.hud span:nth-child(1) { left: 7cqw; bottom: 2.4cqw; }
+.hud span:nth-child(2) { right: 7cqw; bottom: 2.4cqw; }
 
 /* A) Mirino: quattro angoli a L attorno all'elemento attivo, con coordinate; si muove con transizione fluida */
 .mirino { position: absolute; z-index: 120; left: 0; top: 0; width: 0; height: 0; color: var(--ref-blu);
@@ -265,37 +262,24 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h-1zM3 0h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100.8cqw 100.8cqw repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h-1zM3 0h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100.8cqw 100.8cqw repeat;
 }
 
-/* Barra in alto: etichetta, tessera nera col contatore (numero verde), microtesti HUD a destra */
-.tm-barra, .tm-tag, .tm-passi, .tm-sotto, .tm-banda, .tm-tessera, .tm-avanti, .finestra s, .finestra em, .finestra-nera { display: none; }
-.ref-estetica.tema-vv .tm-barra { display: flex; position: absolute; left: 0; top: 0; width: 100%; height: 10cqw; z-index: 4; align-items: center; padding-left: 3cqw;
-  background: var(--tv-bianco); border-bottom: .2cqw solid var(--tv-nero); }
-.tm-barra b { font-weight: 800; font-size: 3.6cqw; letter-spacing: .01em; }
-.ref-estetica.tema-vv .progresso, .ref-estetica.tema-vv .tm-tessera { display: block; position: absolute; left: 50%; top: 1.7cqw; transform: translateX(-50%); z-index: 140; margin: 0;
-  background: var(--tv-nero); color: var(--tv-verde); font: 700 3.8cqw/1 var(--tv-mono); letter-spacing: .06em; padding: 1.3cqw 2cqw; }
-.ref-estetica.tema-vv .hud span:nth-child(1) { left: auto; right: 3cqw; top: 2cqw; }
-.ref-estetica.tema-vv .hud span:nth-child(2) { right: 3cqw; top: 5cqw; }
-.ref-estetica.tema-vv .hud span:nth-child(3) { bottom: 7.6cqw; }
-.ref-estetica.tema-vv .hud span:nth-child(4) { bottom: 7.6cqw; }
-.ref-estetica.tema-vv .schermata.domanda { padding-top: 17cqw; }
+.tm-tag, .tm-passi, .tm-sotto, .tm-avanti, .finestra s, .finestra em, .finestra-nera { display: none; }
+/* Nel tema verde-viola il contatore "1/4" in tessera non c'e' piu': lo sostituiscono i quadratini in alto */
+.ref-estetica.tema-vv .progresso { display: none; }
+.ref-estetica.tema-vv .schermata.domanda { padding-top: 16cqw; }
 .ref-estetica.tema-vv .titolo { margin-top: 0; }
 
-/* Tag "OPEN /", sottotitolo tra parentesi angolari su fascia nera, quadratini di progresso */
-.ref-estetica.tema-vv .tm-tag { display: block; position: absolute; left: 7cqw; top: 11.2cqw; z-index: 6; background: var(--tv-blu-etichetta); color: var(--tv-bianco);
+/* In alto sulla stessa riga: tag "OPEN /" a sinistra e quadratini di progresso a destra (margine 7cqw come il resto). Il tag nero <IN ATTESA...> sta sotto le risposte */
+.ref-estetica.tema-vv .tm-tag { display: block; position: absolute; left: 7cqw; top: 7cqw; z-index: 6; background: var(--tv-blu-etichetta); color: var(--tv-bianco);
   font: 500 2.4cqw/1 var(--tv-mono); letter-spacing: .08em; padding: 1.1cqw 1.8cqw; }
-.ref-estetica.tema-vv .tm-sotto { display: block; position: absolute; left: 7cqw; top: 42cqw; z-index: 6; background: var(--tv-nero); color: var(--tv-verde);
+.ref-estetica.tema-vv .tm-sotto { display: block; position: absolute; left: 50%; transform: translateX(-50%); bottom: 8cqw; z-index: 6; white-space: nowrap; background: var(--tv-nero); color: var(--tv-verde);
   font: 500 2.8cqw/1 var(--tv-mono); letter-spacing: .06em; padding: 1.5cqw 1.8cqw; }
-.ref-estetica.tema-vv .tm-passi { display: flex; gap: .8cqw; position: absolute; right: 7cqw; top: 11.2cqw; z-index: 6; }
+.ref-estetica.tema-vv .tm-passi { display: flex; gap: .8cqw; position: absolute; right: 7cqw; top: 7cqw; z-index: 6; align-items: center; }
 .tm-passi i { width: 4.2cqw; height: 4.2cqw; background: var(--tv-bianco); border: var(--ref-tratto) solid var(--tv-nero); }
 .tm-passi i.fatto { background: var(--tv-nero); }
 .tm-passi i.attivo { background: var(--tv-verde); }
 
-/* Banda scorrevole in basso: solo etichette tecniche, lenta; ferma con prefers-reduced-motion */
-.ref-estetica.tema-vv .tm-banda { display: block; position: absolute; left: 0; bottom: 0; width: 100%; height: 6cqw; z-index: 140; overflow: hidden; background: var(--tv-nero); }
-.tm-pista { display: inline-block; white-space: nowrap; font: 500 2.4cqw/6cqw var(--tv-mono); letter-spacing: .06em; color: var(--tv-verde); animation: tm-scorri var(--tv-banda-ms) linear infinite; }
-@keyframes tm-scorri { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
 /* Pulsante primario rettangolare (angoli 0) con freccia; lo stato premuto è viola */
-.ref-estetica.tema-vv .tm-avanti { display: flex; align-items: center; gap: 2cqw; position: absolute; left: 7cqw; top: 150cqw; z-index: 140; height: 9cqw; padding: 0 4.6cqw;
+.ref-estetica.tema-vv .tm-avanti { display: flex; align-items: center; gap: 2cqw; position: absolute; left: 50%; transform: translateX(-50%); top: 152cqw; z-index: 140; height: 9cqw; padding: 0 4.6cqw;
   background: var(--tv-verde); color: var(--tv-nero); border-radius: 0; font: 500 3.4cqw/1 var(--tv-mono); letter-spacing: .04em; }
 .tm-avanti i { width: 0; height: 0; border: 1cqw solid transparent; border-left: 1.7cqw solid currentColor; border-right: 0; }
 .tm-avanti:active { background: var(--tv-viola); color: var(--tv-bianco); }
@@ -309,7 +293,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .tema-vv .finestra .barra { height: 4.2cqw; justify-content: space-between; padding: 0 .7cqw 0 1cqw; }
 .tema-vv .finestra s, .ref-estetica.tema-vv .finestra-nera s { display: block; text-decoration: none; font: 700 1.9cqw/1 var(--tv-sans); letter-spacing: .02em; color: var(--tv-bianco); }
 .tema-vv .finestra em, .ref-estetica.tema-vv .finestra-nera em { display: block; font-style: normal; font: 800 1.9cqw/1 var(--tv-sans); color: var(--tv-nero); position: absolute; left: 1.3cqw; top: 6.2cqw; }
-.ref-estetica.tema-vv .finestra-nera { display: block; position: absolute; left: 50cqw; top: 126cqw; width: 42cqw; height: 17cqw; background: var(--tv-nero);
+.ref-estetica.tema-vv .finestra-nera { display: block; position: absolute; left: 50cqw; top: 120cqw; width: 42cqw; height: 17cqw; background: var(--tv-nero);
   opacity: 0; transform: scale(.85); transition: opacity .2s ease, transform .2s ease; }
 .ref-estetica.tema-vv .finestra-nera.on { opacity: 1; transform: none; }
 .finestra-nera .barra { display: flex; align-items: center; justify-content: space-between; height: 4.2cqw; background: var(--tv-bianco); padding: 0 1.2cqw 0 1.3cqw; }
@@ -328,35 +312,29 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .tema-vv .opzione.scelta, .tema-vv .carta.scelta { background: var(--tv-nero) !important; color: var(--tv-verde) !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tm-pista { animation: none; }
   .finestra-nera { transition: none; }
 }
 /* D2: le carte arrivano fino in fondo, i microtesti in basso si nascondono */
-.ref-estetica.tema-vv .schermata:has(.risposte.slider) .hud span:nth-child(n+3) { display: none; }
+.ref-estetica.tema-vv .schermata:has(.risposte.slider) .hud span { display: none; }
 /* Tema "base": i pezzi nuovi non si vedono (la regola .ref-estetica .deco li accenderebbe) */
-.ref-estetica:not(.tema-vv) :is(.tm-barra, .tm-tag, .tm-passi, .tm-sotto, .tm-banda, .tm-tessera) { display: none; }
+.ref-estetica:not(.tema-vv) :is(.tm-tag, .tm-passi, .tm-sotto) { display: none; }
 
-/* ---- Cornice uguale anche in idle e risultato (tema verde-viola) ---- */
+/* ---- Idle e risultato (tema verde-viola) ---- */
 #totem.tema-vv { background: var(--tv-sfondo); } /* tra una schermata e l'altra non compare il grigio */
 .tema-vv .schermata.idle, .tema-vv .schermata.risultato { font-family: var(--tv-sans); }
 .tema-vv .idle-titolo { font-weight: 800; letter-spacing: 0.02em; }
 .tema-vv .idle-sotto { font-family: var(--tv-mono); font-weight: 500; letter-spacing: .08em; }
-.ref-estetica.tema-vv .idle { padding-bottom: 12cqw; }
-/* Versione scura della cornice (idle): barra nera, testo bianco, tessera verde con numero nero, microtesti chiari */
-.ref-estetica.tema-vv .idle .tm-barra { background: var(--tv-nero); color: var(--tv-bianco); border-bottom-color: var(--tv-verde); }
-.ref-estetica.tema-vv .idle .tm-tessera { background: var(--tv-verde); color: var(--tv-nero); }
+.ref-estetica.tema-vv .idle { padding-bottom: 9cqw; }
+/* Idle scuro: microtesti chiari */
 .ref-estetica.tema-vv .idle .hud span { color: var(--tv-bianco); opacity: .65; }
-.ref-estetica.tema-vv .idle .tm-banda { border-top: .2cqw solid var(--tv-verde); }
 .tema-vv .idle .cervello { z-index: 0; }
-.tm-tessera { margin: 0; }
 
-/* Risultato: sfondo lavanda a quadrati pixel, barra e banda; la carta resta com'è (stessa dimensione, colori per archetipo) */
+/* Risultato: sfondo lavanda a quadrati pixel; la carta resta com'è (stessa dimensione, colori per archetipo) */
 .tema-vv .schermata.risultato { background: var(--tv-sfondo); isolation: isolate; }
 .ref-estetica.tema-vv .schermata.risultato::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--tv-pixel);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h-1zM3 0h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100.8cqw 100.8cqw repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1h-1zM3 0h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100.8cqw 100.8cqw repeat;
 }
-.ref-estetica.tema-vv .schermata.risultato { padding-top: 14cqw; }
 .tema-vv .nome { font-weight: 800; }
 .tema-vv .descrizione { font-weight: 600; }
 /* RIPROVA nello stile dei pulsanti nuovi: rettangolare angoli 0, freccia, verde con testo nero; premuto viola */
@@ -369,7 +347,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 
 /* Indicatore di caricamento del 3D: microtesto monospace nella cornice, solo mentre il cervello 3D si carica */
 .tm-carica { display: none; }
-.ref-estetica.tema-vv.carica-3d .tm-carica { display: block; position: absolute; left: 7cqw; top: 12.5cqw; z-index: 6; font: 500 2cqw/1 var(--tv-mono); letter-spacing: .08em; color: var(--tv-grigio-testo); animation: tm-lampeggia 1.2s steps(2, jump-none) infinite; }
+.ref-estetica.tema-vv.carica-3d .tm-carica { display: block; position: absolute; left: 7cqw; top: 7cqw; z-index: 6; font: 500 2cqw/1 var(--tv-mono); letter-spacing: .08em; color: var(--tv-grigio-testo); animation: tm-lampeggia 1.2s steps(2, jump-none) infinite; }
 .ref-estetica.tema-vv.carica-3d .idle .tm-carica { color: var(--tv-verde); }
 @keyframes tm-lampeggia { 0% { opacity: 1; } 100% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .ref-estetica.tema-vv.carica-3d .tm-carica { animation: none; } }
@@ -377,7 +355,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .ref-estetica.tema-vv:not(.carica-3d) .tm-carica { display: none; }
 
 /* ---- Scheda Arduino: pulsante CONNETTI SCHEDA, indicatore SCHEDA e pannello dei valori (arduino.js) ---- */
-.ard-controlli { position: absolute; left: 7cqw; top: 17cqw; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 1.2cqw; font-family: "Roboto Mono", ui-monospace, monospace; color: #fff; }
+.ard-controlli { position: absolute; left: 7cqw; top: 12cqw; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 1.2cqw; font-family: "Roboto Mono", ui-monospace, monospace; color: #fff; }
 .ard-connetti { font: inherit; font-size: 1.9cqw; letter-spacing: .12em; color: var(--tv-verde, #43d46b); background: rgba(0, 0, 0, .35); border: .25cqw solid currentColor; border-radius: 0; padding: 1.1cqw 2.2cqw; opacity: .6; cursor: pointer; }
 .ard-connetti:hover, .ard-connetti:focus-visible { opacity: 1; }
 .ard-indicatore { font-size: 1.8cqw; letter-spacing: .1em; opacity: .6; text-transform: none; }
@@ -387,3 +365,14 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .ard-pannello { position: fixed; right: 8px; bottom: 8px; z-index: 50; background: rgba(0, 0, 0, .8); color: #7dffa8; font: 12px/1.4 "Roboto Mono", ui-monospace, monospace; padding: 8px 10px; border: 1px solid #43d46b; }
 .ard-pannello[hidden] { display: none; }
 .ard-pannello pre { margin: 0; font: inherit; }
+
+/* Spunta alla conferma: <✓> verde sul nero, compare con scala e opacita' (~150 ms) */
+.tm-sotto .spunta { width: 3cqw; height: 2.5cqw; vertical-align: -.1cqw; margin: 0 .3cqw; animation: tm-spunta .15s ease-out both; }
+@keyframes tm-spunta { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tm-sotto .spunta { animation: none; } }
+
+/* Tema verde-viola, senza barra e senza banda: D1 e D2 salgono verso il titolo e lasciano il fondo al pulsante AVANTI e al tag */
+.tema-vv .numero-btn { top: 76cqw; }
+.tema-vv .tr-schede { transform-origin: 50cqw 90.9cqw; }
+.tema-vv .slider { top: 52cqw; height: 108cqw; }
+.ref-estetica.tema-vv .schermata.risultato { padding-top: 12cqw; }

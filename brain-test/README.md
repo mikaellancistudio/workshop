@@ -102,8 +102,8 @@ Con `prefers-reduced-motion` le animazioni extra sono spente. Per annullare tutt
 
 ## Tema colori e font delle domande (verde-viola / base)
 Solo le 4 schermate di domanda (idle, carta finale e cervello 3D non cambiano). In `dati/estetica.js`: `TEMA_UI = "verde-viola"` (predefinito) oppure
-`"base"` (grigio e nero di prima, senza nessun pezzo nuovo). `REF_ESTETICA` resta l'interruttore dei pezzi decorativi (barra in alto, tag,
-sottotitolo, quadratini, banda scorrevole, mirini, finestre, sfondo a pixel, pulsante AVANTI); con `false` restano solo i colori e i font del tema.
+`"base"` (grigio e nero di prima, senza nessun pezzo nuovo). `REF_ESTETICA` resta l'interruttore dei pezzi decorativi (tag, quadratini,
+tag <IN ATTESA...>, mirini, finestre, sfondo a pixel, pulsante AVANTI); con `false` restano solo i colori e i font del tema.
 Per tornare indietro basta cambiare `TEMA_UI` in `"base"`, nessun revert.
 - **Variabili** (cima di `style.css`, `--tv-*`, stessa struttura delle variabili Figma "Brain Test UI"): sfondo `#e4dcfa` (lavanda), pixel `#d3c6f5`, nero, bianco,
   verde acido `#39f06a`, viola `#6a3df0`, blu etichetta `#1c1cff`, blu retro `#2f4ea3` (finestre e mirini, regge sul lavanda), grigio testo `#4a4466`.
@@ -111,10 +111,10 @@ Per tornare indietro basta cambiare `TEMA_UI` in `"base"`, nessun revert.
 - **Font** in `font/` (SIL Open Font License, copie delle licenze `OFL-*.txt`, sottoinsieme latino, scaricati da Google Fonts/fonts.gstatic.com, nessun collegamento esterno):
   Manrope (titoli/testo, 24 KB), Roboto Mono (tecnico, 13 KB), Pixelify Sans (numero di D1, 8 KB).
 - **Sfondo a quadrati**: maschera SVG 14x14 in `style.css` (un tile che si ripete), colore dalla variabile `--tv-pixel`.
-- **Banda in basso**: solo etichette tecniche (`BANDA_ETICHETTE` in `app.js`), giro completo in `--tv-banda-ms` (90 s); ferma con `prefers-reduced-motion`.
+- **In alto** (domande): sulla stessa riga il tag blu `OPEN /` a sinistra e i quattro quadratini di progresso a destra. Non ci sono piu' la barra "BRAIN TEST", la tessera col contatore ne' la banda scorrevole in basso.
+- **Tag nero sotto le risposte** `<IN ATTESA...>` (centrato, in basso): alla conferma (`scegli` -> `segnaConferma` in `app.js`: clic, tastiera, rotella Arduino) diventa `<` spunta `>` con una piccola comparsa (~150 ms). Una conferma ignorata non lo cambia.
 - D2: le carte usano `SLIDER_COLORI_VV` (grigio -> bianco, rosso -> verde, rosso scuro -> viola) quando il tema e' verde-viola.
-- **Idle e risultato** hanno la stessa cornice delle domande (`decoraCornice` in `app.js`): barra "BRAIN TEST", tessera ("0/4" nell'idle, "4/4" nel risultato), microtesti agli angoli, banda scorrevole,
-  font Manrope/Roboto Mono. L'idle resta scuro (#04051a, 3D e scritte bianche) con barra nera e tessera verde; il risultato ha lo sfondo lavanda a quadrati pixel attorno alla carta (stessa carta,
+- **Idle e risultato** hanno solo i microtesti agli angoli in basso (`decoraCornice` in `app.js`) e i font Manrope/Roboto Mono. L'idle resta scuro (#04051a, 3D e scritte bianche); il risultato ha lo sfondo lavanda a quadrati pixel attorno alla carta (stessa carta,
   stessi colori per archetipo) e RIPROVA verde con freccia, angoli 0. Con `TEMA_UI = "base"` o `REF_ESTETICA = false` queste due schermate tornano come prima.
 - **Caricamento del 3D**: finché non è pronto la zona resta scura con `<CARICAMENTO...>`; quando è pronto il canvas compare in dissolvenza (~400 ms, classi `con-3d`/`subito` in `style.css`, `segnaCon3d` in `app.js`),
   nella stessa zona. Finché il 3D si carica c'è il microtesto `<CARICAMENTO...>` nella cornice; sparisce al "pronto" o all'errore (evento `cervello3d-errore`). Se WebGL manca o il modello non si scarica resta la zona scura, senza ripiego.

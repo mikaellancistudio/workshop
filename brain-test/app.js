@@ -139,6 +139,7 @@ function scegli(lettera, bottone, animazione) {
   if (stato.fase !== "test" || stato.bloccato || stato.inTransizione || Date.now() < stato.accettaDa) return;
   stato.bloccato = true;
   stato.risposte[DOMANDE[stato.indice].id] = lettera; // per id di domanda
+  segnaConferma(); // <IN ATTESA...> -> spunta, subito al comando (anche se la schermata ha un ritardo, come D1)
   if (animazione && !riduceMovimento()) {
     animazione(totem.firstElementChild, bottone, function () {
       stato.indice += 1;
@@ -195,21 +196,15 @@ if (window.Cervello3D && window.Cervello3D.stato !== "caricamento") totem.classL
 function decoraHud(schermata, n, testi) {
   var hud = el("div", "deco hud");
   hud.setAttribute("aria-hidden", "true");
-  var sigla = "0x" + (0x2F + n).toString(16).toUpperCase();
-  (testi || ["BRAIN-TEST // Q" + n + "/" + DOMANDE.length, "SYS " + sigla, "N 44.0634 E 12.5698", "SEQ " + ("000" + n).slice(-4)]).forEach(function (t) {
+  (testi || ["N 44.0634 E 12.5698", "SEQ " + ("000" + n).slice(-4)]).forEach(function (t) {
     hud.appendChild(el("span", null, t));
   });
   schermata.appendChild(hud);
 }
 
-// Tema verde-viola: barra in alto, tag, sottotitolo, quadratini di progresso e banda scorrevole in basso.
-// Solo etichette tecniche (nessuna frase di contenuto). Tutto "deco": visibile solo con REF_ESTETICA e tema verde-viola.
-var BANDA_ETICHETTE = ["<SCHEDE>", "<OGGETTI>", "<SENSORI>", "<VALIGIA>", "<SUPERPOTERI>"];
+// Tema verde-viola: in alto il tag "OPEN /" e i quadratini di progresso sulla stessa riga; sotto le risposte il tag nero <IN ATTESA...>
+// che alla conferma diventa <spunta> (vedi scegli). Solo etichette tecniche. Tutto "deco": visibile solo con REF_ESTETICA e tema verde-viola.
 function decoraTema(schermata, n) {
-  var barra = el("div", "deco tm-barra");
-  barra.setAttribute("aria-hidden", "true");
-  barra.appendChild(el("b", null, "BRAIN TEST"));
-  schermata.appendChild(barra);
   var tag = el("span", "deco tm-tag", "OPEN /");
   tag.setAttribute("aria-hidden", "true");
   schermata.appendChild(tag);
@@ -220,28 +215,19 @@ function decoraTema(schermata, n) {
   var sotto = el("span", "deco tm-sotto", "<IN ATTESA...>");
   sotto.setAttribute("aria-hidden", "true");
   schermata.appendChild(sotto);
-  creaBanda(schermata);
 }
-function creaBanda(schermata) {
-  var banda = el("div", "deco tm-banda");
-  banda.setAttribute("aria-hidden", "true");
-  var testo = BANDA_ETICHETTE.join(" ") + " ";
-  var pista = el("span", "tm-pista", testo + testo + testo + testo); // il testo si ripete: la pista scorre di metà e riparte senza stacco
-  banda.appendChild(pista);
-  schermata.appendChild(banda);
+// Spunta tra parentesi angolari (SVG: Roboto Mono non ha il carattere): compare alla conferma della risposta.
+function segnaConferma() {
+  var sotto = totem.querySelector(".tm-sotto");
+  if (!sotto || sotto.classList.contains("ok")) return;
+  sotto.classList.add("ok");
+  sotto.innerHTML = '&lt;<svg class="spunta" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5.2l3.6 3.4L11 1.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>&gt;';
 }
-// Cornice delle schermate idle e risultato: stessa barra in alto, tessera, microtesti e banda delle domande (nell'idle in versione scura).
-// "tessera" = testo della tessera del contatore; "hud" = i 4 microtesti.
-function decoraCornice(schermata, tessera, hud) {
-  var barra = el("div", "deco tm-barra");
-  barra.setAttribute("aria-hidden", "true");
-  barra.appendChild(el("b", null, "BRAIN TEST"));
-  schermata.appendChild(barra);
-  var t = el("div", "deco tm-tessera", tessera);
-  t.setAttribute("aria-hidden", "true");
-  schermata.appendChild(t);
+
+// Cornice delle schermate idle e risultato: microtesti agli angoli in basso (nell'idle in versione chiara) e indicatore di caricamento del 3D.
+// "hud" = i 2 microtesti.
+function decoraCornice(schermata, hud) {
   decoraHud(schermata, 0, hud);
-  creaBanda(schermata);
   var c = el("span", "deco tm-carica", "<CARICAMENTO...>");
   c.setAttribute("aria-hidden", "true");
   schermata.appendChild(c);
@@ -290,8 +276,8 @@ function posizioniFinestre() {
   return celle.map(function (cella) {
     var col = cella % 4, riga = Math.floor(cella / 4);
     var w = 27 + r() * 11, h = w * 0.66;
-    var x = col * 25 + (25 - w) / 2 + (r() - 0.5) * 12, y = TEMA_VV ? 49 + riga * 19.3 + (r() - 0.5) * 7 : 42 + riga * 20.7 + (r() - 0.5) * 8; // tema verde-viola: parte sotto il sottotitolo
-    return { x: Math.max(1, Math.min(99 - w, x)), y: Math.max(TEMA_VV ? 48 : 40, Math.min(166 - h, y)), w: w, h: h, rot: (r() - 0.5) * 10 };
+    var x = col * 25 + (25 - w) / 2 + (r() - 0.5) * 12, y = TEMA_VV ? 43 + riga * 17.5 + (r() - 0.5) * 7 : 42 + riga * 20.7 + (r() - 0.5) * 8; // tema verde-viola: parte sotto il sottotitolo
+    return { x: Math.max(1, Math.min(99 - w, x)), y: Math.max(TEMA_VV ? 42 : 40, Math.min((TEMA_VV ? 150 : 166) - h, y)), w: w, h: h, rot: (r() - 0.5) * 10 };
   });
 }
 function creaFinestre(schermata) {
@@ -342,7 +328,7 @@ function mostraIdle() {
   freccia.innerHTML =
     '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8v66M14 44l36 38 36-38" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   schermata.appendChild(freccia);
-  decoraCornice(schermata, "0/" + DOMANDE.length, ["BRAIN-TEST // IDLE", "SYS 0x2F", "N 44.0634 E 12.5698", "SEQ 0000"]);
+  decoraCornice(schermata, ["N 44.0634 E 12.5698", "SEQ 0000"]);
   if (window.Arduino && Arduino.montaControlli) Arduino.montaControlli(schermata); // CONNETTI SCHEDA / SCHEDA ● (arduino.js)
   totem.appendChild(schermata);
   montaCervello(cervello, CERVELLO3D.paletteIdle, [cervello]); // dopo l'inserimento nella pagina: serve la misura della zona
@@ -418,7 +404,7 @@ function costruisciNumero(area, d) {
   var muoviMirino = creaMirino(schermata, true); // coordinate sotto il riquadro
   var aggiornaFinestre = creaFinestre(schermata);
   function decora() {
-    muoviMirino({ x: 30, y: 82, w: 40, h: 30 }, valore);
+    muoviMirino({ x: 30, y: TEMA_VV ? 76 : 82, w: 40, h: 30 }, valore); // tema verde-viola: 6cqw piu' in alto (stesse misure di .numero-btn)
     aggiornaFinestre(valore, d.max);
   }
   decora();
@@ -775,6 +761,7 @@ function chiaveSlider(o) {
   var A = SLIDER_CHIAVI[i], B = SLIDER_CHIAVI[i + 1], r = {};
   ["x", "top", "w", "h", "rot", "fs"].forEach(function (k) { r[k] = mescola(A[k], B[k], t); });
   var CA = TEMA_VV ? SLIDER_COLORI_VV[i] : A.c, CB = TEMA_VV ? SLIDER_COLORI_VV[i + 1] : B.c;
+  if (TEMA_VV) r.h *= 0.945; // le carte finiscono sopra il tag <IN ATTESA...>
   r.c = [0, 1, 2].map(function (k) { return Math.round(mescola(CA[k], CB[k], t)); });
   return r;
 }
@@ -787,7 +774,7 @@ function costruisciSlider(area, d) {
   var trascina = null;
   var ultimaRotella = 0;
   var muoviMirino = creaMirino(area.parentElement); // ritocco estetico: mirino sulla carta centrale (posizione fissa)
-  function mirinoCarta() { muoviMirino({ x: 27.75, y: 88.9, w: 44.5, h: 84 }, pos); }
+  function mirinoCarta() { muoviMirino({ x: 27.75, y: TEMA_VV ? 60.9 : 88.9, w: 44.5, h: 84 }, pos); }
 
   function disegna() {
     carte.forEach(function (b, i) {
@@ -943,7 +930,7 @@ function mostraRisultato() {
   riprova.addEventListener("click", function () { if (!stato.inTransizione) ricomincia(); });
   schermata.appendChild(riprova);
   registraManopola({ area: riprova, clic: function () { if (!stato.inTransizione) ricomincia(); } }); // la rotella: clic = RIPROVA
-  decoraCornice(schermata, DOMANDE.length + "/" + DOMANDE.length, ["BRAIN-TEST // RISULTATO", "SYS 0x34", "N 44.0634 E 12.5698", "SEQ " + ("000" + (DOMANDE.length + 1)).slice(-4)]);
+  decoraCornice(schermata, ["N 44.0634 E 12.5698", "SEQ " + ("000" + (DOMANDE.length + 1)).slice(-4)]);
   totem.appendChild(schermata);
   // Con il 3D lo sfondo diventa il colore dell'archetipo scurito e i fili prendono la sua tinta (paletteArchetipo, dati/archetipi.js)
   montaCervello(cervello, paletteArchetipo(errore ? "" : nome), [zona, card]);
