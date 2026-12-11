@@ -381,3 +381,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .tema-vv .numero-btn { top: 76cqw; }
 .tema-vv .tr-schede { transform-origin: 50cqw 90.9cqw; }
 .tema-vv .slider { top: 52cqw; height: 108cqw; }
+
+/* Musica: etichetta discreta finche' il browser blocca l'audio (musica.js); sparisce da sola quando l'audio parte */
+.tm-audio { position: absolute; left: 50%; transform: translateX(-50%); bottom: 2.6cqw; z-index: 9; font: 500 2cqw/1 var(--tv-mono, ui-monospace, monospace); letter-spacing: .14em; color: #fff; opacity: .55; white-space: nowrap; pointer-events: auto; cursor: pointer; animation: tm-lampeggia 1.6s steps(2, jump-none) infinite; }
+@media (prefers-reduced-motion: reduce) { .tm-audio { animation: none; } }

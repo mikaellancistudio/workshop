@@ -154,5 +154,24 @@ else console.log("Override palette3d: ok");
   console.log("Interprete scheda (arduino.js): " + (errori === 0 ? "ok" : "CON ERRORI"));
 }
 
+// Musica (dati/musica.js): 10 variazioni con id validi (gli stessi dei cervelli 3D), strati ben formati, nessun campione di rete.
+{
+  const c = vm.createContext({});
+  vm.runInContext(fs.readFileSync(path.join(radice, "dati", "musica.js"), "utf8"), c);
+  const IDS = ["precisino","secchione","creativo","ribelle","caotico","minimalista","smanettone","impulsivo","performer","multitasking"];
+  const V = vm.runInContext("Object.keys(VARIAZIONI)", c), ID3 = vm.runInContext("ID3D", ctx);
+  const validi = new Set(Object.values(ID3));
+  if (V.length !== 10 || IDS.some((i) => V.indexOf(i) < 0)) ko("musica: VARIAZIONI deve avere esattamente i 10 id " + IDS.join(","));
+  V.forEach((i) => { if (!validi.has(i)) ko("musica: id non valido " + i); });
+  const strati = vm.runInContext("(function(){ var t=[]; Object.keys(LOOP_BASE).forEach(function(k){t.push([k,LOOP_BASE[k],'base']);}); Object.keys(VARIAZIONI).forEach(function(id){ var v=VARIAZIONI[id]; (v.rimuovi||[]).forEach(function(r){ if(!LOOP_BASE[r]) t.push([id+':rimuovi:'+r,null,id]); }); Object.keys(v.aggiungi||{}).forEach(function(k){t.push([id+':'+k,v.aggiungi[k],id]);}); }); return t; })()", c);
+  strati.forEach((t) => {
+    const s = t[1];
+    if (!s || typeof s.codice !== "string" || !(s.livello > 0 && s.livello <= 1)) ko("musica: strato mal formato " + t[0]);
+    else if (/\.gain\(|\bsamples\(|http/.test(s.codice)) ko("musica: " + t[0] + " usa .gain/samples/rete (non ammessi)");
+  });
+  if (vm.runInContext("MUSICA.bpm", c) !== 90) ko("musica: bpm atteso 90");
+  console.log("Musica: " + V.length + " variazioni, " + strati.length + " strati controllati: " + (errori === 0 ? "ok" : "CON ERRORI"));
+}
+
 console.log(errori === 0 ? "ESITO: TUTTO OK" : "ESITO: " + errori + " PROBLEMI");
 process.exit(errori === 0 ? 0 : 1);

@@ -112,6 +112,7 @@ function registraManopola(m) { m.acc = 0; stato.manopola = m; }
 function rotellaLibera() { return !stato.inTransizione && !stato.bloccato && Date.now() >= stato.accettaDa; }
 if (window.Arduino) {
   Arduino.on("scatto", function (e) {
+    if (window.Musica) Musica.gesto(); // la rotella puo' sbloccare l'audio solo se la pagina ha gia' avuto un gesto vero (altrimenti il browser rifiuta)
     if (stato.fase === "idle") { avviaTest(); return; }
     var m = stato.manopola;
     if (!m || !m.area.isConnected || !m.passo || !rotellaLibera()) return;
@@ -123,6 +124,7 @@ if (window.Arduino) {
     m.passo(passi, e.velocita);
   });
   Arduino.on("clic", function () {
+    if (window.Musica) Musica.gesto();
     if (stato.fase === "idle") { avviaTest(); return; }
     var m = stato.manopola;
     if (!m || !m.area.isConnected || !m.clic || !rotellaLibera()) return;
@@ -346,6 +348,8 @@ function mostraIdle() {
   schermata.appendChild(freccia);
   decoraCornice(schermata, ["N 44.0634 E 12.5698", "SEQ 0000"]);
   if (window.Arduino && Arduino.montaControlli) Arduino.montaControlli(schermata); // CONNETTI SCHEDA / SCHEDA ● (arduino.js)
+  if (window.Musica) Musica.montaIndicatore(schermata.querySelector(".ard-controlli") || schermata); // AUDIO ● (musica.js)
+  if (window.Musica) Musica.base(); // idle: loop base
   totem.appendChild(schermata);
   montaCervello(cervello, CERVELLO3D.paletteIdle, [cervello]); // dopo l'inserimento nella pagina: serve la misura della zona
 }
@@ -976,6 +980,7 @@ function mostraRisultato() {
   schermata.appendChild(fondo);
   registraManopola({ area: riprova, clic: function () { if (!stato.inTransizione) ricomincia(); } }); // la rotella: clic = RIPROVA
   totem.appendChild(schermata);
+  if (window.Musica) Musica.risultato(errore ? null : id3dArchetipo(nome)); // variazione musicale dell'archetipo (dati/musica.js)
   adattaTitolo(fondo.querySelector(".nome"));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (schermata.isConnected) adattaTitolo(fondo.querySelector(".nome")); });
   // Con il 3D lo sfondo diventa il colore dell'archetipo scurito e i fili prendono la sua tinta (paletteArchetipo, dati/archetipi.js)

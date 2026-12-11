@@ -155,3 +155,15 @@ Nella carta finale ogni archetipo ha il suo cervello 3D; nell'idle resta quello 
 - Colori: i moduli lavorano sulla palette ricavata da `colore` (`paletteArchetipo`) e possono ruotarne un poco la tinta; `palette3d` in `dati/archetipi.js` la sostituisce (oggi solo Multitasking).
 - Prove: `?risultato=Nerd` (chiave della matrice o nome mostrato, es. `Smanettone`) apre subito la carta di quell'archetipo; non cambia il calcolo del risultato.
 - `vendor/three/examples/jsm/modifiers/SimplifyModifier.js` serve al wireframe poligonale (Minimalista).
+
+## Musica
+Musica di sottofondo in loop, fatta con Strudel (live coding in JavaScript, licenza AGPL-3.0) e **solo sintetizzatori**: nessun campione, nessuna richiesta di rete, funziona offline. Strudel e' una copia locale in `vendor/strudel/` (circa 770 KB; versione e origine in `vendor/strudel/LEGGIMI.md`).
+- **Dove sta cosa**: `dati/musica.js` contiene TUTTO (tempo 90 bpm, tonalita' re minore, volume, `LOOP_BASE`, le 10 `VARIAZIONI`); `musica.js` e' il motore. Per cambiare un suono o un ritmo si modifica solo `dati/musica.js`.
+- **Come suona**: durante idle e domande c'e' sempre lo stesso loop base (pad, sub basso, hat leggero, arpeggio). Alla carta finale entra la variazione dell'archetipo (stesso tempo e stessa tonalita'): gli strati cambiano con una dissolvenza di 1,5 s sul prossimo battuta. Con RIPROVA, Esc o idle si torna al loop base con la stessa dissolvenza.
+- **Cambiare un pattern**: ogni strato e' `{ codice, livello, orbita }`; `codice` e' Strudel (non scrivere `.gain(...)` ne' campioni). `arpeggio("0 . 2 ...")` e `melodia("0 1 2 ...")` costruiscono le note sugli accordi Dm | Bb | Gm | Am. Una variazione toglie strati con `rimuovi` e ne aggiunge con `aggiungi`.
+- **Volume e silenzio**: tasto `M` = muto/non muto, `+` e `-` = volume (passo 10%); lo stato resta nel browser (localStorage). L'indicatore `AUDIO ●` sta nell'idle accanto a `SCHEDA ●`. Con `?muto=1` non parte nulla (nemmeno il download di Strudel). Il volume di partenza e' `MUSICA.volume` (0,35); c'e' anche un limitatore contro i picchi.
+- **Primo gesto**: Chrome blocca l'audio finche' non c'e' un gesto (clic, tocco, tasto). Fino ad allora in basso compare `<TOCCA PER L'AUDIO>`; al primo gesto la musica entra piano e l'etichetta sparisce. Gli scatti della rotella Arduino possono sbloccare l'audio solo se la pagina ha gia' ricevuto un gesto vero.
+- **Modalita' chiosco** (audio subito, senza gesto): avviare Chrome con `--autoplay-policy=no-user-gesture-required`.
+  - macOS: `open -a "Google Chrome" --args --kiosk --autoplay-policy=no-user-gesture-required https://brain-test.brain-test.workers.dev`
+  - Windows: `"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk --autoplay-policy=no-user-gesture-required https://brain-test.brain-test.workers.dev`
+- **Se Strudel non parte**: un solo avviso in console e il sito va avanti senza audio. Per le prove, `Musica.stato()` dice modo (base/variazione), archetipo, stato dell'audio e strati attivi; `Musica.misura(ms)` restituisce il livello (RMS e picco in dBFS).
