@@ -181,11 +181,11 @@ export function createPulses(paths, M, shared, rng, params) {
     }
     const dens = params.pulseDensity * mod.density
     for (let i = 0; i < N; i++) {
-      // testa normale
+      // testa normale (la dimensione parte da 0: nasce e si spegne piano, senza comparire di colpo)
       let size = 0
       if (rank[i] < dens) {
         const h = (((phase[i] + (clock * spd[i] * inv[i]) / cyc) % 1) + 1) % 1 * cyc
-        if (h <= 1) { place(i, h, i); size = 0.02 * (0.35 + 0.65 * Math.sin(Math.PI * h)) }
+        if (h <= 1) { place(i, h, i); size = 0.02 * Math.pow(Math.sin(Math.PI * h), 0.8) }
       }
       hSize[i] = size; hAcc[i] = acc[i] * 0.6
       // testa di raffica
@@ -193,7 +193,7 @@ export function createPulses(paths, M, shared, rng, params) {
       let size2 = 0
       if (burst[i] >= 0) {
         const bh = (now - burst[i]) * BURST_SPEED * inv[i]
-        if (bh >= 0 && bh <= 1) { place(i, bh, s2); size2 = 0.038 * (0.4 + 0.6 * Math.sin(Math.PI * bh)) }
+        if (bh >= 0 && bh <= 1) { place(i, bh, s2); size2 = 0.038 * Math.pow(Math.sin(Math.PI * bh), 0.8) }
       }
       hSize[s2] = size2; hAcc[s2] = 1
     }

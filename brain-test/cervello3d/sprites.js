@@ -13,7 +13,7 @@ void main(){
   vec4 mv = modelViewMatrix * vec4(position + vec3(0.0, (1.0 - fm) * 0.05, 0.0), 1.0);
   float tw = 1.0;
   #ifdef TWINKLE
-    tw = 0.55 + 0.45 * sin(uTime * (1.2 + aPhase * 2.5) + aPhase * 60.0);
+    tw = 0.78 + 0.22 * sin(uTime * (0.7 + aPhase * 1.2) + aPhase * 60.0); // scintillio dei neuroni: lento e leggero (prima 0.55+0.45, piu' veloce)
   #endif
   gl_PointSize = max(aSize * uScale / -mv.z * (0.75 + 0.5 * tw), 0.0);
   vI = tw * depthFade(mv) * uGlow * fm * uDim * (1.0 + fEdge(fm) * 1.2);
