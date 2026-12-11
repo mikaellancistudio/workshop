@@ -830,11 +830,11 @@ var SLIDER_CHIAVI = {
 
 // Tema verde-viola: la carta centrale e' molto piu' grande delle laterali; le carte escono dal bordo basso dello schermo (altezze che superano la base, tagliate dallo slider)
 var SLIDER_CHIAVI_VV = {
-  "-2": { x: -16, top: 62, w: 26, h: 140, rot: -16, fs: 2.2 },
+  "-2": { x: -2,  top: 60, w: 30, h: 140, rot: -14, fs: 2.2 },
   "-1": { x: 14,  top: 50, w: 30, h: 140, rot: -12, fs: 2.4 },
   "0":  { x: 50,  top: 8.9, w: 52, h: 120, rot: 0,  fs: 4.4 },
   "1":  { x: 86,  top: 36, w: 30, h: 140, rot: 6,   fs: 2.4 },
-  "2":  { x: 116, top: 56, w: 26, h: 140, rot: 10,  fs: 2.2 }
+  "2":  { x: 100, top: 52, w: 30, h: 140, rot: 8,   fs: 2.2 }
 };
 
 // Colori delle carte nel tema verde-viola: grigio -> bianco, rosso -> verde acido, rosso scuro -> viola
