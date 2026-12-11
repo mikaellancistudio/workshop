@@ -336,7 +336,7 @@ function mostraIdle() {
   schermata.appendChild(testi);
   var freccia = el("div", "idle-freccia");
   freccia.innerHTML =
-    '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8v66M14 44l36 38 36-38" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8v66M14 44l36 38 36-38" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   schermata.appendChild(freccia);
   decoraCornice(schermata, ["N 44.0634 E 12.5698", "SEQ 0000"]);
   if (window.Arduino && Arduino.montaControlli) Arduino.montaControlli(schermata); // CONNETTI SCHEDA / SCHEDA ● (arduino.js)
