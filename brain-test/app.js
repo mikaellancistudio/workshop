@@ -171,6 +171,7 @@ function montaCervello(zona, palette, bersagli, archetipo) {
   zona._archetipo = archetipo || null;
   var C = window.Cervello3D;
   if (C && C.stato === "pronto" && C.montaIn(zona, palette, archetipo)) {
+    applicaSuperpotere(zona);
     if (!archetipo) { segnaCon3d(zona, true); return; } // standard: il canvas compare subito
     // archetipo: la zona resta scura (canvas trasparente) finché non e' costruito, poi il canvas appare in dissolvenza
     zona._bersagli.forEach(function (b) { b.style.backgroundColor = palette.sfondo; });
@@ -187,9 +188,14 @@ function segnaCon3d(zona, subito) {
   if (s) s.classList.add("con-3d");
   zona._bersagli.forEach(function (b) { b.style.backgroundColor = zona._palette.sfondo; });
 }
+// Superpotere da mostrare sul cervello di una zona (domanda D3): si applica dopo ogni montaggio, perché montaIn riporta il cervello a riposo.
+function applicaSuperpotere(zona) {
+  if (window.Cervello3D && window.Cervello3D.stato === "pronto" && zona && zona._superpotere !== undefined) window.Cervello3D.impostaSuperpotere(zona._superpotere);
+}
 window.addEventListener("cervello3d-pronto", function () {
   var zona = document.querySelector(".zona-3d:not(.con-3d)");
   if (zona && window.Cervello3D.montaIn(zona, zona._palette, zona._archetipo)) {
+    applicaSuperpotere(zona);
     window.Cervello3D.archetipoPronto.then(function () { if (zona.isConnected) segnaCon3d(zona, false); });
   }
   totem.classList.remove("carica-3d");
@@ -336,7 +342,7 @@ function mostraIdle() {
   schermata.appendChild(testi);
   var freccia = el("div", "idle-freccia");
   freccia.innerHTML =
-    '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8v66M14 44l36 38 36-38" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8v66M14 44l36 38 36-38" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   schermata.appendChild(freccia);
   decoraCornice(schermata, ["N 44.0634 E 12.5698", "SEQ 0000"]);
   if (window.Arduino && Arduino.montaControlli) Arduino.montaControlli(schermata); // CONNETTI SCHEDA / SCHEDA ● (arduino.js)
@@ -538,10 +544,18 @@ function costruisciCerchi(area, d) {
     return b;
   });
 
+  // Cervello 3D dietro ai cerchi: a ogni cerchio evidenziato corrisponde un superpotere (campo "effetto" in domande.js).
+  // Va per ultimo: i cerchi si posizionano con :nth-child (1-5).
+  var zona3d = el("div", "cervello-d3");
+  area.appendChild(zona3d);
+  montaCervello(zona3d, Object.assign({}, CERVELLO3D.paletteIdle, { riempimento: CERVELLO3D.riempimentoSuperpoteri || 0.62 }), [zona3d]);
+
   var schermataC = area.parentElement;
   var muoviMirino = creaMirino(schermataC);
   function mostraSelezione() {
     bottoni.forEach(function (b, i) { b.classList.toggle("evidenziato", i === sel); });
+    zona3d._superpotere = d.risposte[sel].effetto || null;
+    applicaSuperpotere(zona3d);
     // Ritocco estetico: il mirino segue il cerchio evidenziato (posizione di layout, senza la scala dell'evidenziazione)
     var b = bottoni[sel], s = schermataC.getBoundingClientRect(), r = area.getBoundingClientRect(), u = s.width / 100;
     var w = b.offsetWidth / u, cx = (r.left - s.left + b.offsetLeft) / u, cy = (r.top - s.top + b.offsetTop) / u;

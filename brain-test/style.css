@@ -2,15 +2,15 @@
    Vale solo per le schermate di domanda: idle, carta finale e cervello 3D non cambiano. Palette (stessa struttura delle variabili Figma "Brain Test UI"):
    sfondo, pixel, nero, bianco, verde acido, viola, blu etichetta, blu retro, grigio testo. ---- */
 :root {
-  --tv-sfondo: #e4dcfa;         /* lavanda molto chiaro (era il grigio #e9e9e9 / #e6e6e6) */
-  --tv-pixel: #d3c6f5;          /* quadrati pixel dello sfondo, un po' più scuri */
+  --tv-sfondo: #04051a;         /* blu notte, uguale alla prima slide col cervello 3D (era lavanda #e4dcfa) */
+  --tv-pixel: #0d0f33;          /* quadrati pixel dello sfondo, appena più chiari (era #d3c6f5) */
   --tv-nero: #000;
   --tv-bianco: #fff;
   --tv-verde: #39f06a;          /* verde acido (era il giallo): nero sopra e verde sul nero leggibili */
   --tv-viola: #6a3df0;          /* accento intenso: stati premuti e carte laterali di D2 */
   --tv-blu-etichetta: #1c1cff;  /* tag "OPEN /" */
   --tv-blu-retro: #2f4ea3;      /* finestre retro e mirini: resta questo blu, sul lavanda regge */
-  --tv-grigio-testo: #4a4466;   /* microtesti HUD e testi secondari (era #555 / nero al 50%) */
+  --tv-grigio-testo: #b4b2d6;   /* microtesti HUD e testi secondari, chiari sul blu notte (era #4a4466) */
   --tv-sans: "Manrope", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   --tv-mono: "Roboto Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --tv-pixelfont: "Pixelify Sans", "Courier New", ui-monospace, monospace;
@@ -117,6 +117,9 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .cerchi .opzione { transition: background .18s, color .18s, opacity .12s, transform .18s ease, box-shadow .18s ease; }
 .cerchi .opzione.evidenziato:not(.scelta) { transform: translate(-50%, -50%) scale(1.12); box-shadow: 0 0 0 1.3cqw #000; background: #a8a8a8; }
 /* Pentagono regolare: centro al centro dell'area, raggio 30.07cqw (lato 35.35cqw, aria tra i cerchi 5.35cqw). Posizioni calcolate, in cqw dal centro. */
+/* Cervello 3D dietro ai cerchi (superpoteri): sfuma ai bordi nel fondo della pagina. z-index -1: sta sopra ai quadratini e sotto ai cerchi */
+.cervello-d3 { position: absolute; left: 50%; top: 50%; width: 150cqw; height: 150cqw; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); }
 .cerchi .opzione:nth-child(1) { left: calc(50% + 0.00cqw); top: calc(50% + -27.20cqw); }
 .cerchi .opzione:nth-child(2) { left: calc(50% + 28.60cqw); top: calc(50% + -6.42cqw); }
 .cerchi .opzione:nth-child(3) { left: calc(50% + 17.68cqw); top: calc(50% + 27.20cqw); }
@@ -183,7 +186,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .idle-titolo { font-size: 9.6cqw; line-height: 1.1; font-weight: 900; letter-spacing: 0.06em; }
 .idle-sotto { font-size: 5cqw; font-weight: 600; margin-top: 3cqw; letter-spacing: 0.02em; }
 .idle-freccia { color: #fff; }
-.idle-freccia svg { width: 14cqw; height: 14cqw; display: block; animation: su-giu 1.4s ease-in-out infinite; }
+.idle-freccia svg { width: 11cqw; height: 11cqw; display: block; animation: su-giu 1.4s ease-in-out infinite; }
 @keyframes su-giu { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.5cqw); } }
 
 /* Cervello 3D: un solo canvas, spostato nella zona della schermata corrente (cervello3d/index.js).
@@ -263,6 +266,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 /* ======== Tema verde-viola ======== */
 .tema-vv { --ref-mono: var(--tv-mono); --ref-blu: var(--tv-blu-retro); --ref-hud-colore: var(--tv-grigio-testo); --ref-hud-opacita: 1; }
 .tema-vv .schermata.domanda, .tema-vv .schermata.domanda.entra-buio { background: var(--tv-sfondo); font-family: var(--tv-sans); isolation: isolate; }
+.tema-vv .schermata.domanda, .tema-vv .schermata.risultato { color: var(--tv-bianco); } /* testi bianchi sul fondo blu notte */
 .tema-vv .progresso { color: var(--tv-grigio-testo); font-family: var(--tv-mono); font-weight: 500; }
 .tema-vv .titolo { font-weight: 800; letter-spacing: -0.01em; }
 .tema-vv .mirino-coord { background: var(--tv-sfondo); }

@@ -11,6 +11,7 @@ import { contourPolylines, smoothPolyline, resample, polylineLength, buildTracts
 import { createNeurons } from './neurons.js'
 import { createPulses } from './pulses.js'
 import { createArchetypes } from './archetipi/index.js'
+import { createSuperpowers } from './superpoteri.js'
 import { createShared, mulberry32, respira, impostazioni } from './common.js'
 
 const M = 64 // punti per percorso degli impulsi
@@ -18,7 +19,7 @@ const M = 64 // punti per percorso degli impulsi
 // renderer: già creato (se il WebGL non c'è si scopre prima di scaricare il modello). palette: { a, b, accento, sfondo }
 export async function creaScena(renderer, brain, palette, tempi) {
   const cfg = impostazioni()
-  const params = { ...cfg.parametri }
+  const params = { ...cfg.parametri, spFreeze: false, spFly: false, spInvisible: false, spClone: false, spSpeed: false } // spXxx = superpoteri (domanda D3)
   const rng = mulberry32(20261210)
   const lap = (() => { let t = performance.now(); return (nome) => { const n = performance.now(); tempi[nome] = Math.round(n - t); t = n } })()
   const pr = Math.min(window.devicePixelRatio || 1, cfg.pixelRatioMax || 1.5)
@@ -99,6 +100,8 @@ export async function creaScena(renderer, brain, palette, tempi) {
   composer.addPass(bloom)
   composer.addPass(new OutputPass())
 
+  const superpoteri = createSuperpowers({ root: brainRoot, scene, shared, pulses, bloom, params })
+
   // Misure del cervello e valori "look" degli archetipi (a riposo = cervello standard); li scrive il gestore, li legge applyMaterials
   const bbox = new THREE.Box3()
   for (const p of brain.parts) bbox.union(p.bbox)
@@ -161,10 +164,11 @@ export async function creaScena(renderer, brain, palette, tempi) {
 
   // Camera fissa: il cervello (sfera di raggio brain.raggio) occupa la quota "riempimento" della dimensione più stretta
   let angolo = 0
+  let camK = 1 // distanza extra della camera (i cloni dei superpoteri la allontanano)
   let riempimento = cfg.riempimento || 0.75
   function posizionaCamera() {
     const t = Math.tan((camera.fov * Math.PI) / 360) * Math.min(camera.aspect, 1) * riempimento
-    const d = brain.raggio / (t / Math.sqrt(1 + t * t)) // distanza a cui la sfera appare grande come richiesto
+    const d = camK * brain.raggio / (t / Math.sqrt(1 + t * t)) // distanza a cui la sfera appare grande come richiesto
     camera.position.set(dir.x, dir.y, dir.z).multiplyScalar(d).applyAxisAngle(new THREE.Vector3(0, 1, 0), angolo)
     camera.lookAt(0, 0, 0)
   }
@@ -182,15 +186,16 @@ export async function creaScena(renderer, brain, palette, tempi) {
   let now = 0
   function passo(dt) {
     now += dt
-    shared.uTime.value = now
-    angolo += dt * params.autoRotate * (Math.PI * 2 / 60) // autoRotate 1 = un giro al minuto
-    posizionaCamera()
-    // Si riparte da valori a riposo; il gestore degli archetipi poi li moltiplica (solo se un archetipo è attivo)
+    // Si riparte da valori a riposo; i superpoteri e poi il gestore degli archetipi li moltiplicano
     bloom.strength = params.bloomStrength
     const m = pulses.mod
     m.speed = 1; m.burst = 1; m.trail = 1; m.bright = 1; m.density = 1
-    archetipi.update(dt, dt)
-    pulses.update(dt, now)
+    const sp = superpoteri.update(dt) // scrive shared.uTime (tempo simulato), impulsi, bagliore; ts = tempo fermo/normale
+    camK = sp.camK
+    angolo += dt * params.autoRotate * sp.ts * (Math.PI * 2 / 60) // autoRotate 1 = un giro al minuto
+    posizionaCamera()
+    archetipi.update(dt, sp.simDt)
+    pulses.update(sp.simDt, sp.pulseNow)
     composer.render()
   }
 
@@ -201,7 +206,7 @@ export async function creaScena(renderer, brain, palette, tempi) {
   lap('shader e primo frame')
 
   return {
-    params, applicaParametri, impostaPalette, archetipi, ridimensiona, passo, camera, scene,
+    params, applicaParametri, impostaPalette, archetipi, superpoteri, ridimensiona, passo, camera, scene,
     statistiche: { segmentiFilamenti: items.reduce((a, i) => a + i.pts.length / 3 - 1, 0), percorsiImpulsi: paths.length },
   }
 }
