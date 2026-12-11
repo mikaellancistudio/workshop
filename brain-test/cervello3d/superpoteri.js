@@ -103,13 +103,13 @@ export function createSuperpowers(ctx) {
       if (want) {
         for (let i = 0; i < N_CLONES; i++) {
           const c = slots[i]
-          if (!c) { slots[i] = makeClone(i); spawnTimer = CLONE_GAP; break }
-          if (c.target === 0) { c.target = 1; c.flash = 0; spawnTimer = CLONE_GAP; break }
+          if (!c) { slots[i] = makeClone(i); spawnTimer = params.spQuick ? 0.05 : CLONE_GAP; break }
+          if (c.target === 0) { c.target = 1; c.flash = 0; spawnTimer = params.spQuick ? 0.05 : CLONE_GAP; break }
         }
       } else {
         for (let i = N_CLONES - 1; i >= 0; i--) {
           const c = slots[i]
-          if (c && c.target === 1) { c.target = 0; c.flash = 0; spawnTimer = CLONE_GAP; break }
+          if (c && c.target === 1) { c.target = 0; c.flash = 0; spawnTimer = params.spQuick ? 0.05 : CLONE_GAP; break }
         }
       }
     }
@@ -118,7 +118,7 @@ export function createSuperpowers(ctx) {
       const c = slots[i]
       if (!c) continue
       alive++
-      c.u = c.target ? Math.min(1, c.u + dt / CLONE_IN) : c.u - dt / CLONE_OUT
+      c.u = c.target ? Math.min(1, c.u + dt / CLONE_IN) : c.u - dt / (params.spQuick ? 0.25 : CLONE_OUT)
       if (c.u <= 0 && !c.target) { removeClone(c); continue }
       c.t += simDt
       const k = Math.max(c.u, 0), s = c.sc * Math.max(easeOutBack(k), 0.0001)
