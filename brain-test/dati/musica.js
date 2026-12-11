@@ -24,7 +24,7 @@ var MUSICA = {
   ritardoAvvioMs: 1200,     // si carica Strudel dopo questo tempo dall'apertura della pagina (non rallenta il 3D)
   limitatore: { soglia: -8, rapporto: 20, attacco: 0.003, rilascio: 0.25 }, // sicurezza contro i picchi (dB)
   chiaveSalvataggio: "braintest.musica",
-  etichettaBlocco: "<TOCCA PER L'AUDIO>"
+  etichettaBlocco: "" // testo del pulsante in basso se Chrome blocca l'audio; vuoto = nessuna scritta (l'audio parte comunque al primo clic/tasto)
 };
 
 // ---- Armonia -------------------------------------------------------------------------------------------------------------

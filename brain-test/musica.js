@@ -36,7 +36,7 @@
     volume: function (v) { if (typeof v === "number") { S.volume = Math.max(0, Math.min(1, Math.round(v * 100) / 100)); salva(); applicaVolume(false); cambiato(); } return S.volume; },
     stato: function () {
       return { modo: S.modo, archetipo: S.archetipo, transizione: S.transizione, audio: S.audio, contesto: ac ? ac.state : null, muto: S.muto, volume: S.volume,
-        strati: S.strati.slice(), livelli: Object.assign({}, G), valutazioni: S.valutazioni, errore: S.errore };
+        strati: S.strati.slice(), livelli: Object.assign({}, G), valutazioni: S.valutazioni, riavvii: S.riavvii, errore: S.errore };
     },
     sottoscrivi: function (f) { ascoltatori.push(f); },
     montaIndicatore: montaIndicatore,
@@ -123,6 +123,35 @@
     aggiornaStato();
   }
 
+  // ---- Guardiano ---------------------------------------------------------------------------------------------------------------
+  // Se l'audio tace per sbaglio (contesto sospeso dal browser, scheduler fermo, collegamento perso) lo riaccende da solo.
+  // Ogni 2 s legge il livello a valle del limitatore: due controlli di fila quasi muti (~4 s) con volume > 0 e senza muto = riavvio.
+  var bufGuardia = null, silenzi = 0;
+  S.riavvii = 0;
+  function riavviaAudio() {
+    try { repl.scheduler.stop(); } catch (e) {}
+    hookGain = null; // forza il ricollegamento dell'uscita di Strudel al nostro volume
+    agganciaMaster();
+    if (master && !S.muto) applicaVolume(true);
+    valuta(attivi); // evaluate(..., true) fa ripartire lo scheduler
+  }
+  function guardia() {
+    if (!partita || !analizzatore || S.muto || S.volume <= 0 || S.audio === "errore" || document.hidden) { silenzi = 0; return; }
+    if (ac.state !== "running") { silenzi = 0; ac.resume().catch(function () {}); return; }
+    if (!bufGuardia) bufGuardia = new Float32Array(analizzatore.fftSize);
+    analizzatore.getFloatTimeDomainData(bufGuardia);
+    var somma = 0;
+    for (var i = 0; i < bufGuardia.length; i++) somma += bufGuardia[i] * bufGuardia[i];
+    if (10 * Math.log10(somma / bufGuardia.length + 1e-20) > -75) { silenzi = 0; return; }
+    if (++silenzi < 2) return;
+    silenzi = 0; S.riavvii++;
+    console.warn("Musica: silenzio inatteso, riavvio dell'audio (" + S.riavvii + ")");
+    riavviaAudio();
+    cambiato();
+  }
+  setInterval(guardia, 2000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && S.audio !== "errore") tentaAvvio(); });
+
   // ---- Pattern ----------------------------------------------------------------------------------------------------------------
   function definizioni(modo, id) {
     var d = {}, v = modo === "variazione" ? varia[id] : null;
@@ -195,7 +224,7 @@
   function aggiornaEtichetta() {
     var totem = document.getElementById("totem");
     if (!totem) return;
-    var serve = S.audio === "bloccato" && !S.muto;
+    var serve = S.audio === "bloccato" && !S.muto && !!cfg.etichettaBlocco;
     if (!serve) { if (etichetta && etichetta.parentNode) etichetta.parentNode.removeChild(etichetta); return; }
     if (!etichetta) { etichetta = document.createElement("span"); etichetta.className = "tm-audio"; etichetta.setAttribute("aria-hidden", "true"); etichetta.textContent = cfg.etichettaBlocco; }
     if (etichetta.parentNode !== totem) totem.appendChild(etichetta);
