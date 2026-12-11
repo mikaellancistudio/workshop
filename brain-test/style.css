@@ -400,3 +400,8 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 
 /* Carta finale: stessa texture a quadrati delle domande, sopra il cervello (che è a tutta pagina) e sotto sfumatura e testi; tinta dell'archetipo, leggera */
 .ref-estetica.tema-vv .schermata.risultato::before { z-index: 1; background: var(--ris-acc); opacity: .12; }
+
+/* Idle -> prima domanda (app.js: transizioneIdle): il cervello resta, cambiano solo i testi */
+.schermata.idle-esce > :not(.cervello) { opacity: 0; transition: opacity var(--tr-esce, 450ms) ease; }
+.schermata.entra-testi > :not(.cervello-sfondo) { animation: ris-entra var(--tr-entra, 700ms) ease both; }
+@media (prefers-reduced-motion: reduce) { .schermata.entra-testi > * { animation: none; } }

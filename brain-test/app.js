@@ -71,6 +71,41 @@ function ricomincia() {
 // PUNTO DI AGGANCIO: avvia il test (idle -> domanda 1).
 // Oggi lo chiamano clic, tasti e rotellina del mouse; in futuro lo chiamerà il sensore della rotella.
 // Parte una sola volta: finché non si torna in idle, le altre chiamate sono ignorate.
+// Idle -> prima domanda: il cervello NON sparisce. Scritte e cornice dell'idle sfumano, il cervello resta (e scende piano nella posizione
+// "sfondo" delle domande) mentre i testi della prima domanda entrano in dissolvenza. Senza 3D pronto: sfocatura normale.
+var TRANSIZIONE_IDLE = { esceMs: 450, cervelloMs: 1000, entraMs: 700 };
+function transizioneIdle() {
+  var idle = totem.firstElementChild, C = window.Cervello3D;
+  if (!idle || riduceMovimento() || !C || C.stato !== "pronto") { cambiaSchermata(mostraDomanda); return; }
+  var T = TRANSIZIONE_IDLE;
+  stato.inTransizione = true;
+  idle.style.setProperty("--tr-esce", T.esceMs + "ms");
+  idle.classList.add("idle-esce");
+  setTimeout(function () {
+    mostraDomanda();
+    var nuova = totem.firstElementChild;
+    var zona = nuova && nuova.querySelector(".cervello-sfondo");
+    if (nuova) {
+      nuova.style.setProperty("--tr-entra", T.entraMs + "ms");
+      nuova.classList.add("entra-testi");
+    }
+    if (zona) { // il cervello parte da dove era nell'idle (un po' più in alto e più chiaro) e si sistema come sfondo
+      zona.style.transition = "none";
+      zona.style.transform = "translate(-50%, calc(-50% - 14.2cqw)) scale(1.05)";
+      zona.style.opacity = "1";
+      void zona.offsetWidth;
+      zona.style.transition = "transform " + T.cervelloMs + "ms cubic-bezier(.4, 0, .2, 1), opacity " + T.cervelloMs + "ms ease";
+      zona.style.transform = "";
+      zona.style.opacity = "";
+      setTimeout(function () { zona.style.transition = ""; }, T.cervelloMs + 50);
+    }
+    stato.accettaDa = Math.max(stato.accettaDa, Date.now() + T.entraMs + 100);
+    setTimeout(function () {
+      if (nuova) nuova.classList.remove("entra-testi");
+      stato.inTransizione = false;
+    }, T.entraMs);
+  }, T.esceMs);
+}
 function avviaTest() {
   if (stato.fase !== "idle" || stato.inTransizione || Date.now() < stato.accettaDa) return;
   stato.fase = "test";
@@ -79,7 +114,7 @@ function avviaTest() {
   stato.bloccato = false;
   stato.caroselloPos = 0;
   stato.accettaDa = Date.now() + ATTESA_MS; // il gesto che avvia non deve scegliere una risposta
-  cambiaSchermata(mostraDomanda);
+  transizioneIdle();
 }
 
 document.addEventListener("click", function () { avviaTest(); });
