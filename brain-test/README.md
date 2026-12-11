@@ -145,3 +145,14 @@ Si puo' rispondere anche senza scheda, con mouse, trackpad o tastiera (e con la 
 | Qualsiasi | – | Esc = torna all'idle e azzera le risposte (comodo per le prove) |
 
 Non c'e' un tasto "indietro di una domanda".
+
+## Cervelli 3D degli archetipi
+Nella carta finale ogni archetipo ha il suo cervello 3D; nell'idle resta quello standard. Codice in `cervello3d/archetipi/` (preso dal branch `cervello-3d`):
+- `index.js` = gestore (`createArchetypes`): crea un archetipo alla volta, lo smonta con pulizia completa (geometrie, materiali, texture) al cambio, avvicina i valori "look" con easing.
+- `kit.js` = mattoncini (linee e punti luminosi, atlante di caratteri) e `disposeObject`.
+- Un file per archetipo: `precisino`, `secchione`, `creativo`, `ribelle`, `caotico`, `minimalista`, `smanettone`, `impulsivo`, `performer`, `multitasking`. Ognuno e' `{ id, label, create(ctx) }` e ritorna `{ update(dt, t), dispose() }`; pilota solo `ctx.look` (opacita', luminosita', impulsi, tinta, wireframe...) e aggiunge oggetti con `ctx.add`.
+- Per aggiungerne uno: nuovo file in `cervello3d/archetipi/`, importarlo e inserirlo in `MODULES` in `index.js`, poi collegarlo al nome della matrice in `ID3D` (`dati/archetipi.js`). Per ritoccarne uno basta il suo file; i valori generali (bagliore, impulsi, pixel ratio) sono in `dati/cervello3d.js`.
+- API: `Cervello3D.montaIn(zona, palette, archetipoId)` (senza id = standard), `Cervello3D.impostaArchetipo(id|null)`, `Cervello3D.archetipoPronto` (Promise). La carta resta scura e il canvas appare in dissolvenza quando l'archetipo e' pronto. Se un archetipo da' errore resta il cervello standard (un solo avviso in console).
+- Colori: i moduli lavorano sulla palette ricavata da `colore` (`paletteArchetipo`) e possono ruotarne un poco la tinta; `palette3d` in `dati/archetipi.js` la sostituisce (oggi solo Multitasking).
+- Prove: `?risultato=Nerd` (chiave della matrice o nome mostrato, es. `Smanettone`) apre subito la carta di quell'archetipo; non cambia il calcolo del risultato.
+- `vendor/three/examples/jsm/modifiers/SimplifyModifier.js` serve al wireframe poligonale (Minimalista).

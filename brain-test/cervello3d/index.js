@@ -1,7 +1,10 @@
 // Punto d'ingresso del cervello 3D. Espone alla parte non-modulo del sito (app.js) l'oggetto window.Cervello3D:
 //   Cervello3D.stato            "caricamento" | "pronto" | "errore"
 //   Cervello3D.pronto           Promise (si risolve quando la scena è costruita; si rifiuta se il 3D non è utilizzabile)
-//   Cervello3D.montaIn(zona, palette)  sposta il canvas dentro "zona", applica i colori e fa partire l'animazione (true se montato)
+//   Cervello3D.montaIn(zona, palette, archetipoId)  sposta il canvas dentro "zona", applica i colori e fa partire l'animazione (true se montato).
+//                                      archetipoId = id del cervello personale ("precisino", "secchione", ...); senza id (idle) il cervello è quello standard.
+//   Cervello3D.archetipoPronto         Promise: si risolve quando l'archetipo montato ha finito di costruirsi (subito se non ne ha)
+//   Cervello3D.impostaArchetipo(id)    cambia solo l'archetipo (null = standard); smonta pulito il precedente
 //   Cervello3D.fermaAnimazione()       ferma il ciclo di animazione (da chiamare quando il canvas non si vede)
 //   Cervello3D.impostaPalette(palette) cambia solo i colori { a, b, accento, sfondo }
 //   Cervello3D.misure           tempi di costruzione (ms) e fps stimati
@@ -46,6 +49,15 @@ function adatta() {
   if (w > 0 && h > 0) scena.ridimensiona(w, h)
 }
 
+// Per le verifiche: quanti oggetti e risorse GPU ci sono adesso (deve restare stabile dopo molti cambi di archetipo)
+C.diagnostica = function () {
+  if (!renderer || !scena) return null
+  let oggetti = 0
+  scena.scene.traverse(() => { oggetti++ })
+  const m = renderer.info.memory
+  return { oggetti, geometrie: m.geometries, texture: m.textures, programmi: renderer.info.programs ? renderer.info.programs.length : 0 }
+}
+
 C.fermaAnimazione = function () {
   attivo = false
   if (renderer) renderer.setAnimationLoop(null)
@@ -54,10 +66,24 @@ C.fermaAnimazione = function () {
 
 C.impostaPalette = function (p) { if (scena) scena.impostaPalette(p) }
 
-C.montaIn = function (zona, palette) {
+// Smonta l'archetipo attuale (dispose: geometrie, materiali, texture) e crea il nuovo. Ritorna una Promise "pronto".
+C.impostaArchetipo = function (id) {
+  if (!scena) return Promise.resolve()
+  const t0 = performance.now()
+  let p
+  try { p = scena.archetipi.set(id || null) } catch (e) { console.warn('Archetipo non impostato, resta il cervello standard:', e && e.message ? e.message : e); p = null }
+  const creazione = Math.round(performance.now() - t0)
+  C.archetipoPronto = Promise.resolve(p).then(() => {
+    C.misure.archetipo = { id: id || null, creazioneMs: creazione, prontoMs: Math.round(performance.now() - t0) }
+  })
+  return C.archetipoPronto
+}
+
+C.montaIn = function (zona, palette, archetipoId) {
   if (C.stato !== 'pronto' || !zona) return false
   const cfg = impostazioni()
   scena.impostaPalette(palette || cfg.paletteIdle)
+  C.impostaArchetipo(archetipoId)
   zona.appendChild(renderer.domElement)
   zonaAttuale = zona
   if (ro) ro.disconnect()

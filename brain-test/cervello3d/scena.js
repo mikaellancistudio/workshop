@@ -10,6 +10,7 @@ import { createSurface } from './surface.js'
 import { contourPolylines, smoothPolyline, resample, polylineLength, buildTracts, createLineMaterial, createFilamentLines, styleFor } from './filaments.js'
 import { createNeurons } from './neurons.js'
 import { createPulses } from './pulses.js'
+import { createArchetypes } from './archetipi/index.js'
 import { createShared, mulberry32, respira, impostazioni } from './common.js'
 
 const M = 64 // punti per percorso degli impulsi
@@ -29,9 +30,13 @@ export async function creaScena(renderer, brain, palette, tempi) {
   const dir = new THREE.Vector3(...cfg.direzioneCamera).normalize()
   const shared = createShared(palette)
 
+  // radice del cervello: contiene tutto ciò che gli appartiene (gli archetipi aggiungono i loro oggetti qui sotto)
+  const brainRoot = new THREE.Group()
+  scene.add(brainRoot)
+
   // 1) superficie traslucida
   const surface = createSurface(brain.parts, shared)
-  scene.add(surface.group)
+  brainRoot.add(surface.group)
 
   // 2) filamenti sulla superficie (curve di livello) e fasci interni
   const items = []
@@ -49,13 +54,13 @@ export async function creaScena(renderer, brain, palette, tempi) {
   const tracts = buildTracts(rng, brain)
   for (const t of tracts) items.push({ pts: t.pts, ...styleFor(t.pts, rng, 'tract') })
   const filMat = createLineMaterial(shared, params.filamentOpacity)
-  scene.add(createFilamentLines(items, filMat))
+  brainRoot.add(createFilamentLines(items, filMat))
   lap('fasci e filamenti')
 
   // 3) neuroni con dendriti e sinapsi
   await respira()
   const neurons = createNeurons(rng, brain.sampleSurface, shared, 420)
-  scene.add(neurons.group)
+  brainRoot.add(neurons.group)
   lap('neuroni')
 
   // 4) percorsi degli impulsi: fili di superficie + fasci interni
@@ -83,7 +88,7 @@ export async function creaScena(renderer, brain, palette, tempi) {
     }
   }
   const pulses = createPulses(paths, M, shared, rng, params)
-  scene.add(pulses.lines, pulses.heads)
+  brainRoot.add(pulses.lines, pulses.heads)
   lap('impulsi')
 
   // 5) bagliore (bloom)
@@ -94,15 +99,42 @@ export async function creaScena(renderer, brain, palette, tempi) {
   composer.addPass(bloom)
   composer.addPass(new OutputPass())
 
-  // Applica i parametri (opacità, bagliore, ...). I colori NON stanno qui: vedi impostaPalette.
+  // Misure del cervello e valori "look" degli archetipi (a riposo = cervello standard); li scrive il gestore, li legge applyMaterials
+  const bbox = new THREE.Box3()
+  for (const p of brain.parts) bbox.union(p.bbox)
+  const brainRadius = Math.max(...bbox.getSize(new THREE.Vector3()).toArray()) / 2
+  const look = {}
+  let pal = { a: palette.a, b: palette.b, accento: palette.accento } // colori base della palette corrente
+  const _hsl = { h: 0, s: 0, l: 0 }
+  const tint = (col, hex, shift) => {
+    col.set(hex)
+    if (shift) { col.getHSL(_hsl); col.setHSL(_hsl.h + shift, _hsl.s, _hsl.l) } // l'archetipo può ruotare un po' la tinta
+  }
+
+  // Parametri e look insieme (opacità, luci, colori con la rotazione di tinta dell'archetipo)
+  function applyMaterials() {
+    tint(shared.uColA.value, pal.a, look.hueShift)
+    tint(shared.uColB.value, pal.b, look.hueShift)
+    tint(shared.uAcc.value, pal.accento, look.hueShift)
+    const fo = params.filamentOpacity * look.filamentOpacity
+    const fa = Math.min(1, params.filamentAmount * look.filamentAmount)
+    filMat.uniforms.uOpacity.value = fo
+    filMat.uniforms.uAmount.value = fa
+    neurons.lineMat.uniforms.uOpacity.value = fo * look.dendrites
+    neurons.lineMat.uniforms.uAmount.value = fa
+    neurons.lineMat.visible = look.dendrites > 0.002
+    surface.material.uniforms.uOpacity.value = params.surfaceOpacity * look.surfaceOpacity * (1 - 0.85 * look.wireframe)
+    neurons.somaMat.uniforms.uGlow.value = params.neuronGlow * look.neuronGlow * 0.8
+    neurons.synMat.uniforms.uGlow.value = params.neuronGlow * look.neuronGlow * 0.35 * look.dendrites
+  }
+  const archetipi = createArchetypes({
+    scene, brainRoot, camera, renderer, composer, bloom, params, shared, surface, filMat, neurons, pulses,
+    sampleSurface: brain.sampleSurface, brain, brainRadius, bbox, look, applyMaterials,
+  })
+
+  // Applica i parametri (opacità, bagliore, ...).
   function applicaParametri() {
-    filMat.uniforms.uOpacity.value = params.filamentOpacity
-    filMat.uniforms.uAmount.value = params.filamentAmount
-    neurons.lineMat.uniforms.uOpacity.value = params.filamentOpacity
-    neurons.lineMat.uniforms.uAmount.value = params.filamentAmount
-    surface.material.uniforms.uOpacity.value = params.surfaceOpacity
-    neurons.somaMat.uniforms.uGlow.value = params.neuronGlow * 0.8
-    neurons.synMat.uniforms.uGlow.value = params.neuronGlow * 0.35
+    applyMaterials()
     bloom.strength = params.bloomStrength
     bloom.radius = params.bloomRadius
     bloom.threshold = params.bloomThreshold
@@ -111,9 +143,8 @@ export async function creaScena(renderer, brain, palette, tempi) {
 
   // Cambia i colori (uniform condivise + fondo) senza ricostruire la scena
   function impostaPalette(p) {
-    shared.uColA.value.set(p.a)
-    shared.uColB.value.set(p.b)
-    shared.uAcc.value.set(p.accento)
+    pal = { a: p.a, b: p.b, accento: p.accento }
+    applyMaterials()
     scene.background.set(p.sfondo || cfg.sfondoPredefinito)
     riempimento = p.riempimento || cfg.riempimento || 0.75 // facoltativo: quota di larghezza occupata dal cervello
   }
@@ -143,6 +174,11 @@ export async function creaScena(renderer, brain, palette, tempi) {
     shared.uTime.value = now
     angolo += dt * params.autoRotate * (Math.PI * 2 / 60) // autoRotate 1 = un giro al minuto
     posizionaCamera()
+    // Si riparte da valori a riposo; il gestore degli archetipi poi li moltiplica (solo se un archetipo è attivo)
+    bloom.strength = params.bloomStrength
+    const m = pulses.mod
+    m.speed = 1; m.burst = 1; m.trail = 1; m.bright = 1; m.density = 1
+    archetipi.update(dt, dt)
     pulses.update(dt, now)
     composer.render()
   }
@@ -154,7 +190,7 @@ export async function creaScena(renderer, brain, palette, tempi) {
   lap('shader e primo frame')
 
   return {
-    params, applicaParametri, impostaPalette, ridimensiona, passo, camera, scene,
+    params, applicaParametri, impostaPalette, archetipi, ridimensiona, passo, camera, scene,
     statistiche: { segmentiFilamenti: items.reduce((a, i) => a + i.pts.length / 3 - 1, 0), percorsiImpulsi: paths.length },
   }
 }

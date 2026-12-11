@@ -55,6 +55,7 @@ function el(tag, classe, testo) {
 
 // Torna alla schermata idle e azzera risposte e posizione del carosello.
 function ricomincia() {
+  stato.forzaRisultato = null;
   stato.fase = "idle";
   stato.indice = 0;
   stato.risposte = {};
@@ -162,12 +163,19 @@ function scegli(lettera, bottone, animazione) {
 // Cervello 3D (cervello3d/index.js, caricato dopo): finché non è pronto la zona resta vuota (sfondo scuro); se non funziona non compare nulla.
 // quando il 3D è pronto il canvas viene spostato lì dentro (stesso canvas per tutte le schermate).
 // "bersagli" sono gli elementi che prendono il colore di fondo scuro della palette quando il 3D è attivo.
-function montaCervello(zona, palette, bersagli) {
+// "archetipo" (facoltativo) = id del cervello personale (carta finale); senza, cervello standard (idle).
+function montaCervello(zona, palette, bersagli, archetipo) {
   zona.classList.add("zona-3d");
   zona._palette = palette;
   zona._bersagli = bersagli || [];
+  zona._archetipo = archetipo || null;
   var C = window.Cervello3D;
-  if (C && C.stato === "pronto" && C.montaIn(zona, palette)) segnaCon3d(zona, true); // già pronto: il canvas compare subito
+  if (C && C.stato === "pronto" && C.montaIn(zona, palette, archetipo)) {
+    if (!archetipo) { segnaCon3d(zona, true); return; } // standard: il canvas compare subito
+    // archetipo: la zona resta scura (canvas trasparente) finché non e' costruito, poi il canvas appare in dissolvenza
+    zona._bersagli.forEach(function (b) { b.style.backgroundColor = palette.sfondo; });
+    C.archetipoPronto.then(function () { if (zona.isConnected) segnaCon3d(zona, false); });
+  }
 }
 // Il cervello SVG resta visibile finché il 3D non è montato; poi il canvas appare in dissolvenza (~400 ms, vedi style.css)
 // nella stessa zona e l'SVG sfuma sotto di lui. "subito" = nessuna dissolvenza (3D già pronto quando la schermata si apre).
@@ -181,7 +189,9 @@ function segnaCon3d(zona, subito) {
 }
 window.addEventListener("cervello3d-pronto", function () {
   var zona = document.querySelector(".zona-3d:not(.con-3d)");
-  if (zona && window.Cervello3D.montaIn(zona, zona._palette)) segnaCon3d(zona, false);
+  if (zona && window.Cervello3D.montaIn(zona, zona._palette, zona._archetipo)) {
+    window.Cervello3D.archetipoPronto.then(function () { if (zona.isConnected) segnaCon3d(zona, false); });
+  }
   totem.classList.remove("carica-3d");
 });
 // Indicatore "<CARICAMENTO...>" (microtesto nella cornice): c'è finché il 3D si carica; sparisce quando è pronto o se non funziona (nessun ripiego)
@@ -900,7 +910,7 @@ function costruisciSlider(area, d) {
 }
 function mostraRisultato() {
   var nome, errore = null;
-  try { nome = calcolaRisultato(componiRisposte(stato.risposte)); } catch (e) { errore = e.message; }
+  try { nome = stato.forzaRisultato || calcolaRisultato(componiRisposte(stato.risposte)); } catch (e) { errore = e.message; }
   totem.innerHTML = "";
   var schermata = el("section", "schermata risultato");
   var card = el("div", "card");
@@ -933,7 +943,19 @@ function mostraRisultato() {
   decoraCornice(schermata, ["N 44.0634 E 12.5698", "SEQ " + ("000" + (DOMANDE.length + 1)).slice(-4)]);
   totem.appendChild(schermata);
   // Con il 3D lo sfondo diventa il colore dell'archetipo scurito e i fili prendono la sua tinta (paletteArchetipo, dati/archetipi.js)
-  montaCervello(cervello, paletteArchetipo(errore ? "" : nome), [zona, card]);
+  montaCervello(cervello, paletteArchetipo(errore ? "" : nome), [zona, card], errore ? null : id3dArchetipo(nome));
 }
 
 ricomincia();
+// Solo per le prove: ?risultato=Nerd (chiave della matrice o nome mostrato, es. Smanettone) apre subito la carta di quell'archetipo.
+// Non cambia il calcolo del risultato; RIPROVA torna all'idle normale.
+(function () {
+  var q = new URLSearchParams(location.search).get("risultato");
+  if (!q) return;
+  var chiave = Object.keys(ARCHETIPI).filter(function (k) { return k.toLowerCase() === q.toLowerCase() || (ARCHETIPI[k].nome || "").toLowerCase() === q.toLowerCase(); })[0];
+  if (!chiave) return;
+  stato.forzaRisultato = chiave;
+  stato.fase = "test";
+  stato.accettaDa = Date.now() + 900;
+  mostraRisultato();
+})();

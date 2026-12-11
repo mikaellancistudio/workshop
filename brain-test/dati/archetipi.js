@@ -57,9 +57,18 @@ var ARCHETIPI = {
   Multitasking: {
     nome: "Multitasking",
     colore: "#6FD3A8",
+    // cervello 3D ciano-blu con arancio: si distingue da Secchione (verde) e Smanettone (verde acqua)
+    palette3d: { a: "#00a8d8", b: "#3a6cf0", accento: "#ffa94d", sfondo: "#071a26" },
     descrizione: "Il tuo cervello sembra avere più processori di un computer. Hai sempre mille cose da fare ma guai a fermarti."
   }
 };
+// Id del cervello 3D personale (cervello3d/archetipi/<id>.js) per ogni archetipo. La chiave è il nome della MATRICE (nomi vecchi),
+// il valore è l'id nuovo usato dai moduli 3D. Senza voce (o con id sconosciuto) la carta mostra il cervello standard.
+var ID3D = {
+  Precisino: "precisino", Studioso: "secchione", Creativo: "creativo", Ribelle: "ribelle", Caotico: "caotico",
+  Minimalista: "minimalista", Nerd: "smanettone", Impulsivo: "impulsivo", Presentatore: "performer", Multitasking: "multitasking"
+};
+function id3dArchetipo(chiave) { return ID3D[chiave] || null; }
 var COLORE_RISERVA = "#D9D9D9"; // grigio chiaro se un archetipo non ha colore nei dati
 
 // Colore della zona alta per l'archetipo dato (mai errori: se manca usa il grigio di riserva).
