@@ -172,7 +172,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .idle-titolo { font-size: 9.6cqw; line-height: 1.1; font-weight: 900; letter-spacing: 0.06em; }
 .idle-sotto { font-size: 5cqw; font-weight: 600; margin-top: 3cqw; letter-spacing: 0.02em; }
 .idle-freccia { color: #fff; }
-.idle-freccia svg { width: 14cqw; height: 14cqw; display: block; animation: su-giu 1.4s ease-in-out infinite; }
+.idle-freccia svg { width: 11cqw; height: 11cqw; display: block; animation: su-giu 1.4s ease-in-out infinite; }
 @keyframes su-giu { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.5cqw); } }
 
 /* Cervello 3D: un solo canvas, spostato nella zona della schermata corrente (cervello3d/index.js).
