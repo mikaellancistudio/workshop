@@ -23,7 +23,9 @@ var TRANSIZIONE_SCHEDE = {
   schedeScala: 1.5,   // ogni scheda si avvicina ancora di più (parallasse): ingrandimento extra medio
   schedeSposta: 0.4,  // quanto le schede si allargano dal numero, in rapporto alla distanza (0 = restano dov'erano)
   buioDa: 0.5,        // il buio comincia a questa frazione dello zoom (0-1)
-  comparsaMs: 500     // la schermata successiva compare dal buio (dissolvenza + messa a fuoco)
+  comparsaMs: 500,    // la schermata successiva compare dal buio (dissolvenza + messa a fuoco)
+  mazzoMs: 1100,      // le carte della valigia salgono da sotto in questo tempo
+  mazzoRitardoMs: 250 // ...partendo dopo che il buio si è alzato un po'
 };
 
 // Cambia schermata con una breve sfocatura. "costruisci" disegna la nuova schermata dentro #totem.
@@ -485,8 +487,14 @@ function transizioneNumero(schermata, btn, fine) {
     if (nuova) {
       nuova.style.setProperty("--tr-comparsa", T.comparsaMs + "ms");
       nuova.classList.add("entra-buio");
+      if (nuova.querySelector(".risposte.slider")) { // valigia: il mazzo di carte spunta da sotto (stile in style.css: mazzo-sale)
+        nuova.style.setProperty("--tr-mazzo", T.mazzoMs + "ms");
+        nuova.style.setProperty("--tr-mazzo-ritardo", T.mazzoRitardoMs + "ms");
+        nuova.classList.add("mazzo-sale");
+        setTimeout(function () { nuova.classList.remove("mazzo-sale"); }, T.mazzoRitardoMs + T.mazzoMs + 400);
+      }
     }
-    stato.accettaDa = Math.max(stato.accettaDa, Date.now() + T.comparsaMs + 100);
+    stato.accettaDa = Math.max(stato.accettaDa, Date.now() + T.comparsaMs + 100 + (nuova && nuova.classList.contains("mazzo-sale") ? T.mazzoRitardoMs + T.mazzoMs * 0.6 : 0));
     setTimeout(function () {
       if (nuova) nuova.classList.remove("entra-buio");
       stato.inTransizione = false;
