@@ -539,7 +539,7 @@ function costruisciCerchi(area, d) {
   var sel = 0;
   var memo = { acc: 0, ultima: 0 };
   var bottoni = d.risposte.map(function (r, i) {
-    var b = el("button", "opzione", r.testo);
+    var b = el("button", "opzione" + (r.testo.split(" ").some(function (w) { return w.length >= 11; }) ? " lunga" : ""), r.testo);
     b.type = "button";
     b.addEventListener("click", function () { sel = i; mostraSelezione(); confermaSelezione(); });
     area.appendChild(b);

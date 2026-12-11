@@ -109,29 +109,34 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .carta.centro:focus-visible { outline-color: #000; }
 .slider .carta.scelta { outline-color: #fff; box-shadow: 0 0 0 1.2cqw #000; }
 
-/* D3: pentagono di cerchi */
-.cerchi { position: relative; display: block; }
+/* D3: pentagono di quadrati, dentro la sagoma del cervello 3D (che sta dietro, ~77 x 65 cqw al centro dell'area).
+   Quadrati di 20cqw, nessun bordo spesso: il selezionato si distingue per colore, scala e opacita'; gli altri si rimpiccioliscono e diventano
+   semi-trasparenti per lasciare vedere il cervello. Misure da regolare con le variabili qui sotto. */
+.cerchi { --d3-lato: 20cqw; --d3-scala-altri: .75; --d3-opacita-altri: .4; --d3-scala-sel: 1.12; position: relative; display: block; }
 .cerchi .opzione {
-  position: absolute; width: 30cqw; height: 30cqw; border-radius: 50%; background: #bdbdbd;
+  position: absolute; width: var(--d3-lato); height: var(--d3-lato); border-radius: 0; background: #bdbdbd;
   display: flex; align-items: center; justify-content: center; text-align: center;
-  font-size: 3.9cqw; line-height: 1.1; padding: 2cqw; transform: translate(-50%, -50%);
+  font-size: 2.4cqw; line-height: 1.15; padding: 1cqw; transform: translate(-50%, -50%);
+  overflow-wrap: normal; hyphens: none;
 }
+.cerchi .opzione.lunga { font-size: 1.95cqw; } /* etichetta con una parola molto lunga (impostata da app.js) */
+.cerchi .opzione { transition: background .25s, color .25s, opacity .25s, transform .25s ease; }
+.cerchi .opzione:not(.evidenziato):not(.scelta) { transform: translate(-50%, -50%) scale(var(--d3-scala-altri)); opacity: var(--d3-opacita-altri); }
+.cerchi .opzione.evidenziato:not(.scelta) { transform: translate(-50%, -50%) scale(var(--d3-scala-sel)); background: #a8a8a8; }
 .cerchi .scelta { transform: translate(-50%, -50%) scale(1.06); }
-/* Cerchio evidenziato (rotella): più grande, contorno nero spesso, scritta più scura. Se confermato diventa pieno nero (.scelta). */
-.cerchi .opzione { transition: background .18s, color .18s, opacity .12s, transform .18s ease, box-shadow .18s ease; }
-.cerchi .opzione.evidenziato:not(.scelta) { transform: translate(-50%, -50%) scale(1.12); box-shadow: 0 0 0 1.3cqw #000; background: #a8a8a8; }
-/* Pentagono regolare: centro al centro dell'area, raggio 30.07cqw (lato 35.35cqw, aria tra i cerchi 5.35cqw). Posizioni calcolate, in cqw dal centro. */
+@media (prefers-reduced-motion: reduce) { .cerchi .opzione { transition: none; } }
+/* Pentagono regolare di raggio 21.5cqw (lato 25.3cqw, aria tra i quadrati 5.3cqw), centrato sul cervello (3.1cqw sopra il centro dell'area). Posizioni in cqw dal centro. */
 /* Cervello 3D dietro ai cerchi (superpoteri): sfuma ai bordi nel fondo della pagina. z-index -1: sta sopra ai quadratini e sotto ai cerchi */
 .cervello-d3 { position: absolute; left: 50%; top: 50%; width: 150cqw; height: 150cqw; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;
   -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); }
 /* Cervello 3D come sfondo tenue delle altre domande: opacità da regolare qui sotto (più alta = più visibile) */
 .cervello-sfondo { position: absolute; left: 50%; top: 52%; width: 140cqw; height: 140cqw; transform: translate(-50%, -50%); z-index: -1; pointer-events: none; opacity: .55;
   -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent 100%); mask-image: radial-gradient(closest-side, #000 60%, transparent 100%); }
-.cerchi .opzione:nth-child(1) { left: calc(50% + 0.00cqw); top: calc(50% + -27.20cqw); }
-.cerchi .opzione:nth-child(2) { left: calc(50% + 28.60cqw); top: calc(50% + -6.42cqw); }
-.cerchi .opzione:nth-child(3) { left: calc(50% + 17.68cqw); top: calc(50% + 27.20cqw); }
-.cerchi .opzione:nth-child(4) { left: calc(50% + -17.68cqw); top: calc(50% + 27.20cqw); }
-.cerchi .opzione:nth-child(5) { left: calc(50% + -28.60cqw); top: calc(50% + -6.42cqw); }
+.cerchi .opzione:nth-child(1) { left: calc(50% + 0.00cqw); top: calc(50% + -24.60cqw); }
+.cerchi .opzione:nth-child(2) { left: calc(50% + 20.45cqw); top: calc(50% + -9.74cqw); }
+.cerchi .opzione:nth-child(3) { left: calc(50% + 12.64cqw); top: calc(50% + 14.29cqw); }
+.cerchi .opzione:nth-child(4) { left: calc(50% + -12.64cqw); top: calc(50% + 14.29cqw); }
+.cerchi .opzione:nth-child(5) { left: calc(50% + -20.45cqw); top: calc(50% + -9.74cqw); }
 
 /* D4: carosello senza frecce. Oggetti assoluti: posizione, scala e trasparenza arrivano da app.js (--x, --s, --o) e scivolano con una transizione. */
 .carosello { position: relative; display: block; touch-action: none; }
@@ -324,7 +329,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .tema-vv .oggetto.scelta .icona { background: var(--tv-nero); color: var(--tv-verde) !important; }
 .tema-vv .oggetto .etichetta { font-weight: 800; }
 .tema-vv .carta { border-radius: 0; border: var(--ref-tratto) solid var(--tv-nero); font-weight: 700; letter-spacing: -.02em; }
-.tema-vv .cerchi .opzione { background: var(--tv-bianco); border: var(--ref-tratto) solid var(--tv-nero); font-weight: 800; }
+.tema-vv .cerchi .opzione { background: var(--tv-bianco); border: .3cqw solid var(--tv-nero); color: var(--tv-nero); font-weight: 800; } /* filo sottile uguale per tutti (niente bordo che si ingrossa) */
 .tema-vv .cerchi .opzione.evidenziato:not(.scelta) { background: var(--tv-verde); }
 .tema-vv .opzione.scelta, .tema-vv .carta.scelta { background: var(--tv-nero) !important; color: var(--tv-verde) !important; }
 
