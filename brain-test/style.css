@@ -121,7 +121,6 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 }
 .cerchi .opzione.lunga { font-size: 2.35cqw; } /* etichetta con una parola molto lunga (impostata da app.js) */
 .cerchi .opzione { transition: background .25s, color .25s, opacity .25s, transform .25s ease; }
-.tema-vv .cerchi .opzione:not(.evidenziato):not(.scelta) { background: #a9c0ff; } /* lilla dei quadratini in alto a destra, con l'opacità degli altri */
 .cerchi .opzione:not(.evidenziato):not(.scelta) { transform: translate(-50%, -50%) scale(var(--d3-scala-altri)); opacity: var(--d3-opacita-altri); color: transparent; } /* la scritta compare solo sul quadrato selezionato */
 .cerchi .opzione.evidenziato:not(.scelta) { transform: translate(-50%, -50%) scale(var(--d3-scala-sel)); background: #a8a8a8; }
 .cerchi .scelta { transform: translate(-50%, -50%) scale(1.06); }
@@ -333,9 +332,11 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .tema-vv .oggetto.scelta .icona { background: transparent; color: var(--tv-verde) !important; }
 .tema-vv .oggetto .etichetta { font-weight: 800; }
 .tema-vv .carta { border-radius: 0; border: var(--ref-tratto) solid var(--tv-nero); font-weight: 700; letter-spacing: -.02em; }
-.tema-vv .cerchi .opzione { background: var(--tv-bianco); border: .3cqw solid var(--tv-nero); color: var(--tv-nero); font-weight: 800; } /* filo sottile uguale per tutti (niente bordo che si ingrossa) */
-.tema-vv .cerchi .opzione.evidenziato:not(.scelta) { background: var(--tv-verde); }
+/* Superpoteri: come gli oggetti, niente sfondo; contorno verde e scritta verde (la scritta si vede solo sul selezionato) */
+.tema-vv .cerchi .opzione { background: transparent; border: calc(var(--ref-tratto) * 1.4) solid var(--tv-verde); color: var(--tv-verde); font-weight: 800; }
+.tema-vv .cerchi .opzione.evidenziato:not(.scelta) { background: transparent; }
 .tema-vv .opzione.scelta, .tema-vv .carta.scelta { background: var(--tv-nero) !important; color: var(--tv-verde) !important; }
+.tema-vv .cerchi .opzione.scelta { background: transparent !important; } /* superpoteri confermato: resta il contorno, senza riempimento */
 
 @media (prefers-reduced-motion: reduce) {
   .finestra-nera { transition: none; }
