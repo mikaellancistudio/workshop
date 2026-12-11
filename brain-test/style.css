@@ -304,7 +304,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
   font: 500 2.8cqw/1 var(--tv-mono); letter-spacing: .06em; padding: 1.5cqw 1.8cqw; }
 .ref-estetica.tema-vv .tm-passi { display: flex; gap: .8cqw; position: absolute; right: 7cqw; top: 7cqw; z-index: 6; align-items: center; }
 .tm-passi i { width: 4.2cqw; height: 4.2cqw; background: var(--tv-bianco); border: var(--ref-tratto) solid var(--tv-nero); }
-.tm-passi i.fatto { background: var(--tv-nero); }
+.tm-passi i.fatto { background: #a9c0ff; border-color: #a9c0ff; } /* domande gia' fatte: stesso azzurro chiaro dei riquadri del blob tracking (.mirino), visibile sul fondo scuro */
 .tm-passi i.attivo { background: var(--tv-verde); }
 
 /* D1: numero a font pixel su tessera verde */
