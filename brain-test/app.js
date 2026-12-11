@@ -368,6 +368,12 @@ function mostraDomanda() {
   else if (d.tipo === "slider") costruisciSlider(area, d);
   else if (d.tipo === "cerchi") costruisciCerchi(area, d);
   else costruisciElenco(area, d);
+  // Cervello 3D tenue come sfondo (le domande con i cerchi lo hanno già dietro ai cerchi, con i superpoteri)
+  if (d.tipo !== "cerchi") {
+    var sfondo = el("div", "cervello-sfondo");
+    schermata.appendChild(sfondo);
+    montaCervello(sfondo, Object.assign({}, CERVELLO3D.paletteIdle, { riempimento: CERVELLO3D.riempimentoSfondo || 0.6 }), [sfondo]);
+  }
 }
 
 // D1 -> schermata successiva: zoom verso la camera di numero e schede, pagina al buio, comparsa della nuova dal buio.
