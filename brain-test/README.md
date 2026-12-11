@@ -7,7 +7,7 @@ Schermata iniziale (idle), 4 domande, poi un risultato tra 10 archetipi. HTML + 
 - `python3 -m http.server 8765` nella cartella e apri http://localhost:8765
 
 ## Schermata iniziale e RIPROVA
-All'apertura si vede l'idle ("gira la rotella"): tutta la pagina è scura (#04051a, come il fondo della scena 3D), col cervello in alto e le scritte e la freccia bianche in basso (stili `.idle` in `style.css`; il cervello SVG di ripiego sta sullo stesso fondo scuro). Il test parte con clic/tocco, Invio/Spazio/Freccia giù o rotellina del mouse
+All'apertura si vede l'idle ("gira la rotella"): tutta la pagina è scura (#04051a, come il fondo della scena 3D), col cervello in alto e le scritte e la freccia bianche in basso (stili `.idle` in `style.css`). Il test parte con clic/tocco, Invio/Spazio/Freccia giù o rotellina del mouse
 (funzione `avviaTest` in `app.js`: è il punto dove collegare in futuro il sensore). RIPROVA nel risultato torna all'idle
 e azzera tutto. Dopo l'avvio per ~400 ms i tocchi sulle risposte sono ignorati.
 
@@ -86,8 +86,7 @@ Nella schermata idle e nella zona alta della carta c'è un cervello 3D (three.js
   Per aggiornarla: in una cartella FUORI dal progetto `npm pack three@VERSIONE`, estrai e copia gli stessi file
   (three.module.js, three.core.js e i moduli in `examples/jsm` elencati dagli import) più `LICENSE`. Nel progetto NON deve esserci
   `package.json` né lockfile (romperebbero la build Cloudflare).
-- **Solo SVG**: se il WebGL manca o il caricamento fallisce resta da solo il cervello SVG (un avviso in console). Per forzarlo
-  togli la riga `<script type="module" src="cervello3d/index.js">` da `index.html`.
+- **Senza 3D**: il cervello disegnato (SVG) non esiste più. Se il WebGL manca o il caricamento fallisce resta solo la zona scura (un avviso in console). Per escludere il 3D basta togliere da `index.html` la riga `<script type="module" src="cervello3d/index.js">`.
 
 ## Ritocco "reference estetica" delle domande
 Piccolo ritocco ispirato alle reference del Figma, solo sulle 4 domande (testi, risposte, controlli e animazioni invariati):
@@ -117,8 +116,8 @@ Per tornare indietro basta cambiare `TEMA_UI` in `"base"`, nessun revert.
 - **Idle e risultato** hanno la stessa cornice delle domande (`decoraCornice` in `app.js`): barra "BRAIN TEST", tessera ("0/4" nell'idle, "4/4" nel risultato), microtesti agli angoli, banda scorrevole,
   font Manrope/Roboto Mono. L'idle resta scuro (#04051a, 3D e scritte bianche) con barra nera e tessera verde; il risultato ha lo sfondo lavanda a quadrati pixel attorno alla carta (stessa carta,
   stessi colori per archetipo) e RIPROVA verde con freccia, angoli 0. Con `TEMA_UI = "base"` o `REF_ESTETICA = false` queste due schermate tornano come prima.
-- **Caricamento del 3D**: il cervello SVG è visibile subito (idle e carta); quando il 3D è pronto il canvas compare in dissolvenza (~400 ms, classi `con-3d`/`subito` in `style.css`, `segnaCon3d` in `app.js`),
-  nella stessa zona. Finché il 3D si carica c'è il microtesto `<CARICAMENTO...>` nella cornice; sparisce al "pronto" o all'errore (evento `cervello3d-errore`). Se WebGL manca o il modello non si scarica resta l'SVG definitivo.
+- **Caricamento del 3D**: finché non è pronto la zona resta scura con `<CARICAMENTO...>`; quando è pronto il canvas compare in dissolvenza (~400 ms, classi `con-3d`/`subito` in `style.css`, `segnaCon3d` in `app.js`),
+  nella stessa zona. Finché il 3D si carica c'è il microtesto `<CARICAMENTO...>` nella cornice; sparisce al "pronto" o all'errore (evento `cervello3d-errore`). Se WebGL manca o il modello non si scarica resta la zona scura, senza ripiego. (vecchio: SVG definitivo.
 
 
 ## Arduino (rotella)
