@@ -11,11 +11,15 @@
   --tv-blu-etichetta: #1c1cff;  /* tag "OPEN /" */
   --tv-blu-retro: #2f4ea3;      /* finestre retro e mirini: resta questo blu, sul lavanda regge */
   --tv-grigio-testo: #b4b2d6;   /* microtesti HUD e testi secondari, chiari sul blu notte (era #4a4466) */
-  --tv-sans: "Manrope", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-  --tv-mono: "Roboto Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --tv-sans: "Gravity Expanded", "Manrope", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --tv-mono: "Gravity Expanded", "Roboto Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --tv-pixelfont: "Pixelify Sans", "Courier New", ui-monospace, monospace;
 }
 /* Font locali (SIL Open Font License), sottoinsieme latino: nessun collegamento esterno, il totem funziona offline. */
+/* ABC Gravity Expanded (versione Trial): tutte le scritte. I numeri grandi restano in Pixelify Sans (--tv-pixelfont). */
+@font-face { font-family: "Gravity Expanded"; src: url("font/GravityExpanded-Regular.otf") format("opentype"); font-weight: 100 599; font-display: swap; }
+@font-face { font-family: "Gravity Expanded"; src: url("font/GravityExpanded-Bold.otf") format("opentype"); font-weight: 600 799; font-display: swap; }
+@font-face { font-family: "Gravity Expanded"; src: url("font/GravityExpanded-Black.otf") format("opentype"); font-weight: 800 900; font-display: swap; }
 @font-face { font-family: "Manrope"; src: url("font/Manrope.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 @font-face { font-family: "Roboto Mono"; src: url("font/RobotoMono.woff2") format("woff2"); font-weight: 100 700; font-display: swap; }
 @font-face { font-family: "Pixelify Sans"; src: url("font/PixelifySans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
@@ -40,7 +44,7 @@ body { display: flex; justify-content: center; align-items: center; overflow: hi
   height: min(100vh, 177.78vw);
   background: #e6e6e6;
   color: #000;
-  font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-family: "Gravity Expanded", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   font-weight: 800;
   letter-spacing: 0.02em;
   overflow: hidden;
@@ -110,7 +114,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .cerchi .opzione {
   position: absolute; width: 30cqw; height: 30cqw; border-radius: 50%; background: #bdbdbd;
   display: flex; align-items: center; justify-content: center; text-align: center;
-  font-size: 3.9cqw; line-height: 1.1; padding: 2cqw; transform: translate(-50%, -50%);
+  font-size: 3.1cqw; line-height: 1.1; padding: 1.5cqw; transform: translate(-50%, -50%);
 }
 .cerchi .scelta { transform: translate(-50%, -50%) scale(1.06); }
 /* Cerchio evidenziato (rotella): più grande, contorno nero spesso, scritta più scura. Se confermato diventa pieno nero (.scelta). */
@@ -183,7 +187,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
   -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); } /* il bordo basso sfuma nel fondo: nessuno stacco */
 .idle .cervello svg { width: 78cqw; margin: 0 auto; }
 .idle-testi { text-align: center; }
-.idle-titolo { font-size: 9.6cqw; line-height: 1.1; font-weight: 900; letter-spacing: 0.06em; }
+.idle-titolo { font-size: 7.6cqw; line-height: 1.1; font-weight: 900; letter-spacing: 0.06em; }
 .idle-sotto { font-size: 5cqw; font-weight: 600; margin-top: 3cqw; letter-spacing: 0.02em; }
 .idle-freccia { color: #fff; }
 .idle-freccia svg { width: 11cqw; height: 11cqw; display: block; animation: su-giu 1.4s ease-in-out infinite; }
@@ -357,7 +361,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .ref-estetica.tema-vv:not(.carica-3d) .tm-carica { display: none; }
 
 /* ---- Scheda Arduino: pulsante CONNETTI SCHEDA, indicatore SCHEDA e pannello dei valori (arduino.js) ---- */
-.ard-controlli { position: absolute; left: 7cqw; top: 12cqw; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 1.2cqw; font-family: "Roboto Mono", ui-monospace, monospace; color: #fff; }
+.ard-controlli { position: absolute; left: 7cqw; top: 12cqw; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 1.2cqw; font-family: var(--tv-mono, "Roboto Mono", ui-monospace, monospace); color: #fff; }
 .ard-connetti { font: inherit; font-size: 1.9cqw; letter-spacing: .12em; color: var(--tv-verde, #43d46b); background: rgba(0, 0, 0, .35); border: .25cqw solid currentColor; border-radius: 0; padding: 1.1cqw 2.2cqw; opacity: .6; cursor: pointer; }
 .ard-connetti:hover, .ard-connetti:focus-visible { opacity: 1; }
 .ard-indicatore { font-size: 1.8cqw; letter-spacing: .1em; opacity: .6; text-transform: none; }
