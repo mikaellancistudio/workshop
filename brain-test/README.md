@@ -119,13 +119,15 @@ Per tornare indietro basta cambiare `TEMA_UI` in `"base"`, nessun revert.
   nella stessa zona. Finché il 3D si carica c'è il microtesto `<CARICAMENTO...>` nella cornice; sparisce al "pronto" o all'errore (evento `cervello3d-errore`). Se WebGL manca o il modello non si scarica resta la zona scura, senza ripiego.
 
 
-## Arduino (rotella)
+## Arduino (rotella e distanza)
 
-La rotella del totem e' un encoder EC11 su un Arduino Nano, letto dal browser con Web Serial (solo Chrome o Edge). Il sensore di distanza per ora non e' usato.
+La rotella del totem e' un encoder EC11 su un Arduino Nano, letto dal browser con Web Serial (solo Chrome o Edge). Sulla stessa scheda c'e' il sensore di distanza HC-SR04 (Trig D2, Echo D3): la riga seriale e' `enc:12,btn:0,clk:3,dist:34.2` (`dist` in cm, `-1` = nessuna eco).
 
 - `arduino.js` (collegamento seriale, interprete scatti/clic, simulatore, pulsante CONNETTI SCHEDA, pannello D) e `dati/arduino.js` (parametri: inversione, scatti per passo, accelerazione del numero).
 - Le regole dell'interazione stanno in un solo punto di `app.js`, il blocco "REGOLE DELLA ROTELLA". Idle: scatto o clic avvia. D1: scatto +/-1 (veloce x3), clic conferma. D2, D3, D4: scatto sposta, clic conferma. Risultato: clic = RIPROVA (prima domanda). Tastiera e rotellina del mouse funzionano come prima.
 - Tasti: C connetti, S simulazione (anche `?sim=1`), D pannello dei valori; in simulazione `.` e `,` = scatto, `X` = clic.
+- **Sinapsi guidate dalla distanza** (`sinapsi.js`, solo nella prima pagina e solo se la scheda manda `dist`): nessuno davanti (nessuna eco, o oltre "lontano") = sinapsi spente; avvicinandosi salgono da 0 ai massimi `velocita 0.80`, `quantita 0.21`, `scia 0.24`, `scarica 3.2` (`sinapsi` in `dati/arduino.js`; corrispondono a `pulseSpeed`, `pulseDensity`, `pulseTrail`, `burstRate` del cervello 3D). I quattro valori oscillano a caso sotto il massimo (cursore "Casualita'"). Senza dati di distanza (nessuna scheda, o firmware vecchio) il cervello resta normale. Nelle altre pagine i valori tornano sempre quelli di `dati/cervello3d.js`.
+- **Pannello di calibrazione** (`calibra.js`): tasto `K` o pulsante CALIBRA DISTANZA nella prima pagina. Mostra la lettura in cm, ECO / NESSUNA ECO, la prossimita' e i quattro valori; si regolano "Vicino" (100%) e "Lontano" (0%) anche mettendosi alla distanza giusta e premendo USA LETTURA, la prontezza del filtro, il tempo senza eco, la casualita' e cosa significa "nessuna eco" (nessuno davanti, oppure qualcuno davanti). I valori restano salvati nel browser (`localStorage`, chiave `brain-test-distanza`); RIPRISTINA VALORI torna a quelli di `dati/arduino.js`. Con la simulazione (S) il pannello ha un cursore per la distanza finta, e `[` / `]` la spostano di 10 cm.
 - Sketch e istruzioni di collegamento: `arduino/brain_test/brain_test.ino` e `arduino/LEGGIMI.txt` (la cartella `arduino` e' in `.assetsignore`: non va online).
 - Provato solo con simulazione e righe finte: non con la scheda vera.
 

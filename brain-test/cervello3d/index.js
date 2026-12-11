@@ -9,6 +9,7 @@
 //   Cervello3D.impostaSuperpotere(id, veloce)  attiva un superpotere sul cervello ("tempo", "vola", "invisibilita", "clonazione", "velocita"; null = nessuno)
 //   Cervello3D.fermaAnimazione()       ferma il ciclo di animazione (da chiamare quando il canvas non si vede)
 //   Cervello3D.impostaPalette(palette) cambia solo i colori { a, b, accento, sfondo }
+//   Cervello3D.impostaImpulsi({ velocita, quantita, scia, scarica }) / ripristinaImpulsi()  sinapsi guidate dal sensore di distanza (sinapsi.js)
 //   Cervello3D.misure           tempi di costruzione (ms) e fps stimati
 // Quando è pronto parte anche l'evento "cervello3d-pronto" su window. Se il WebGL manca o il caricamento fallisce
 // il sito resta col cervello SVG: un solo avviso in console, nessun errore bloccante.
@@ -67,6 +68,21 @@ C.fermaAnimazione = function () {
 }
 
 C.impostaPalette = function (p) { if (scena) scena.impostaPalette(p) }
+// Impulsi (le "sinapsi"): { velocita, quantita, scia, scarica } = pulseSpeed, pulseDensity, pulseTrail, burstRate. La prima pagina li guida col sensore
+// di distanza (sinapsi.js). ripristinaImpulsi() torna ai valori di dati/cervello3d.js (non fa nulla se non erano stati cambiati).
+let impulsiForzati = false
+C.impostaImpulsi = function (v) {
+  if (!scena) return
+  const p = scena.params
+  p.pulseSpeed = v.velocita; p.pulseDensity = v.quantita; p.pulseTrail = v.scia; p.burstRate = v.scarica
+  impulsiForzati = true
+}
+C.ripristinaImpulsi = function () {
+  if (!scena || !impulsiForzati) return
+  const b = impostazioni().parametri, p = scena.params
+  p.pulseSpeed = b.pulseSpeed; p.pulseDensity = b.pulseDensity; p.pulseTrail = b.pulseTrail; p.burstRate = b.burstRate
+  impulsiForzati = false
+}
 // Passa ai nuovi colori in modo graduale (ms millisecondi), senza cambiare l'inquadratura
 C.sfumaPalette = function (p, ms) { if (scena) scena.sfumaPalette(p, ms) }
 

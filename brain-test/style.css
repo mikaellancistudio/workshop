@@ -420,3 +420,31 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 /* Carta finale dopo il viaggio del cervello: la texture a quadrati compare piano (non di colpo), insieme alla colorazione dello sfondo */
 .ref-estetica.tema-vv .schermata.risultato.dopo-volo::before { animation: ris-entra 2.8s ease-in-out .4s both; }
 @media (prefers-reduced-motion: reduce) { .ref-estetica.tema-vv .schermata.risultato.dopo-volo::before { animation: none; } }
+
+/* Pannello di calibrazione del sensore di distanza (calibra.js, tasto K): sopra a tutto, in pixel normali (non in cqw) */
+.cal-pannello { position: fixed; right: 10px; top: 10px; z-index: 60; width: min(380px, calc(100vw - 20px)); max-height: calc(100vh - 20px); overflow: auto; box-sizing: border-box;
+  background: rgba(4, 5, 26, .94); color: #e8ecff; border: 1px solid #39f06a; padding: 12px 14px 14px; font: 12px/1.45 "Roboto Mono", ui-monospace, Menlo, monospace; }
+.cal-pannello[hidden], .cal-sim[hidden] { display: none; }
+.cal-testa { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; color: #39f06a; letter-spacing: .08em; }
+.cal-btn { font: inherit; font-size: 11px; letter-spacing: .06em; color: #39f06a; background: transparent; border: 1px solid #39f06a; padding: 4px 8px; cursor: pointer; border-radius: 0; }
+.cal-btn:hover, .cal-btn:focus-visible { background: #39f06a; color: #04051a; }
+.cal-lettura { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.cal-cm { font-size: 26px; font-weight: 700; color: #fff; letter-spacing: .02em; white-space: nowrap; }
+.cal-stato { font-size: 11px; text-align: right; color: #ff9a8a; }
+.cal-stato[data-ok="1"] { color: #39f06a; }
+.cal-barra { position: relative; height: 18px; margin-top: 10px; background: #12143a; border: 1px solid #2f3a8a; }
+.cal-zona { position: absolute; top: 0; bottom: 0; background: rgba(57, 240, 106, .22); }
+.cal-segno { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: #39f06a; }
+.cal-punto { position: absolute; top: 2px; bottom: 2px; width: 10px; margin-left: -5px; background: #fff; display: none; }
+.cal-scala { display: flex; justify-content: space-between; font-size: 10px; opacity: .6; margin-top: 3px; }
+.cal-pross { margin-top: 8px; color: #fff; }
+.cal-sinapsi { margin-top: 4px; white-space: pre; font-size: 11px; color: #a9c0ff; }
+.cal-titolo { margin: 12px 0 4px; color: #39f06a; letter-spacing: .06em; font-size: 11px; text-transform: uppercase; }
+.cal-nota { font-size: 10px; opacity: .6; margin: 1px 0 6px; }
+.cal-riga { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
+.cal-et { flex: 0 0 112px; }
+.cal-riga input[type="range"] { flex: 1; min-width: 0; accent-color: #39f06a; }
+.cal-val { flex: 0 0 56px; text-align: right; color: #fff; }
+.cal-riga select { flex: 1; min-width: 0; font: inherit; font-size: 11px; background: #12143a; color: #fff; border: 1px solid #2f3a8a; padding: 3px; }
+.cal-spunta { cursor: pointer; }
+.cal-piede { margin-top: 12px; display: flex; justify-content: flex-end; }

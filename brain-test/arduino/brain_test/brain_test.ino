@@ -1,23 +1,27 @@
 /*
-  BRAIN TEST · firmware per Arduino Nano (solo rotella)
-  -----------------------------------------------------
-  Derivato da playbook.ino (Playbook UNIRSM), ridotto al solo encoder EC11.
-  Il sensore di distanza HC-SR04 per ora NON e' usato (si potra' aggiungere dal Playbook: Trig D2, Echo D3).
+  BRAIN TEST · firmware per Arduino Nano (rotella + sensore di distanza)
+  ----------------------------------------------------------------------
+  Derivato da playbook.ino (Playbook UNIRSM), ridotto a encoder EC11 e sensore di distanza HC-SR04.
   Nessuna libreria esterna.
 
   Collegamenti
     Encoder EC11   A -> D5, B -> D6, C (centrale) -> GND, pulsante -> A0 e GND (niente 5V)
+    HC-SR04        VCC -> 5V, Trig -> D2, Echo -> D3, GND -> GND
 
   Uscita seriale (115200 baud), una riga ogni ~30 ms:
-    enc:12,btn:0,clk:3
+    enc:12,btn:0,clk:3,dist:34.2
   enc = scatti con segno (cresce girando in un verso, cala nell'altro)
   btn = 1 mentre il pulsante e' premuto
   clk = numero di clic dall'accensione (il sito conta le DIFFERENZE tra una riga e l'altra)
+  dist = distanza in cm dell'oggetto o della persona davanti al sensore; -1 = nessuna eco (nessuno davanti o fuori portata, circa 4 m)
 */
 
 const uint8_t ENC_A_PIN = 5;   // PD5
 const uint8_t ENC_B_PIN = 6;   // PD6
 const uint8_t ENC_SW_PIN = A0; // PC0, usato come ingresso digitale
+const uint8_t TRIG_PIN = 2;
+const uint8_t ECHO_PIN = 3;    // INT1
+const unsigned long ECHO_TIMEOUT = 25000; // microsecondi, circa 4 m
 
 const unsigned long PERIOD_MS = 30; // ~33 letture al secondo
 unsigned long lastSend = 0;
@@ -62,11 +66,36 @@ void encoderInit() {
   PCICR |= _BV(PCIE1) | _BV(PCIE2);
 }
 
+// ------------------------------------------------------------------ HC-SR04
+// Eco misurata a interrupt (D3 = INT1): il loop non si ferma e l'encoder resta preciso. Come nel Playbook.
+volatile unsigned long echoStart = 0, echoWidth = 0;
+
+void echoISR() {
+  if (PIND & _BV(3)) echoStart = micros();
+  else if (echoStart) { echoWidth = micros() - echoStart; echoStart = 0; }
+}
+
+// Restituisce l'ultima misura e fa partire la successiva.
+float readDistanceCm() {
+  noInterrupts();
+  unsigned long us = echoWidth;
+  echoWidth = 0;
+  interrupts();
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+  if (us == 0 || us > ECHO_TIMEOUT) return -1;
+  return us / 58.0; // andata e ritorno a ~343 m/s
+}
+
 // ------------------------------------------------------------------ setup / loop
 void setup() {
   Serial.begin(115200);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  attachInterrupt(digitalPinToInterrupt(ECHO_PIN), echoISR, CHANGE);
   encoderInit();
-  Serial.println(F("# brain_test firmware v1 - encoder"));
+  Serial.println(F("# brain_test firmware v2 - encoder + distanza"));
 }
 
 void loop() {
@@ -79,9 +108,11 @@ void loop() {
   unsigned int clk = clicks;
   interrupts();
   int btn = digitalRead(ENC_SW_PIN) == LOW;
+  float dist = readDistanceCm();
 
   Serial.print(F("enc:"));  Serial.print(enc);
   Serial.print(F(",btn:")); Serial.print(btn);
   Serial.print(F(",clk:")); Serial.print(clk);
+  Serial.print(F(",dist:")); Serial.print(dist, 1);
   Serial.println();
 }

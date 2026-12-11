@@ -125,7 +125,7 @@ ctx.provaOverride = vm.runInContext("(function(){ ARCHETIPI.Nerd.palette3d = { a
 if (ctx.provaOverride.a !== "#123456" || ctx.provaOverride.b !== pal[6].b) ko("override palette3d non funziona");
 else console.log("Override palette3d: ok");
 
-// Interprete della scheda (arduino.js): righe finte -> scatti e clic. Il sensore di distanza ("dist") deve essere ignorato.
+// Interprete della scheda (arduino.js): righe finte -> scatti e clic. La distanza ("dist") non deve disturbare scatti e clic.
 {
   const vmA = vm.createContext({});
   vm.runInContext(fs.readFileSync(path.join(radice, "arduino.js"), "utf8"), vmA);
@@ -146,12 +146,50 @@ else console.log("Override palette3d: ok");
   prova("salto maggiore di 50", {}, [["enc:0,btn:0,clk:0"], ["enc:80,btn:0,clk:0"], ["enc:81,btn:0,clk:0"]], "R s1");
   prova("salto di esattamente 50 e' valido", {}, [["enc:0,btn:0,clk:0"], ["enc:50,btn:0,clk:0"]], "s50");
   prova("inversione", { invertiEncoder: true }, [["enc:0,btn:0,clk:0"], ["enc:2,btn:0,clk:0"]], "s-2");
-  prova("dist ignorata", {}, [["dist:34.2"], ["enc:0,btn:0,clk:0,dist:-1"], ["enc:1,btn:0,clk:0,dist:20.5"]], "s1");
+  prova("dist non disturba l'encoder", {}, [["dist:34.2"], ["enc:0,btn:0,clk:0,dist:-1"], ["enc:1,btn:0,clk:0,dist:20.5"]], "s1");
   prova("righe di commento e rumore", {}, [["# brain_test firmware"], ["enc:0,btn:0,clk:0"], ["enc:abc,x"], ["enc:1,btn:0,clk:0"]], "s1");
   const lenta = prova("velocita", {}, [["enc:0,clk:0", 0], ["enc:1,clk:0", 500], ["enc:2,clk:0", 2000]], "s1 s1");
   const veloce = prova("velocita", {}, Array.from({ length: 11 }, (_, i) => ["enc:" + i + ",clk:0", i * 50]), "s1 s1 s1 s1 s1 s1 s1 s1 s1 s1");
   if (lenta[1].velocita !== 1 || veloce[9].velocita !== 10) ko("arduino: velocita scatti/secondo sbagliata (" + lenta[1].velocita + "," + veloce[9].velocita + ")");
   console.log("Interprete scheda (arduino.js): " + (errori === 0 ? "ok" : "CON ERRORI"));
+
+  // Distanza (HC-SR04): prossimita' 0..1 con "vicino"/"lontano", nessuna eco, senza dati, nessunaEco = presenza
+  {
+    const T = A.creaTaratura({}, null); // valori predefiniti: vicino 50, lontano 200, liscia 0.35, tenuta 1500 ms
+    const D = A.creaDistanza(T);
+    const rig = (cm, ora) => { D.ingresso(A.leggiRiga("enc:0,btn:0,clk:0,dist:" + cm), ora); return D.leggi(ora); };
+    const uguale = (a, b) => Math.abs(a - b) < 0.02;
+    const prima = D.leggi(0);
+    if (prima.dati || prima.prossimita !== 0) ko("distanza: senza dati deve essere 'dati: false'");
+    T.liscia = 1; // senza filtro per prove esatte
+    if (!uguale(rig(200, 1000).prossimita, 0)) ko("distanza: a 'lontano' la prossimita' deve essere 0");
+    if (!uguale(rig(125, 1100).prossimita, 0.5)) ko("distanza: a meta' strada la prossimita' deve essere 0.5");
+    if (!uguale(rig(50, 1200).prossimita, 1) || !uguale(rig(10, 1300).prossimita, 1)) ko("distanza: a 'vicino' o meno deve essere 1");
+    if (!uguale(rig(350, 1400).prossimita, 0)) ko("distanza: oltre 'lontano' deve essere 0");
+    const eco = rig(100, 2000);
+    const senza = D.ingresso(A.leggiRiga("enc:0,dist:-1"), 2500) || D.leggi(2500); // 500 ms senza eco: ancora valida (tenuta 1500)
+    if (!senza.eco) ko("distanza: una breve mancanza di eco non deve far sparire la presenza");
+    const dopo = D.leggi(3700); // 1700 ms senza eco
+    if (dopo.eco || dopo.prossimita !== 0) ko("distanza: senza eco oltre la tenuta nessuno e' davanti (prossimita' 0)");
+    T.nessunaEco = "presenza";
+    if (!uguale(D.leggi(3700).prossimita, 0.5)) ko("distanza: nessunaEco='presenza' deve dare 0.5");
+    T.nessunaEco = "assenza";
+    if (D.leggi(3700 + 3500).dati) ko("distanza: dopo 3 s senza righe con dist i dati non sono piu' recenti");
+    T.attiva = false; D.ingresso(A.leggiRiga("dist:100"), 9000);
+    if (D.leggi(9000).dati) ko("distanza: attiva=false deve ignorare il sensore");
+    // il cervello: i valori delle sinapsi stanno sempre fra 0 e i massimi
+    const vs = vm.createContext({ window: {}, document: {}, requestAnimationFrame: undefined });
+    vm.runInContext("var window = this; var ARDUINO_CONFIG = {sinapsi:{velocita:0.8,quantita:0.21,scia:0.24,scarica:3.2}};", vs);
+    vm.runInContext(fs.readFileSync(path.join(radice, "sinapsi.js"), "utf8"), vs);
+    const Sn = vm.runInContext("Sinapsi", vs);
+    const z = Sn.calcola(0, 0.5, { velocita: 1, quantita: 1, scia: 1, scarica: 1 });
+    const m = Sn.calcola(1, 0, { velocita: 0, quantita: 0, scia: 0, scarica: 0 });
+    const meta = Sn.calcola(1, 1, { velocita: 0.5, quantita: 0.5, scia: 0.5, scarica: 0.5 });
+    if (Object.values(z).some((x) => x !== 0)) ko("sinapsi: con prossimita' 0 tutti i valori devono essere 0");
+    if (m.velocita !== 0.8 || m.quantita !== 0.21 || m.scia !== 0.24 || m.scarica !== 3.2) ko("sinapsi: con prossimita' 1 e casualita' 0 devono valere i massimi");
+    if (!uguale(meta.scarica, 1.6)) ko("sinapsi: casualita' 1 con fattore 0.5 deve dare meta' del massimo");
+    console.log("Distanza e sinapsi (arduino.js, sinapsi.js): " + (errori === 0 ? "ok" : "CON ERRORI"));
+  }
 }
 
 // Musica (dati/musica.js): 10 variazioni con id validi (gli stessi dei cervelli 3D), strati ben formati, nessun campione di rete.

@@ -1,8 +1,9 @@
-BRAIN TEST - COLLEGARE LA ROTELLA (ARDUINO NANO + ENCODER)
+BRAIN TEST - COLLEGARE ROTELLA E SENSORE DI DISTANZA (ARDUINO NANO)
 
 La rotella del totem e' un encoder EC11 collegato a un Arduino Nano via USB.
 Girare = scegliere, premere = confermare.
-Sensore di distanza: non usato per ora (si potra' aggiungere dal Playbook: Trig D2, Echo D3).
+Sensore di distanza HC-SR04: guida le sinapsi della prima pagina (nessuno davanti = spente; piu' ti avvicini, piu' si accendono).
+Si calibra dal sito con il tasto K (pannello CALIBRAZIONE DISTANZA). Se avevi caricato la versione precedente dello sketch, ricaricalo (punto 2).
 
 1. COLLEGAMENTI (foro per foro)
 
@@ -14,7 +15,17 @@ Sensore di distanza: non usato per ora (si potra' aggiungere dal Playbook: Trig 
    Pulsante (un capo)  A0
    Pulsante (l'altro)  GND
 
-   Niente 5V: l'encoder non ne ha bisogno (usa le resistenze interne della scheda).
+   Sensore HC-SR04     Arduino Nano
+   -----------------   -----------------------------
+   VCC                 5V
+   Trig                D2
+   Echo                D3
+   GND                 GND
+
+   Punta il sensore verso la zona da cui arrivano le persone (altezza petto). Portata utile 5 cm - 4 m. Se non c'e' nessuno
+   davanti, il sensore non riceve eco e le sinapsi si spengono.
+
+   Niente 5V per l'encoder: non ne ha bisogno (usa le resistenze interne della scheda).
    Se gira "al contrario" non serve scambiare i fili: vedi il punto 6.
 
 2. CARICARE LO SKETCH (solo la prima volta, per un Nano nuovo)

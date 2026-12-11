@@ -1,14 +1,15 @@
 // Collegamento con la scheda Arduino (Web Serial, solo Chrome/Edge) e simulatore. Script globale, nessun modulo, nessuna libreria.
-// Per ora si usa SOLO la rotella (encoder): scatti e clic. Il sensore di distanza non è usato: la chiave "dist" viene ignorata.
+// Rotella (encoder): scatti e clic. Sensore di distanza HC-SR04 (chiave "dist"): serve alla prima pagina (sinapsi) e si calibra dal pannello (tasto K).
 // Adattato da Playbook (serial.js, sensors/encoder.js) senza importare nulla.
 //
-// Protocollo (115200 baud, una riga ogni ~30 ms):   enc:12,btn:0,clk:3
+// Protocollo (115200 baud, una riga ogni ~30 ms):   enc:12,btn:0,clk:3,dist:34.2     (dist in cm; -1 = nessuna eco)
 //   enc = scatti con segno (cresce girando in un verso, cala nell'altro), clk = numero di clic (cresce a ogni pressione), btn = 1 mentre è premuto.
 //
 // Uso da app.js:  Arduino.on("scatto", function (e) { e.passo, e.velocita })   // passo: +n / -n scatti, velocita: scatti al secondo
 //                 Arduino.on("clic", function () {})
 //                 Arduino.on("stato", function (e) { e.tipo, e.testo })       // tipo: nonsupportato | scollegata | collegata | simulazione
 //                 Arduino.on("dati", function (e) {})                         // ogni riga letta (per il pannello D)
+//                 Arduino.distanza.leggi(Date.now())  // { dati, eco, cm, grezzo, prossimita 0..1 }   Arduino.taratura = parametri calibrabili
 // Per le prove: Arduino.riga("enc:5,btn:0,clk:1") fa entrare una riga finta come se arrivasse dalla scheda.
 (function (radice) {
   "use strict";
@@ -72,6 +73,45 @@
     };
   }
 
+  // ---- Distanza (HC-SR04) ----------------------------------------------------------------------------------------------------
+  // Valori calibrabili: partono da ARDUINO_CONFIG.distanza, poi vale quello scelto nel pannello (salvato in localStorage).
+  var CHIAVE_TARATURA = "brain-test-distanza";
+  var TARATURA_PRED = { attiva: true, vicino: 50, lontano: 200, liscia: 0.35, tenutaEcoMs: 1500, nessunaEco: "assenza", casualita: 0.5 };
+  function creaTaratura(cfg, salvato) {
+    var t = {}, k;
+    for (k in TARATURA_PRED) t[k] = cfg && cfg.distanza && cfg.distanza[k] !== undefined ? cfg.distanza[k] : TARATURA_PRED[k];
+    if (salvato) for (k in TARATURA_PRED) if (k in salvato && typeof salvato[k] === typeof TARATURA_PRED[k]) t[k] = salvato[k];
+    if (t.nessunaEco !== "assenza" && t.nessunaEco !== "presenza") t.nessunaEco = "assenza";
+    return t;
+  }
+  // Interprete della distanza (puro, come quello dell'encoder): ingresso(valori, ora) a ogni riga, leggi(ora) quando serve.
+  // prossimita: 0 = nessuno / lontano, 1 = vicinissimo. Senza eco: 0 (o 0.5 se nessunaEco = "presenza"). Senza dati dalla scheda: dati = false.
+  function creaDistanza(taratura) {
+    var s = { grezzo: null, cm: null, ultimoEco: 0, ultimaRiga: 0 };
+    return {
+      stato: s,
+      ingresso: function (v, ora) {
+        if (!("dist" in v)) return;
+        s.ultimaRiga = ora; s.grezzo = v.dist;
+        if (v.dist >= 0) {
+          s.cm = s.cm == null || ora - s.ultimoEco > 5000 ? v.dist : s.cm + (v.dist - s.cm) * Math.min(1, Math.max(0.02, taratura.liscia));
+          s.ultimoEco = ora;
+        }
+      },
+      leggi: function (ora) {
+        var recenti = s.ultimaRiga > 0 && ora - s.ultimaRiga < 3000; // la scheda manda ancora la distanza
+        var eco = recenti && s.ultimoEco > 0 && ora - s.ultimoEco < taratura.tenutaEcoMs;
+        var p = 0;
+        if (recenti && taratura.attiva !== false) {
+          if (eco) p = Math.min(1, Math.max(0, (taratura.lontano - s.cm) / Math.max(1, taratura.lontano - taratura.vicino)));
+          else p = taratura.nessunaEco === "presenza" ? 0.5 : 0;
+        }
+        return { dati: recenti && taratura.attiva !== false, ricevuti: recenti, eco: eco, cm: eco ? s.cm : null, grezzo: recenti ? s.grezzo : null, prossimita: p };
+      },
+      azzera: function () { s.grezzo = null; s.cm = null; s.ultimoEco = 0; s.ultimaRiga = 0; }
+    };
+  }
+
   // ---- Eventi semplici verso app.js ----
   var ascoltatori = {};
   function on(nome, fn) { (ascoltatori[nome] = ascoltatori[nome] || []).push(fn); }
@@ -82,7 +122,11 @@
 
   var cfgGlobale = unisci(typeof ARDUINO_CONFIG !== "undefined" ? ARDUINO_CONFIG : null);
   var interprete = creaInterprete(cfgGlobale);
-  var A = { config: cfgGlobale, creaInterprete: creaInterprete, leggiRiga: leggiRiga, on: on, interprete: interprete, stato: { tipo: "scollegata", testo: "" }, ultimaRiga: "" };
+  var salvatoTaratura = null;
+  try { salvatoTaratura = typeof localStorage !== "undefined" ? JSON.parse(localStorage.getItem(CHIAVE_TARATURA) || "null") : null; } catch (e) {}
+  var taratura = creaTaratura(cfgGlobale, salvatoTaratura);
+  var distanza = creaDistanza(taratura);
+  var A = { config: cfgGlobale, creaInterprete: creaInterprete, creaDistanza: creaDistanza, creaTaratura: creaTaratura, leggiRiga: leggiRiga, on: on, interprete: interprete, taratura: taratura, distanza: distanza, stato: { tipo: "scollegata", testo: "" }, ultimaRiga: "" };
 
   function cambiaStato(tipo, testo) {
     A.stato = { tipo: tipo, testo: testo || "" };
@@ -94,6 +138,7 @@
     var v = leggiRiga(testo);
     A.ultimaRiga = testo;
     var ev = interprete.ingresso(v, Date.now());
+    distanza.ingresso(v, Date.now());
     emetti("dati", { valori: v, riga: testo, interprete: interprete.stato });
     for (var i = 0; i < ev.length; i++) emetti(ev[i].tipo, ev[i]);
   };
@@ -108,7 +153,7 @@
   async function apri(p) {
     await p.open({ baudRate: cfgGlobale.baud });
     porta = p; voluto = false;
-    interprete.azzera();
+    interprete.azzera(); distanza.azzera();
     cambiaStato("collegata", "scheda collegata");
     leggi(p);
   }
@@ -195,17 +240,25 @@
 
   // ---- Simulatore: stesse righe della scheda vera, per provare senza hardware ----
   // Tasti mentre è attivo:  ,  = scatto indietro   .  = scatto avanti   X = clic
-  var sim = { attivo: false, enc: 0, clk: 0, btn: 0, timer: null };
+  // Distanza simulata: sim.dist = null (nessun dato di distanza: il cervello resta normale), -1 = nessuna eco, altrimenti cm. Si imposta dal pannello di calibrazione o coi tasti [ e ].
+  var sim = { attivo: false, enc: 0, clk: 0, btn: 0, dist: null, timer: null };
   A.sim = sim;
   sim.scatta = function (n) { sim.enc += n; };
+  sim.impostaDistanza = function (cm) { sim.dist = cm == null ? null : Math.max(-1, Math.min(400, Math.round(cm * 10) / 10)); };
   sim.clic = function () { sim.clk += 1; sim.btn = 1; setTimeout(function () { sim.btn = 0; }, 120); };
   A.avviaSimulazione = function () {
     if (sim.attivo) return;
     if (porta) A.scollega();
     sim.attivo = true;
-    interprete.azzera();
+    interprete.azzera(); distanza.azzera();
     cambiaStato("simulazione", "simulazione");
-    sim.timer = setInterval(function () { A.riga("enc:" + sim.enc + ",btn:" + sim.btn + ",clk:" + sim.clk); }, 33);
+    sim.timer = setInterval(function () { A.riga("enc:" + sim.enc + ",btn:" + sim.btn + ",clk:" + sim.clk + (sim.dist == null ? "" : ",dist:" + sim.dist)); }, 33);
+  };
+  A.salvaTaratura = function () { try { localStorage.setItem(CHIAVE_TARATURA, JSON.stringify(taratura)); } catch (e) {} };
+  A.ripristinaTaratura = function () {
+    var nuova = creaTaratura(cfgGlobale, null);
+    for (var k in nuova) taratura[k] = nuova[k];
+    try { localStorage.removeItem(CHIAVE_TARATURA); } catch (e) {}
   };
   A.fermaSimulazione = function () {
     if (!sim.attivo) return;
@@ -233,6 +286,7 @@
       "enc      " + (s.enc == null ? "-" : s.enc) + "\n" +
       "clk      " + (s.clk == null ? "-" : s.clk) + "\n" +
       "btn      " + s.btn + "\n" +
+      "dist     " + (A.distanza.stato.grezzo == null ? "-" : A.distanza.stato.grezzo + " cm") + "\n" +
       "scatti   " + s.scatti + "  (" + s.velocita + "/s)\n" +
       "clic     " + s.clic + "\n" +
       "riga     " + d.riga;
@@ -253,6 +307,8 @@
       if (k === "c") A.collega();
       else if (k === "s") { if (sim.attivo) A.fermaSimulazione(); else A.avviaSimulazione(); }
       else if (k === "d") A.pannello();
+      else if (k === "k") { if (window.Calibra) window.Calibra.alterna(); }
+      else if (sim.attivo && (k === "[" || k === "]")) sim.impostaDistanza((sim.dist == null || sim.dist < 0 ? 150 : sim.dist) + (k === "[" ? -10 : 10));
       else if (sim.attivo && k === ",") sim.scatta(-1);
       else if (sim.attivo && k === ".") sim.scatta(1);
       else if (sim.attivo && k === "x") sim.clic();
@@ -268,7 +324,10 @@
       box.addEventListener("click", function (e) { e.stopPropagation(); }); // nemmeno il clic su indicatore e messaggio
       var ind = document.createElement("div"); ind.className = "ard-indicatore";
       var msg = document.createElement("div"); msg.className = "ard-messaggio";
-      box.appendChild(btn); box.appendChild(ind); box.appendChild(msg);
+      var cal = document.createElement("button");
+      cal.type = "button"; cal.className = "ard-connetti ard-calibra"; cal.textContent = "CALIBRA DISTANZA";
+      cal.addEventListener("click", function (e) { e.stopPropagation(); if (window.Calibra) window.Calibra.alterna(); });
+      box.appendChild(btn); box.appendChild(cal); box.appendChild(ind); box.appendChild(msg);
       contenitore.appendChild(box);
       function mostra() {
         var t = A.stato.tipo;

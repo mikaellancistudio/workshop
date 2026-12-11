@@ -166,10 +166,10 @@ export function createPulses(paths, M, shared, rng, params) {
     heads.material.uniforms.uGlow.value = mod.bright
     // nuove raffiche (intervalli casuali)
     if (params.burstRate > 0) {
-      burstTimer -= dt * mod.burst
+      burstTimer -= dt * mod.burst * params.burstRate // il timer conta "eventi": cosi' una scarica piu' frequente (burstRate che cambia) si sente subito
       if (burstTimer <= 0) {
         fire((rng() * N) | 0, now, 0)
-        burstTimer = -Math.log(1 - rng() + 1e-9) / params.burstRate
+        burstTimer = -Math.log(1 - rng() + 1e-9)
       }
     }
     for (let k = 0; k < qN;) {
