@@ -3,6 +3,7 @@
 // I valori di "parametri" sono quelli del branch cervello-3d (common.js, defaultParams).
 var CERVELLO3D = {
   modello: "modelli/brain.fbx",   // file del modello 3D (FBX)
+  antialias: 4,                   // levigatura dei bordi (0 = spenta, 4 = buona): toglie lo sfarfallio dei fili sottili; se il totem va a scatti provare 2 o 0
   pixelRatioMax: 1.5,             // tetto della nitidezza: più basso = più veloce sul totem (1 = leggero)
   riempimentoSuperpoteri: 0.5,    // come riempimento, ma per il cervello dietro ai cerchi della domanda dei superpoteri
   riempimentoSfondo: 0.6,         // come riempimento, ma per il cervello tenue dietro alle altre domande

@@ -93,7 +93,9 @@ export async function creaScena(renderer, brain, palette, tempi) {
   lap('impulsi')
 
   // 5) bagliore (bloom)
-  const composer = new EffectComposer(renderer)
+  // Antialiasing (MSAA x4) sul disegno principale: senza, i fili sottili "brillano" e sfarfallano mentre il cervello ruota.
+  const bersaglio = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: cfg.antialias === undefined ? 4 : cfg.antialias })
+  const composer = new EffectComposer(renderer, bersaglio)
   composer.setPixelRatio(pr)
   composer.addPass(new RenderPass(scene, camera))
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), params.bloomStrength, params.bloomRadius, params.bloomThreshold)
