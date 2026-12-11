@@ -131,7 +131,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .cervello-d3 { position: absolute; left: 50%; top: calc(50% - 9cqw); width: 150cqw; height: 150cqw; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;
   -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); }
 /* Cervello 3D come sfondo tenue delle altre domande: opacità da regolare qui sotto (più alta = più visibile) */
-.cervello-sfondo { position: absolute; left: 50%; top: 52%; width: 140cqw; height: 140cqw; transform: translate(-50%, -50%); z-index: -2; pointer-events: none; opacity: .55;
+.cervello-sfondo { position: absolute; left: 50%; top: 52%; width: 140cqw; height: 140cqw; transform: translate(-50%, -50%); z-index: -1; pointer-events: none; opacity: .55;
   -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent 100%); mask-image: radial-gradient(closest-side, #000 60%, transparent 100%); }
 .cerchi .opzione:nth-child(1) { left: calc(50% + 0.00cqw); top: calc(50% + -32.60cqw); }
 .cerchi .opzione:nth-child(2) { left: calc(50% + 27.58cqw); top: calc(50% + -12.57cqw); }
