@@ -913,7 +913,8 @@ var SLIDER_CHIAVI_VV = {
 };
 
 // Colori delle carte nel tema verde-viola: carta centrale verde acido, tutte le altre viola
-var SLIDER_OPACITA_VIOLA = 0.8; // trasparenza delle carte viola (1 = piene, più basso = più trasparenti); la carta verde al centro resta piena
+var SLIDER_OPACITA_VIOLA = 0.8; // trasparenza delle carte viola (1 = piene, più basso = più trasparenti)
+var SLIDER_OPACITA_VERDE = 0.8; // trasparenza della carta verde al centro
 var SLIDER_COLORI_VV = { "-2": [106, 61, 240], "-1": [106, 61, 240], "0": [57, 240, 106], "1": [106, 61, 240], "2": [106, 61, 240] };
 
 function mescola(a, b, t) { return a + (b - a) * t; }
@@ -952,7 +953,7 @@ function costruisciSlider(area, d) {
       b.style.fontSize = k.fs + "cqw";
       var vic = Math.round(o);
       // Tema verde-viola: il colore cambia di scatto (verde solo sulla carta al centro, viola le altre), senza sfumature intermedie tra viola e verde
-      b.style.backgroundColor = TEMA_VV ? "rgba(" + SLIDER_COLORI_VV[vic === 0 ? 0 : 1].join(",") + "," + (vic === 0 ? 1 : SLIDER_OPACITA_VIOLA) + ")" : "rgb(" + k.c.join(",") + ")";
+      b.style.backgroundColor = TEMA_VV ? "rgba(" + SLIDER_COLORI_VV[vic === 0 ? 0 : 1].join(",") + "," + (vic === 0 ? SLIDER_OPACITA_VERDE : SLIDER_OPACITA_VIOLA) + ")" : "rgb(" + k.c.join(",") + ")";
       b.style.zIndex = String(100 - Math.round(Math.abs(o) * 10));
       var vicino = Math.round(o);
       b.style.color = TEMA_VV ? (vicino !== 0 ? "#fff" : "#000") : (vicino < 0 ? "#000" : "#fff");
