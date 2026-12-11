@@ -18,6 +18,8 @@
     button:active { background: #fff; }
     p { margin: 0; max-width: 440px; text-align: center; font-size: 13px; line-height: 1.5; opacity: .65; }
     .errore { display: none; }
+    #elenco { flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 440px; }
+    #elenco a { color: #39f06a; border: 1px solid #39f06a; padding: 10px 14px; text-decoration: none; font-weight: 700; font-size: 14px; }
   </style>
   <script src="dati/archetipi.js"></script>
 </head>
@@ -26,10 +28,18 @@
   <canvas id="card" width="1080" height="1350" aria-label="La tua card"></canvas>
   <button id="scarica" type="button">SCARICA LA TUA CARD</button>
   <p id="nota">Tieni premuta l'immagine, o usa il pulsante, per salvarla sul telefono.</p>
-  <p class="errore" id="errore">Archetipo non trovato. Rifai il test al totem per ottenere la tua card.</p>
+  <p class="errore" id="errore">Non trovo il tuo archetipo: apri questa pagina dal QR code della card finale, oppure scegli qui sotto.</p>
+  <div class="errore" id="elenco"></div>
   <script>
     (function () {
       var chiave = new URLSearchParams(location.search).get("a");
+      // accetta anche maiuscole/minuscole diverse e il nome mostrato a schermo (es. "Secchione" per "Studioso")
+      if (chiave && !ARCHETIPI[chiave]) {
+        var cercata = chiave.trim().toLowerCase();
+        Object.keys(ARCHETIPI).forEach(function (k) {
+          if (k.toLowerCase() === cercata || nomeArchetipo(k).toLowerCase() === cercata) chiave = k;
+        });
+      }
       var canvas = document.getElementById("card"), ctx = canvas.getContext("2d");
       var W = canvas.width, H = canvas.height;
       if (!chiave || !ARCHETIPI[chiave]) {
@@ -37,6 +47,14 @@
         document.getElementById("scarica").style.display = "none";
         document.getElementById("nota").style.display = "none";
         document.getElementById("errore").style.display = "block";
+        document.getElementById("elenco").style.display = "flex";
+        // senza archetipo nel link: elenco per scegliere (di solito si arriva dal QR della card)
+        var lista = document.getElementById("elenco");
+        Object.keys(ARCHETIPI).forEach(function (k) {
+          var a = document.createElement("a");
+          a.href = "card.html?a=" + encodeURIComponent(k); a.textContent = nomeArchetipo(k);
+          lista.appendChild(a);
+        });
         return;
       }
       var pal = paletteArchetipo(chiave), accento = accentoArchetipo(chiave);
