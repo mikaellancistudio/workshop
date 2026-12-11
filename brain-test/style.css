@@ -117,6 +117,9 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .cerchi .opzione { transition: background .18s, color .18s, opacity .12s, transform .18s ease, box-shadow .18s ease; }
 .cerchi .opzione.evidenziato:not(.scelta) { transform: translate(-50%, -50%) scale(1.12); box-shadow: 0 0 0 1.3cqw #000; background: #a8a8a8; }
 /* Pentagono regolare: centro al centro dell'area, raggio 30.07cqw (lato 35.35cqw, aria tra i cerchi 5.35cqw). Posizioni calcolate, in cqw dal centro. */
+/* Cervello 3D dietro ai cerchi (superpoteri): sfuma ai bordi nel fondo della pagina. z-index -1: sta sopra ai quadratini e sotto ai cerchi */
+.cervello-d3 { position: absolute; left: 50%; top: 50%; width: 150cqw; height: 150cqw; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); }
 .cerchi .opzione:nth-child(1) { left: calc(50% + 0.00cqw); top: calc(50% + -27.20cqw); }
 .cerchi .opzione:nth-child(2) { left: calc(50% + 28.60cqw); top: calc(50% + -6.42cqw); }
 .cerchi .opzione:nth-child(3) { left: calc(50% + 17.68cqw); top: calc(50% + 27.20cqw); }

@@ -1,5 +1,6 @@
 // Testi delle domande. Le lettere A-E corrispondono alle risposte nell'ordine scritto.
 // Ordine di visualizzazione (come nel Figma): oggetti, schede, valigia, superpotere.
+// "effetto" (solo D3): superpotere del cervello 3D mostrato quando il cerchio è evidenziato (vedi cervello3d/superpoteri.js).
 // "id" è la colonna del CSV/matrice: D1=schede, D2=valigia, D3=superpotere, D4=oggetti.
 // "tipo" decide la veste grafica: numero (0-50), slider (carte), cerchi, carosello.
 var DOMANDE = [
@@ -48,11 +49,11 @@ var DOMANDE = [
     testo: "Se potessi avere un superpotere, quale sceglieresti?",
     tipo: "cerchi",
     risposte: [
-      { lettera: "A", testo: "Fermare il tempo" },
-      { lettera: "B", testo: "Volare" },
-      { lettera: "C", testo: "Attraversare i muri" },
-      { lettera: "D", testo: "Clonarmi" },
-      { lettera: "E", testo: "La supervelocità" }
+      { lettera: "A", testo: "Fermare il tempo", effetto: "tempo" },
+      { lettera: "B", testo: "Volare", effetto: "vola" },
+      { lettera: "C", testo: "Attraversare i muri", effetto: "invisibilita" },
+      { lettera: "D", testo: "Clonarmi", effetto: "clonazione" },
+      { lettera: "E", testo: "La supervelocità", effetto: "velocita" }
     ]
   }
 ];

@@ -5,6 +5,7 @@
 //                                      archetipoId = id del cervello personale ("precisino", "secchione", ...); senza id (idle) il cervello è quello standard.
 //   Cervello3D.archetipoPronto         Promise: si risolve quando l'archetipo montato ha finito di costruirsi (subito se non ne ha)
 //   Cervello3D.impostaArchetipo(id)    cambia solo l'archetipo (null = standard); smonta pulito il precedente
+//   Cervello3D.impostaSuperpotere(id)  attiva un superpotere sul cervello ("tempo", "vola", "invisibilita", "clonazione", "velocita"; null = nessuno)
 //   Cervello3D.fermaAnimazione()       ferma il ciclo di animazione (da chiamare quando il canvas non si vede)
 //   Cervello3D.impostaPalette(palette) cambia solo i colori { a, b, accento, sfondo }
 //   Cervello3D.misure           tempi di costruzione (ms) e fps stimati
@@ -66,6 +67,17 @@ C.fermaAnimazione = function () {
 
 C.impostaPalette = function (p) { if (scena) scena.impostaPalette(p) }
 
+// Superpoteri (domanda D3): "tempo" | "vola" | "invisibilita" | "clonazione" | "velocita"; null/altro = nessuno. Uno solo alla volta.
+C.impostaSuperpotere = function (id) {
+  if (!scena) return
+  const p = scena.params
+  p.spFreeze = id === 'tempo'
+  p.spFly = id === 'vola'
+  p.spInvisible = id === 'invisibilita'
+  p.spClone = id === 'clonazione'
+  p.spSpeed = id === 'velocita'
+}
+
 // Smonta l'archetipo attuale (dispose: geometrie, materiali, texture) e crea il nuovo. Ritorna una Promise "pronto".
 C.impostaArchetipo = function (id) {
   if (!scena) return Promise.resolve()
@@ -83,6 +95,8 @@ C.montaIn = function (zona, palette, archetipoId) {
   if (C.stato !== 'pronto' || !zona) return false
   const cfg = impostazioni()
   scena.impostaPalette(palette || cfg.paletteIdle)
+  C.impostaSuperpotere(null)
+  scena.superpoteri.reset() // ogni schermata parte da cervello a riposo
   C.impostaArchetipo(archetipoId)
   zona.appendChild(renderer.domElement)
   zonaAttuale = zona
