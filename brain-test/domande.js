@@ -51,7 +51,7 @@ var DOMANDE = [
     risposte: [
       { lettera: "A", testo: "Fermare il tempo", effetto: "tempo" },
       { lettera: "B", testo: "Volare", effetto: "vola" },
-      { lettera: "C", testo: "Attraversare i muri", effetto: "invisibilita" },
+      { lettera: "C", testo: "Invisibilità", effetto: "invisibilita" },
       { lettera: "D", testo: "Clonarmi", effetto: "clonazione" },
       { lettera: "E", testo: "La supervelocità", effetto: "velocita" }
     ]
