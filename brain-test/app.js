@@ -6,7 +6,7 @@ totem.classList.toggle("ref-estetica", typeof REF_ESTETICA !== "undefined" && !!
 // Tema colori e font delle domande (vedi dati/estetica.js): "verde-viola" (predefinito) oppure "base" (grigio/nero di prima)
 var TEMA_VV = typeof TEMA_UI === "undefined" || TEMA_UI === "verde-viola";
 totem.classList.toggle("tema-vv", TEMA_VV);
-var RISULTATO_INATTIVO_MS = 30000; // carta finale: dopo tanto tempo senza che nessuno tocchi lo schermo si torna alla schermata iniziale
+var RISULTATO_INATTIVO_MS = 30000; // in qualsiasi schermata (domande e carta finale): dopo tanto tempo senza che nessuno tocchi lo schermo si torna alla schermata iniziale
 var ATTESA_MS = 400; // dopo l'avvio (o il ritorno all'idle) si ignorano i tocchi per questo tempo
 var stato = { fase: "idle", indice: 0, risposte: {}, bloccato: false, caroselloPos: 0, accettaDa: 0, inTransizione: false };
 var USCITA_MS = 250;  // la schermata che esce sfuma e si sfoca
@@ -84,17 +84,18 @@ function riprovaTest() {
   stato.caroselloPos = 0;
   stato.accettaDa = Date.now() + ATTESA_MS; // il gesto di RIPROVA non deve scegliere una risposta
   if (window.Musica) Musica.base();
+  armaTimerRisultato();
   cambiaSchermata(mostraDomanda);
 }
 
-// Carta finale senza interazioni per RISULTATO_INATTIVO_MS: torna alla schermata iniziale (cervello che gira). Ogni tocco/tasto/rotella riparte da zero.
+// Domande o carta finale senza interazioni per RISULTATO_INATTIVO_MS: torna alla schermata iniziale (cervello che gira). Ogni tocco/tasto/rotella riparte da zero.
 var timerRisultato = null;
 function fermaTimerRisultato() { clearTimeout(timerRisultato); timerRisultato = null; }
 function armaTimerRisultato() {
   fermaTimerRisultato();
   timerRisultato = setTimeout(function () {
     timerRisultato = null;
-    if (!document.querySelector(".schermata.risultato")) return;
+    if (stato.fase === "idle") return;
     if (stato.inTransizione) { armaTimerRisultato(); return; }
     ricomincia();
   }, RISULTATO_INATTIVO_MS);
@@ -146,6 +147,7 @@ function avviaTest() {
   stato.bloccato = false;
   stato.caroselloPos = 0;
   stato.accettaDa = Date.now() + ATTESA_MS; // il gesto che avvia non deve scegliere una risposta
+  armaTimerRisultato(); // da qui in poi, 30 s senza nessuno = di nuovo la schermata iniziale
   transizioneIdle();
 }
 

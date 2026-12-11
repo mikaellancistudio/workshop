@@ -8,8 +8,8 @@ Schermata iniziale (idle), 4 domande, poi un risultato tra 10 archetipi. HTML + 
 
 ## Schermata iniziale e RIPROVA
 All'apertura si vede l'idle ("gira la rotella"): tutta la pagina è scura (#04051a, come il fondo della scena 3D), col cervello in alto e le scritte e la freccia bianche in basso (stili `.idle` in `style.css`). Il test parte con clic/tocco, Invio/Spazio/Freccia giù o rotellina del mouse
-(funzione `avviaTest` in `app.js`: è il punto dove collegare in futuro il sensore). RIPROVA nel risultato riparte direttamente dalla prima domanda (senza passare dall'idle); se per 30 secondi (`RISULTATO_INATTIVO_MS` in `app.js`) nessuno tocca lo schermo, la carta torna da sola all'idle
-e azzera tutto. Dopo l'avvio per ~400 ms i tocchi sulle risposte sono ignorati.
+(funzione `avviaTest` in `app.js`: è il punto dove collegare in futuro il sensore). RIPROVA nel risultato riparte direttamente dalla prima domanda (senza passare dall'idle); se per 30 secondi (`RISULTATO_INATTIVO_MS` in `app.js`) nessuno tocca lo schermo, in QUALSIASI schermata (domande o carta), si torna da sola all'idle
+e si azzera tutto. Ogni tocco, tasto, rotellina o scatto della rotella riparte il conto da zero. Dopo l'avvio per ~400 ms i tocchi sulle risposte sono ignorati.
 
 ## Come modificare la matrice
 1. Il file `dati/matrice-originale.csv` è la fonte (colonne D1,D2,D3,D4,Archetipo,Tipo,Punti,Secondo).
