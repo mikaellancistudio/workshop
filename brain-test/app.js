@@ -903,13 +903,13 @@ var SLIDER_CHIAVI = {
   "2":  { x: 122, top: 45,   w: 36,   h: 90,   rot: 14,  fs: 2.7, c: [160, 68, 68] }
 };
 
-// Tema verde-viola: la carta centrale e' molto piu' grande delle laterali; le carte escono dal bordo basso dello schermo (altezze che superano la base, tagliate dallo slider)
+// Tema verde-viola: la carta centrale e' molto piu' grande delle laterali; le carte finiscono tutte più o meno alla stessa altezza, sopra il tag <IN ATTESA...>
 var SLIDER_CHIAVI_VV = {
-  "-2": { x: -2,  top: 60, w: 30, h: 140, rot: -14, fs: 2.2 },
-  "-1": { x: 14,  top: 50, w: 30, h: 140, rot: -12, fs: 2.4 },
-  "0":  { x: 50,  top: 8.9, w: 52, h: 120, rot: 0,  fs: 4.4 },
-  "1":  { x: 86,  top: 36, w: 30, h: 140, rot: 6,   fs: 2.4 },
-  "2":  { x: 100, top: 52, w: 30, h: 140, rot: 8,   fs: 2.2 }
+  "-2": { x: -2,  top: 66, w: 30, h: 58, rot: -14, fs: 2.2 },
+  "-1": { x: 14,  top: 56, w: 30, h: 68, rot: -12, fs: 2.4 },
+  "0":  { x: 50,  top: 26.8, w: 52, h: 100, rot: 0,  fs: 4.4 },
+  "1":  { x: 86,  top: 43.5, w: 30, h: 82, rot: 6,   fs: 2.4 },
+  "2":  { x: 100, top: 59.5, w: 30, h: 66, rot: 8,   fs: 2.2 }
 };
 
 // Colori delle carte nel tema verde-viola: carta centrale verde acido, tutte le altre viola
@@ -939,7 +939,7 @@ function costruisciSlider(area, d) {
   var trascina = null;
   var ultimaRotella = 0;
   var muoviMirino = creaMirino(area.parentElement); // ritocco estetico: mirino sulla carta centrale (posizione fissa)
-  function mirinoCarta() { muoviMirino(TEMA_VV ? { x: 24, y: 60.9, w: 52, h: 90 } : { x: 27.75, y: 88.9, w: 44.5, h: 84 }, pos); }
+  function mirinoCarta() { muoviMirino(TEMA_VV ? { x: 24, y: 78.8, w: 52, h: 82 } : { x: 27.75, y: 88.9, w: 44.5, h: 84 }, pos); }
 
   function disegna() {
     carte.forEach(function (b, i) {
