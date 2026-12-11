@@ -121,6 +121,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 }
 .cerchi .opzione.lunga { font-size: 2.35cqw; } /* etichetta con una parola molto lunga (impostata da app.js) */
 .cerchi .opzione { transition: background .25s, color .25s, opacity .25s, transform .25s ease; }
+.tema-vv .cerchi .opzione:not(.evidenziato):not(.scelta) { background: #a9c0ff; } /* lilla dei quadratini in alto a destra, con l'opacità degli altri */
 .cerchi .opzione:not(.evidenziato):not(.scelta) { transform: translate(-50%, -50%) scale(var(--d3-scala-altri)); opacity: var(--d3-opacita-altri); color: transparent; } /* la scritta compare solo sul quadrato selezionato */
 .cerchi .opzione.evidenziato:not(.scelta) { transform: translate(-50%, -50%) scale(var(--d3-scala-sel)); background: #a8a8a8; }
 .cerchi .scelta { transform: translate(-50%, -50%) scale(1.06); }
@@ -132,11 +133,11 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 /* Cervello 3D come sfondo tenue delle altre domande: opacità da regolare qui sotto (più alta = più visibile) */
 .cervello-sfondo { position: absolute; left: 50%; top: 52%; width: 140cqw; height: 140cqw; transform: translate(-50%, -50%); z-index: -1; pointer-events: none; opacity: .55;
   -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent 100%); mask-image: radial-gradient(closest-side, #000 60%, transparent 100%); }
-.cerchi .opzione:nth-child(1) { left: calc(50% + 0.00cqw); top: calc(50% + -28.10cqw); }
-.cerchi .opzione:nth-child(2) { left: calc(50% + 23.78cqw); top: calc(50% + -10.83cqw); }
-.cerchi .opzione:nth-child(3) { left: calc(50% + 14.69cqw); top: calc(50% + 17.13cqw); }
-.cerchi .opzione:nth-child(4) { left: calc(50% + -14.69cqw); top: calc(50% + 17.13cqw); }
-.cerchi .opzione:nth-child(5) { left: calc(50% + -23.78cqw); top: calc(50% + -10.83cqw); }
+.cerchi .opzione:nth-child(1) { left: calc(50% + 0.00cqw); top: calc(50% + -32.60cqw); }
+.cerchi .opzione:nth-child(2) { left: calc(50% + 27.58cqw); top: calc(50% + -12.57cqw); }
+.cerchi .opzione:nth-child(3) { left: calc(50% + 17.04cqw); top: calc(50% + 19.87cqw); }
+.cerchi .opzione:nth-child(4) { left: calc(50% + -17.04cqw); top: calc(50% + 19.87cqw); }
+.cerchi .opzione:nth-child(5) { left: calc(50% + -27.58cqw); top: calc(50% + -12.57cqw); }
 
 /* D4: carosello senza frecce. Oggetti assoluti: posizione, scala e trasparenza arrivano da app.js (--x, --s, --o) e scivolano con una transizione. */
 .carosello { position: relative; display: block; touch-action: none; }
