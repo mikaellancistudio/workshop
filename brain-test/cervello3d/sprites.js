@@ -15,8 +15,11 @@ void main(){
   #ifdef TWINKLE
     tw = 0.78 + 0.22 * sin(uTime * (0.7 + aPhase * 1.2) + aPhase * 60.0); // scintillio dei neuroni: lento e leggero (prima 0.55+0.45, piu' veloce)
   #endif
-  gl_PointSize = max(aSize * uScale / -mv.z * (0.75 + 0.5 * tw), 0.0);
-  vI = tw * depthFade(mv) * uGlow * fm * uDim * (1.0 + fEdge(fm) * 1.2);
+  float ps = max(aSize * uScale / -mv.z * (0.75 + 0.5 * tw), 0.0);
+  // punti sotto i 4 pixel sfarfallano: li teniamo a 4 pixel e abbassiamo la luce in proporzione
+  float k = clamp(ps / 4.0, 0.0, 1.0);
+  gl_PointSize = max(ps, 4.0);
+  vI = k * k * tw * depthFade(mv) * uGlow * fm * uDim * (1.0 + fEdge(fm) * 1.2);
   vMix = aMix;
   gl_Position = projectionMatrix * mv;
 }`

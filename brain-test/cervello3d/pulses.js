@@ -23,7 +23,7 @@ void main(){
   float tl = uTrail * aInv;
   float d = h - aU;
   float I = 0.0;
-  if (d >= 0.0 && d < tl) I = pow(1.0 - d / tl, 2.0);
+  if (d >= 0.0 && d < tl) I = pow(1.0 - d / tl, 2.0) * smoothstep(0.0, 0.18 * tl, d); // fronte morbido: i punti non si accendono di colpo
   I *= step(aRank, uDensity);
   float bI = 0.0; float flash = 0.0;
   float be = uNow - aBurst;
@@ -31,8 +31,8 @@ void main(){
     float bh = be * uBurstSpeed * aInv;
     float bd = bh - aU;
     float btl = tl * 1.8;
-    if (bd >= 0.0 && bd < btl) bI = pow(1.0 - bd / btl, 1.5);
-    if (bd >= 0.0) flash = exp(-be * 1.2) * 0.5;
+    if (bd >= 0.0 && bd < btl) bI = pow(1.0 - bd / btl, 1.5) * smoothstep(0.0, 0.18 * btl, bd);
+    flash = exp(-be * 1.2) * 0.5 * smoothstep(0.0, 0.25, bd + 0.25); // lampo che sale piano
   }
   vB = clamp(bI + flash, 0.0, 1.0);
   vI = (I * 2.2 + bI * 3.0 + flash * 0.8) * depthFade(mv) * fm * uDim * (1.0 + fEdge(fm) * 1.2);
@@ -43,7 +43,7 @@ const frag = /* glsl */ `
 uniform vec3 uColA; uniform vec3 uColB; uniform vec3 uAcc; uniform float uBright;
 varying float vI; varying float vAcc; varying float vB;
 void main(){
-  if (vI < 0.01) discard;
+  if (vI < 0.004) discard;
   vec3 base = mix(mix(uColA, uColB, 0.5), uAcc, max(vAcc, vB));
   vec3 col = base * 1.3 + vec3(1.0, 0.92, 0.8) * vI * 0.25;
   gl_FragColor = vec4(col, vI * uBright);
