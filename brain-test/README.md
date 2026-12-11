@@ -8,7 +8,7 @@ Schermata iniziale (idle), 4 domande, poi un risultato tra 10 archetipi. HTML + 
 
 ## Schermata iniziale e RIPROVA
 All'apertura si vede l'idle ("gira la rotella"): tutta la pagina è scura (#04051a, come il fondo della scena 3D), col cervello in alto e le scritte e la freccia bianche in basso (stili `.idle` in `style.css`). Il test parte con clic/tocco, Invio/Spazio/Freccia giù o rotellina del mouse
-(funzione `avviaTest` in `app.js`: è il punto dove collegare in futuro il sensore). RIPROVA nel risultato torna all'idle
+(funzione `avviaTest` in `app.js`: è il punto dove collegare in futuro il sensore). RIPROVA nel risultato riparte direttamente dalla prima domanda (senza passare dall'idle); se per 20 secondi (`RISULTATO_INATTIVO_MS` in `app.js`) nessuno tocca lo schermo, la carta torna da sola all'idle
 e azzera tutto. Dopo l'avvio per ~400 ms i tocchi sulle risposte sono ignorati.
 
 ## Come modificare la matrice
@@ -124,7 +124,7 @@ Per tornare indietro basta cambiare `TEMA_UI` in `"base"`, nessun revert.
 La rotella del totem e' un encoder EC11 su un Arduino Nano, letto dal browser con Web Serial (solo Chrome o Edge). Il sensore di distanza per ora non e' usato.
 
 - `arduino.js` (collegamento seriale, interprete scatti/clic, simulatore, pulsante CONNETTI SCHEDA, pannello D) e `dati/arduino.js` (parametri: inversione, scatti per passo, accelerazione del numero).
-- Le regole dell'interazione stanno in un solo punto di `app.js`, il blocco "REGOLE DELLA ROTELLA". Idle: scatto o clic avvia. D1: scatto +/-1 (veloce x3), clic conferma. D2, D3, D4: scatto sposta, clic conferma. Risultato: clic = RIPROVA. Tastiera e rotellina del mouse funzionano come prima.
+- Le regole dell'interazione stanno in un solo punto di `app.js`, il blocco "REGOLE DELLA ROTELLA". Idle: scatto o clic avvia. D1: scatto +/-1 (veloce x3), clic conferma. D2, D3, D4: scatto sposta, clic conferma. Risultato: clic = RIPROVA (prima domanda). Tastiera e rotellina del mouse funzionano come prima.
 - Tasti: C connetti, S simulazione (anche `?sim=1`), D pannello dei valori; in simulazione `.` e `,` = scatto, `X` = clic.
 - Sketch e istruzioni di collegamento: `arduino/brain_test/brain_test.ino` e `arduino/LEGGIMI.txt` (la cartella `arduino` e' in `.assetsignore`: non va online).
 - Provato solo con simulazione e righe finte: non con la scheda vera.

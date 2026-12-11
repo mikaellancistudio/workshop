@@ -1,4 +1,4 @@
-// Navigazione tra le schermate: idle, 4 domande, risultato (RIPROVA torna all'idle).
+// Navigazione tra le schermate: idle, 4 domande, risultato (RIPROVA riparte dalla prima domanda; 20 s senza tocchi sulla carta = idle).
 var RITARDO_MS = 300;
 var totem = document.getElementById("totem");
 // Ritocco estetico delle domande: tutto il decorativo si accende/spegne con questa classe (vedi dati/estetica.js)
@@ -6,6 +6,7 @@ totem.classList.toggle("ref-estetica", typeof REF_ESTETICA !== "undefined" && !!
 // Tema colori e font delle domande (vedi dati/estetica.js): "verde-viola" (predefinito) oppure "base" (grigio/nero di prima)
 var TEMA_VV = typeof TEMA_UI === "undefined" || TEMA_UI === "verde-viola";
 totem.classList.toggle("tema-vv", TEMA_VV);
+var RISULTATO_INATTIVO_MS = 20000; // carta finale: dopo tanto tempo senza che nessuno tocchi lo schermo si torna alla schermata iniziale
 var ATTESA_MS = 400; // dopo l'avvio (o il ritorno all'idle) si ignorano i tocchi per questo tempo
 var stato = { fase: "idle", indice: 0, risposte: {}, bloccato: false, caroselloPos: 0, accettaDa: 0, inTransizione: false };
 var USCITA_MS = 250;  // la schermata che esce sfuma e si sfoca
@@ -58,6 +59,7 @@ function el(tag, classe, testo) {
 
 // Torna alla schermata idle e azzera risposte e posizione del carosello.
 function ricomincia() {
+  fermaTimerRisultato();
   stato.forzaRisultato = null;
   stato.fase = "idle";
   stato.indice = 0;
@@ -67,6 +69,37 @@ function ricomincia() {
   stato.accettaDa = Date.now() + ATTESA_MS;
   cambiaSchermata(mostraIdle);
 }
+
+// Carta finale: RIPROVA riparte DIRETTAMENTE dalla prima domanda (senza passare dall'idle), con il loop musicale base.
+function riprovaTest() {
+  if (stato.inTransizione) return;
+  fermaTimerRisultato();
+  stato.forzaRisultato = null;
+  stato.fase = "test";
+  stato.indice = 0;
+  stato.risposte = {};
+  stato.bloccato = false;
+  stato.caroselloPos = 0;
+  stato.accettaDa = Date.now() + ATTESA_MS; // il gesto di RIPROVA non deve scegliere una risposta
+  if (window.Musica) Musica.base();
+  cambiaSchermata(mostraDomanda);
+}
+
+// Carta finale senza interazioni per RISULTATO_INATTIVO_MS: torna alla schermata iniziale (cervello che gira). Ogni tocco/tasto/rotella riparte da zero.
+var timerRisultato = null;
+function fermaTimerRisultato() { clearTimeout(timerRisultato); timerRisultato = null; }
+function armaTimerRisultato() {
+  fermaTimerRisultato();
+  timerRisultato = setTimeout(function () {
+    timerRisultato = null;
+    if (!document.querySelector(".schermata.risultato")) return;
+    if (stato.inTransizione) { armaTimerRisultato(); return; }
+    ricomincia();
+  }, RISULTATO_INATTIVO_MS);
+}
+["pointerdown", "pointermove", "wheel", "keydown", "touchstart"].forEach(function (ev) {
+  document.addEventListener(ev, function () { if (timerRisultato) armaTimerRisultato(); }, { passive: true });
+});
 
 // PUNTO DI AGGANCIO: avvia il test (idle -> domanda 1).
 // Oggi lo chiamano clic, tasti e rotellina del mouse; in futuro lo chiamerà il sensore della rotella.
@@ -88,8 +121,8 @@ document.addEventListener("keydown", function (e) {
   if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
     e.preventDefault();
     avviaTest();
-    // Risultato: Invio/Spazio = RIPROVA (come il clic sul pulsante)
-    if (stato.fase === "test" && document.querySelector(".schermata.risultato") && !stato.inTransizione && Date.now() >= stato.accettaDa) ricomincia();
+    // Risultato: Invio/Spazio = RIPROVA (come il clic sul pulsante): riparte dalla prima domanda
+    if (stato.fase === "test" && document.querySelector(".schermata.risultato") && !stato.inTransizione && Date.now() >= stato.accettaDa) riprovaTest();
   } else if (e.key === "Escape" && stato.fase !== "idle" && !stato.inTransizione) {
     ricomincia(); // Esc = torna all'idle e azzera le risposte (comodo per le prove)
   }
@@ -102,7 +135,7 @@ document.addEventListener("keydown", function (e) {
 //   D2 valigia .. scatto = carta successiva / precedente; clic = conferma la carta al centro
 //   D3 cerchi ... scatto = cerchio successivo / precedente (giro circolare); clic = conferma l'evidenziato
 //   D4 oggetti .. scatto = oggetto successivo / precedente; clic = conferma l'oggetto al centro
-//   Risultato ... clic = RIPROVA
+//   Risultato ... clic = RIPROVA (riparte dalla prima domanda); dopo 20 s senza tocchi si torna all'idle
 // Ogni domanda si registra con registraManopola({ area, scattiPerPasso, passo(n, velocita), clic() }).
 // I parametri (quanti scatti per passo, accelerazione) sono in dati/arduino.js.
 // Anti-doppio-input: durante le transizioni e subito dopo un cambio schermata (stato.accettaDa) la rotella e' ignorata.
@@ -115,6 +148,7 @@ function registraManopola(m) { m.acc = 0; stato.manopola = m; }
 function rotellaLibera() { return !stato.inTransizione && !stato.bloccato && Date.now() >= stato.accettaDa; }
 if (window.Arduino) {
   Arduino.on("scatto", function (e) {
+    if (timerRisultato) armaTimerRisultato(); // la rotella conta come tocco
     if (window.Musica) Musica.gesto(); // la rotella puo' sbloccare l'audio solo se la pagina ha gia' avuto un gesto vero (altrimenti il browser rifiuta)
     if (stato.fase === "idle") { avviaTest(); return; }
     var m = stato.manopola;
@@ -127,6 +161,7 @@ if (window.Arduino) {
     m.passo(passi, e.velocita);
   });
   Arduino.on("clic", function () {
+    if (timerRisultato) armaTimerRisultato();
     if (window.Musica) Musica.gesto();
     if (stato.fase === "idle") { avviaTest(); return; }
     var m = stato.manopola;
@@ -1031,7 +1066,7 @@ function mostraRisultato() {
   var riga = el("div", "ris-riga");
   var riprova = el("button", "riprova", "RIPROVA");
   riprova.type = "button";
-  riprova.addEventListener("click", function () { if (!stato.inTransizione) ricomincia(); });
+  riprova.addEventListener("click", function () { riprovaTest(); });
   riga.appendChild(riprova);
   if (n) {
     var num = el("div", "ris-num");
@@ -1042,8 +1077,9 @@ function mostraRisultato() {
   }
   fondo.appendChild(riga);
   schermata.appendChild(fondo);
-  registraManopola({ area: riprova, clic: function () { if (!stato.inTransizione) ricomincia(); } }); // la rotella: clic = RIPROVA
+  registraManopola({ area: riprova, clic: function () { riprovaTest(); } }); // la rotella: clic = RIPROVA
   totem.appendChild(schermata);
+  armaTimerRisultato(); // dopo RISULTATO_INATTIVO_MS senza tocchi si torna all'idle
   if (window.Musica) Musica.risultato(errore ? null : id3dArchetipo(nome)); // variazione musicale dell'archetipo (dati/musica.js)
   adattaTitolo(fondo.querySelector(".nome"));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (schermata.isConnected) adattaTitolo(fondo.querySelector(".nome")); });
