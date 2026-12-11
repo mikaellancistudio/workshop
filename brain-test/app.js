@@ -73,7 +73,7 @@ function ricomincia() {
 // Parte una sola volta: finché non si torna in idle, le altre chiamate sono ignorate.
 // Idle -> prima domanda: il cervello NON sparisce. Scritte e cornice dell'idle sfumano, il cervello resta (e scende piano nella posizione
 // "sfondo" delle domande) mentre i testi della prima domanda entrano in dissolvenza. Senza 3D pronto: sfocatura normale.
-var TRANSIZIONE_IDLE = { esceMs: 800, cervelloMs: 2000, entraMs: 1600, texturaRitardoMs: 500 }; // la texture a quadrati dello sfondo entra per ultima, piano
+var TRANSIZIONE_IDLE = { esceMs: 700, cervelloMs: 1800, oscuraMs: 500, entraMs: 1600, texturaRitardoMs: 300 }; // la texture a quadrati dello sfondo entra per ultima, piano
 function transizioneIdle() {
   var idle = totem.firstElementChild, C = window.Cervello3D;
   if (!idle || riduceMovimento() || !C || C.stato !== "pronto") { cambiaSchermata(mostraDomanda); return; }
@@ -81,6 +81,8 @@ function transizioneIdle() {
   stato.inTransizione = true;
   idle.style.setProperty("--tr-esce", T.esceMs + "ms");
   idle.classList.add("idle-esce");
+  var zonaIdle = idle.querySelector(".cervello"); // il cervello passa subito in secondo piano: si attenua fin dal clic (l'opacità finale è quella dello sfondo delle domande)
+  if (zonaIdle) { zonaIdle.style.transition = "opacity " + T.oscuraMs + "ms ease-out"; zonaIdle.style.opacity = ".55"; }
   setTimeout(function () {
     mostraDomanda();
     var nuova = totem.firstElementChild;
@@ -91,12 +93,10 @@ function transizioneIdle() {
     }
     if (zona) { // il cervello parte da dove era nell'idle (un po' più in alto e più chiaro) e si sistema come sfondo
       zona.style.transition = "none";
-      zona.style.transform = "translate(-50%, calc(-50% - 14.2cqw)) scale(1.05)";
-      zona.style.opacity = "1";
+      zona.style.transform = "translate(-50%, calc(-50% - 14.2cqw)) scale(1.05)"; // opacità già quella di sfondo (.55): il cervello è subito in secondo piano
       void zona.offsetWidth;
-      zona.style.transition = "transform " + T.cervelloMs + "ms cubic-bezier(.4, 0, .2, 1), opacity " + T.cervelloMs + "ms ease";
+      zona.style.transition = "transform " + T.cervelloMs + "ms cubic-bezier(.4, 0, .2, 1)";
       zona.style.transform = "";
-      zona.style.opacity = "";
       setTimeout(function () { zona.style.transition = ""; }, T.cervelloMs + 50);
     }
     if (nuova) nuova.style.setProperty("--tr-textura-ritardo", T.texturaRitardoMs + "ms");
