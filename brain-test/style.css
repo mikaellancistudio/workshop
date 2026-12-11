@@ -132,11 +132,11 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 /* Cervello 3D come sfondo tenue delle altre domande: opacità da regolare qui sotto (più alta = più visibile) */
 .cervello-sfondo { position: absolute; left: 50%; top: 52%; width: 140cqw; height: 140cqw; transform: translate(-50%, -50%); z-index: -1; pointer-events: none; opacity: .55;
   -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent 100%); mask-image: radial-gradient(closest-side, #000 60%, transparent 100%); }
-.cerchi .opzione:nth-child(1) { left: calc(50% + 0.00cqw); top: calc(50% + -32.60cqw); }
-.cerchi .opzione:nth-child(2) { left: calc(50% + 27.58cqw); top: calc(50% + -12.57cqw); }
-.cerchi .opzione:nth-child(3) { left: calc(50% + 17.04cqw); top: calc(50% + 19.87cqw); }
-.cerchi .opzione:nth-child(4) { left: calc(50% + -17.04cqw); top: calc(50% + 19.87cqw); }
-.cerchi .opzione:nth-child(5) { left: calc(50% + -27.58cqw); top: calc(50% + -12.57cqw); }
+.cerchi .opzione:nth-child(1) { left: calc(50% + -29.00cqw); top: calc(50% + 8.70cqw); }
+.cerchi .opzione:nth-child(2) { left: calc(50% + 0.00cqw); top: calc(50% + 8.70cqw); }
+.cerchi .opzione:nth-child(3) { left: calc(50% + 29.00cqw); top: calc(50% + 8.70cqw); }
+.cerchi .opzione:nth-child(4) { left: calc(50% + -14.50cqw); top: calc(50% + 34.70cqw); }
+.cerchi .opzione:nth-child(5) { left: calc(50% + 14.50cqw); top: calc(50% + 34.70cqw); }
 
 /* D4: carosello senza frecce. Oggetti assoluti: posizione, scala e trasparenza arrivano da app.js (--x, --s, --o) e scivolano con una transizione. */
 .carosello { position: relative; display: block; touch-action: none; }
