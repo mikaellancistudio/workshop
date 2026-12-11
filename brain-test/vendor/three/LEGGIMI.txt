@@ -1,3 +1,4 @@
 three.js r187 (0.187.0), licenza MIT (vedi LICENSE).
 Copia locale dei soli file usati dal cervello 3D, presi dal pacchetto npm "three@0.187.0".
 Vedi README.md del progetto per aggiornarla.
+Aggiunti per gli archetipi: examples/jsm/modifiers/SimplifyModifier.js e libs/meshopt_simplifier.module.js (stesso pacchetto, per il wireframe poligonale e il Minimalista).

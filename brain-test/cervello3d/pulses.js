@@ -2,7 +2,7 @@
 // testa luminosa come punto, e "raffiche" che si propagano ai percorsi vicini.
 import * as THREE from 'three'
 import { createPointMaterial } from './sprites.js'
-import { depthFadeGLSL } from './common.js'
+import { depthFadeGLSL, fadeGLSL } from './common.js'
 
 const GAP = 1.5          // pausa tra un impulso e il successivo (in lunghezze di percorso)
 const BURST_SPEED = 2.4  // velocità delle raffiche (unità/secondo)
@@ -14,8 +14,10 @@ attribute float aSpd; attribute float aAcc; attribute float aBurst;
 uniform float uT; uniform float uNow; uniform float uDensity; uniform float uTrail; uniform float uBurstSpeed;
 varying float vI; varying float vAcc; varying float vB;
 ${depthFadeGLSL}
+${fadeGLSL}
 void main(){
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  float fm = fMask(fHash(position + aPhase));
+  vec4 mv = modelViewMatrix * vec4(position + vec3(0.0, (1.0 - fm) * 0.05, 0.0), 1.0);
   float cyc = 1.0 + ${GAP.toFixed(1)};
   float h = fract(aPhase + uT * aSpd * aInv / cyc) * cyc;
   float tl = uTrail * aInv;
@@ -33,7 +35,7 @@ void main(){
     if (bd >= 0.0) flash = exp(-be * 1.2) * 0.5;
   }
   vB = clamp(bI + flash, 0.0, 1.0);
-  vI = (I * 2.2 + bI * 3.0 + flash * 0.8) * depthFade(mv);
+  vI = (I * 2.2 + bI * 3.0 + flash * 0.8) * depthFade(mv) * fm * uDim * (1.0 + fEdge(fm) * 1.2);
   vAcc = aAcc;
   gl_Position = projectionMatrix * mv;
 }`
@@ -81,7 +83,7 @@ export function createPulses(paths, M, shared, rng, params) {
   g.setIndex(new THREE.BufferAttribute(index, 1))
   const mat = new THREE.ShaderMaterial({
     uniforms: {
-      uColA: shared.uColA, uColB: shared.uColB, uAcc: shared.uAcc,
+      uColA: shared.uColA, uColB: shared.uColB, uAcc: shared.uAcc, uFade: shared.uFade, uDim: shared.uDim,
       uT: { value: 0 }, uNow: { value: 0 }, uDensity: { value: params.pulseDensity }, uTrail: { value: params.pulseTrail },
       uBurstSpeed: { value: BURST_SPEED }, uBright: { value: 1.0 },
     },
@@ -125,7 +127,10 @@ export function createPulses(paths, M, shared, rng, params) {
   let qN = 0
   let clock = 0
   let burstTimer = 0.6
+  // Moltiplicatori applicati sopra ai parametri del pannello (Supervelocità); a riposo valgono 1
+  const mod = { speed: 1, burst: 1, trail: 1, bright: 1, density: 1 }
 
+  let rnd = rng // generatore usato dalle raffiche (sostituibile per le immagini riproducibili)
   function fire(p, now, depth) {
     burst[p] = now
     for (let j = 0; j < M; j++) aBurst[p * M + j] = now
@@ -133,7 +138,7 @@ export function createPulses(paths, M, shared, rng, params) {
     burstAttr.needsUpdate = true
     if (depth >= 5) return
     for (const nb of nbrs[p]) {
-      if (qN < MAX_Q && rng() < 0.75 && now - burst[nb] > 1.5) {
+      if (qN < MAX_Q && rnd() < 0.75 && now - burst[nb] > 1.5) {
         qP[qN] = nb; qT[qN] = now + (len[p] / BURST_SPEED) * 0.9; qD[qN] = depth + 1; qN++
       }
     }
@@ -152,14 +157,16 @@ export function createPulses(paths, M, shared, rng, params) {
 
   const cyc = 1 + GAP
   function update(dt, now) {
-    clock += dt * params.pulseSpeed
+    clock += dt * params.pulseSpeed * mod.speed
     mat.uniforms.uT.value = clock
     mat.uniforms.uNow.value = now
-    mat.uniforms.uDensity.value = params.pulseDensity
-    mat.uniforms.uTrail.value = params.pulseTrail
+    mat.uniforms.uDensity.value = params.pulseDensity * mod.density
+    mat.uniforms.uTrail.value = params.pulseTrail * mod.trail
+    mat.uniforms.uBright.value = mod.bright
+    heads.material.uniforms.uGlow.value = mod.bright
     // nuove raffiche (intervalli casuali)
     if (params.burstRate > 0) {
-      burstTimer -= dt
+      burstTimer -= dt * mod.burst
       if (burstTimer <= 0) {
         fire((rng() * N) | 0, now, 0)
         burstTimer = -Math.log(1 - rng() + 1e-9) / params.burstRate
@@ -172,7 +179,7 @@ export function createPulses(paths, M, shared, rng, params) {
         fire(p, now, d)
       } else k++
     }
-    const dens = params.pulseDensity
+    const dens = params.pulseDensity * mod.density
     for (let i = 0; i < N; i++) {
       // testa normale
       let size = 0
@@ -193,5 +200,29 @@ export function createPulses(paths, M, shared, rng, params) {
     hPosA.needsUpdate = true; hSizeA.needsUpdate = true; hAccA.needsUpdate = true
   }
 
-  return { lines, heads, update, material: mat, headMat: heads.material, count: N }
+  // Istantanea riproducibile (per l'esportazione immagine): salva lo stato, imposta orologio e raffiche
+  // in modo deterministico per un dato tempo, ridisegna; restore() rimette tutto com'era.
+  function freezeAt(time, seedRng) {
+    const saved = {
+      clock, burstTimer, qN, qP: qP.slice(), qT: qT.slice(), qD: qD.slice(), burst: burst.slice(), aBurst: aBurst.slice(),
+    }
+    burst.fill(-1); aBurst.fill(-1); qN = 0
+    burstAttr.addUpdateRange(0, V); burstAttr.needsUpdate = true   // l'intero attributo va ricaricato
+    rnd = seedRng
+    hPos.fill(1e6)   // teste non disegnate lontano: nessun puntino residuo che dipenda dalla storia
+    clock = time * params.pulseSpeed
+    const w0 = Math.max(0, params.burstRate) * 2.2 + 2
+    for (let k = 0; k < Math.min(14, Math.round(w0)); k++) fire((seedRng() * N) | 0, time - 0.05 - k * 0.22, 0)
+    const keep = burstTimer
+    update(0, time)
+    burstTimer = keep
+    return function restore() {
+      rnd = rng
+      clock = saved.clock; burstTimer = saved.burstTimer; qN = saved.qN
+      qP.set(saved.qP); qT.set(saved.qT); qD.set(saved.qD); burst.set(saved.burst); aBurst.set(saved.aBurst)
+      burstAttr.addUpdateRange(0, V); burstAttr.needsUpdate = true
+    }
+  }
+
+  return { lines, heads, update, mod, freezeAt, material: mat, headMat: heads.material, count: N }
 }
