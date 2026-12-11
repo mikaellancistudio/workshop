@@ -15,11 +15,14 @@ var ENTRATA_MS = 300; // quella che entra parte sfocata e si mette a fuoco (tota
 // poi compare la schermata successiva dal buio. Tutti i parametri da regolare sono qui (durate in ms, totale ~1,3 secondi).
 // Le altre transizioni restano con la sfocatura.
 var TRANSIZIONE_SCHEDE = {
-  attesaMs: 120,      // il numero resta fermo questo tempo dopo la conferma
-  zoomMs: 750,        // ingresso della camera (accelera)
-  zoomScala: 6,       // ingrandimento finale verso il numero (4-8)
-  zoomCurva: "cubic-bezier(.6, 0, .9, .5)", // easing dello zoom
-  comparsaMs: 400     // la schermata successiva compare dal buio (dissolvenza + messa a fuoco)
+  attesaMs: 0,        // parte subito dopo la conferma (prima il numero restava fermo)
+  zoomMs: 1300,       // durata dell'avvicinamento (lento e morbido, parte e finisce piano)
+  zoomScala: 2.6,     // ingrandimento finale di tutta la pagina verso il numero (2-4)
+  zoomCurva: "cubic-bezier(.4, 0, .45, 1)", // easing dello zoom
+  schedeScala: 1.5,   // ogni scheda si avvicina ancora di più (parallasse): ingrandimento extra medio
+  schedeSposta: 0.4,  // quanto le schede si allargano dal numero, in rapporto alla distanza (0 = restano dov'erano)
+  buioDa: 0.5,        // il buio comincia a questa frazione dello zoom (0-1)
+  comparsaMs: 500     // la schermata successiva compare dal buio (dissolvenza + messa a fuoco)
 };
 
 // Cambia schermata con una breve sfocatura. "costruisci" disegna la nuova schermata dentro #totem.
@@ -381,11 +384,28 @@ function mostraDomanda() {
 
 // D1 -> schermata successiva: zoom verso la camera di numero e schede, pagina al buio, comparsa della nuova dal buio.
 // "fine" costruisce la schermata successiva (non cambia i dati: la risposta è già registrata da scegli).
+// Le schede (finestre) si avvicinano alla camera più della pagina: ognuna si ingrandisce e si allarga dal numero, ognuna un po' diversa (parallasse).
+function avvicinaSchede(schermata, btn, T) {
+  var c = btn.getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height / 2;
+  var lista = schermata.querySelectorAll(".finestra.on, .finestra-nera.on");
+  Array.prototype.forEach.call(lista, function (f, i) {
+    var r = f.getBoundingClientRect();
+    var dx = (r.left + r.width / 2) - cx, dy = (r.top + r.height / 2) - cy;
+    var prof = 0.75 + ((i * 37) % 10) / 10 * 0.7; // 0.75 .. 1.45: quanto è "vicina" alla camera
+    f.style.transition = "translate " + T.zoomMs + "ms " + T.zoomCurva + ", scale " + T.zoomMs + "ms " + T.zoomCurva + ", opacity .2s ease";
+    void f.offsetWidth;
+    f.style.translate = (dx * T.schedeSposta * prof).toFixed(1) + "px " + (dy * T.schedeSposta * prof).toFixed(1) + "px";
+    f.style.scale = String(1 + (T.schedeScala - 1) * prof);
+  });
+}
 function transizioneNumero(schermata, btn, fine) {
   var T = TRANSIZIONE_SCHEDE;
   stato.inTransizione = true;
   schermata.classList.add("tr-schede");
   schermata.style.setProperty("--tr-zoom", T.zoomMs + "ms");
+  schermata.style.setProperty("--tr-buio-ritardo", Math.round(T.zoomMs * T.buioDa) + "ms"); // il buio parte a metà zoom...
+  schermata.style.setProperty("--tr-buio-durata", Math.round(T.zoomMs * (1 - T.buioDa)) + "ms"); // ...e arriva al nero insieme alla fine dello zoom
+  avvicinaSchede(schermata, btn, T);
   setTimeout(function () {
     schermata.style.transition = "transform " + T.zoomMs + "ms " + T.zoomCurva;
     void schermata.offsetWidth;
