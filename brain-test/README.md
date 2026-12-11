@@ -79,7 +79,7 @@ Nella schermata idle e nella pagina finale c'è un cervello 3D (three.js, scena 
 - Codice in `cervello3d/` (moduli ES nativi, nessun build): `index.js` è il punto d'ingresso e crea `window.Cervello3D`
   (`pronto`, `montaIn(zona, palette)`, `fermaAnimazione()`, `impostaPalette()`, `misure`; evento `cervello3d-pronto`).
   Una sola scena e un solo canvas, spostato nella zona della schermata corrente; l'animazione si ferma fuori da idle e carta.
-- **Parametri** (rotazione `autoRotate`, bagliore, opacità, impulsi, pixel ratio, quota di riempimento 75%) in `dati/cervello3d.js`.
+- **Parametri** (rotazione `autoRotate` e `autoRotateIdle` per la prima pagina, bagliore, opacità, impulsi, pixel ratio, quota di riempimento 75%) in `dati/cervello3d.js`.
 - **Palette**: idle in `dati/cervello3d.js` (`paletteIdle`); archetipi ricavati da `colore` con `paletteArchetipo` in `dati/archetipi.js`
   (fondo scuro tinto + fili `a`, `b`, `accento`). Per sceglierle a mano: campo opzionale `palette3d: { a, b, accento, sfondo }`.
 - **three.js** è una copia locale in `vendor/three/` (r187, MIT, solo i file usati) e il modello è `modelli/brain.fbx`.

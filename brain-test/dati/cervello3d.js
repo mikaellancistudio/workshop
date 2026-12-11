@@ -28,6 +28,7 @@ var CERVELLO3D = {
     bloomStrength: 0.5,     // forza del bagliore
     bloomRadius: 0.4,       // raggio del bagliore
     bloomThreshold: 0.25,   // soglia del bagliore
-    autoRotate: 0.8         // rotazione automatica: 1 = un giro al minuto (0 = ferma)
+    autoRotate: 0.8,        // rotazione automatica nella carta finale: 1 = un giro al minuto (0 = ferma)
+    autoRotateIdle: 1.1     // rotazione della prima pagina (cervello standard, senza archetipo)
   }
 };

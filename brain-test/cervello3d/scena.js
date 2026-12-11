@@ -217,7 +217,8 @@ export async function creaScena(renderer, brain, palette, tempi) {
     m.speed = 1; m.burst = 1; m.trail = 1; m.bright = 1; m.density = 1
     const sp = superpoteri.update(dt) // scrive shared.uTime (tempo simulato), impulsi, bagliore; ts = tempo fermo/normale
     camK = sp.camK
-    angolo += dt * params.autoRotate * sp.ts * (Math.PI * 2 / 60) // autoRotate 1 = un giro al minuto
+    const velRot = archetipi.current() ? params.autoRotate : (params.autoRotateIdle ?? params.autoRotate) // prima pagina (nessun archetipo) un po' piu' veloce
+    angolo += dt * velRot * sp.ts * (Math.PI * 2 / 60) // autoRotate 1 = un giro al minuto
     posizionaCamera()
     archetipi.update(dt, sp.simDt)
     pulses.update(sp.simDt, sp.pulseNow)
