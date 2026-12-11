@@ -112,16 +112,16 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 /* D3: pentagono di quadrati, dentro la sagoma del cervello 3D (che sta dietro, ~77 x 65 cqw al centro dell'area).
    Quadrati di 20cqw, nessun bordo spesso: il selezionato si distingue per colore, scala e opacita'; gli altri si rimpiccioliscono e diventano
    semi-trasparenti per lasciare vedere il cervello. Misure da regolare con le variabili qui sotto. */
-.cerchi { --d3-lato: 20cqw; --d3-scala-altri: .75; --d3-opacita-altri: .4; --d3-scala-sel: 1.12; position: relative; display: block; }
+.cerchi { --d3-lato: 25cqw; --d3-scala-altri: .75; --d3-opacita-altri: .4; --d3-scala-sel: 1.12; position: relative; display: block; }
 .cerchi .opzione {
   position: absolute; width: var(--d3-lato); height: var(--d3-lato); border-radius: 0; background: #bdbdbd;
   display: flex; align-items: center; justify-content: center; text-align: center;
-  font-size: 2.4cqw; line-height: 1.15; padding: 1cqw; transform: translate(-50%, -50%);
+  font-size: 2.9cqw; line-height: 1.15; padding: 1cqw; transform: translate(-50%, -50%);
   overflow-wrap: normal; hyphens: none;
 }
-.cerchi .opzione.lunga { font-size: 1.95cqw; } /* etichetta con una parola molto lunga (impostata da app.js) */
+.cerchi .opzione.lunga { font-size: 2.35cqw; } /* etichetta con una parola molto lunga (impostata da app.js) */
 .cerchi .opzione { transition: background .25s, color .25s, opacity .25s, transform .25s ease; }
-.cerchi .opzione:not(.evidenziato):not(.scelta) { transform: translate(-50%, -50%) scale(var(--d3-scala-altri)); opacity: var(--d3-opacita-altri); }
+.cerchi .opzione:not(.evidenziato):not(.scelta) { transform: translate(-50%, -50%) scale(var(--d3-scala-altri)); opacity: var(--d3-opacita-altri); color: transparent; } /* la scritta compare solo sul quadrato selezionato */
 .cerchi .opzione.evidenziato:not(.scelta) { transform: translate(-50%, -50%) scale(var(--d3-scala-sel)); background: #a8a8a8; }
 .cerchi .scelta { transform: translate(-50%, -50%) scale(1.06); }
 @media (prefers-reduced-motion: reduce) { .cerchi .opzione { transition: none; } }
