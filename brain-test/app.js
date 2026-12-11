@@ -874,7 +874,9 @@ function costruisciSlider(area, d) {
       b.style.height = k.h + "cqw";
       b.style.rotate = k.rot + "deg";
       b.style.fontSize = k.fs + "cqw";
-      b.style.backgroundColor = "rgb(" + k.c.join(",") + ")";
+      var vic = Math.round(o);
+      // Tema verde-viola: il colore cambia di scatto (verde solo sulla carta al centro, viola le altre), senza sfumature intermedie tra viola e verde
+      b.style.backgroundColor = TEMA_VV ? "rgb(" + SLIDER_COLORI_VV[vic === 0 ? 0 : 1].join(",") + ")" : "rgb(" + k.c.join(",") + ")";
       b.style.zIndex = String(100 - Math.round(Math.abs(o) * 10));
       var vicino = Math.round(o);
       b.style.color = TEMA_VV ? (vicino !== 0 ? "#fff" : "#000") : (vicino < 0 ? "#000" : "#fff");

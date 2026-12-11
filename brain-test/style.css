@@ -103,7 +103,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
   position: absolute; transform-origin: 50% 0; border-radius: 4.5cqw; text-align: center; line-height: 1.15;
   display: flex; align-items: flex-start; justify-content: center; padding-top: 6cqw; overflow-wrap: anywhere; outline: 0.8cqw solid transparent; outline-offset: -0.8cqw;
   transition: left .35s ease, top .35s ease, width .35s ease, height .35s ease, rotate .35s ease,
-    font-size .35s ease, background-color .35s ease, color .35s ease, padding .35s ease, opacity .12s, transform .12s;
+    font-size .35s ease, background-color .08s linear, color .08s linear, padding .35s ease, opacity .12s, transform .12s;
 }
 .slider.trascina .carta { transition: opacity .12s, transform .12s; }
 .carta.centro:focus-visible { outline-color: #000; }
