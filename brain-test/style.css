@@ -325,10 +325,12 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .finestra-nera em { color: var(--tv-bianco) !important; font-family: var(--tv-mono) !important; font-weight: 500 !important; }
 
 /* Card e cerchi di risposta: angoli 0 nelle card, bianco normale, verde evidenziato, nero confermato (scritta verde) */
-.tema-vv .icona { background: var(--tv-bianco); border: var(--ref-tratto) solid var(--tv-nero); border-radius: 0; }
-.tema-vv .oggetto.centro .icona { background: var(--tv-verde); }
+/* Oggetti (D4): niente sfondo, solo contorno verde; anche le icone sono di solo contorno verde (senza riempimento) */
+.tema-vv .icona { background: transparent; border: calc(var(--ref-tratto) * 1.4) solid var(--tv-verde); color: var(--tv-verde); border-radius: 0; }
+.tema-vv .icona svg { fill: none !important; stroke-width: 1.5; }
 .tema-vv .oggetto { top: calc(50% - 51cqw); } /* D4: l'icona centrale sta alla stessa altezza del quadrato verde del numero di D1 (centro a 91cqw), cosi' passando da una domanda all'altra restano allineati */
-.tema-vv .oggetto.scelta .icona { background: var(--tv-nero); color: var(--tv-verde) !important; }
+/* scelto: resta il contorno verde, senza riempimento */
+.tema-vv .oggetto.scelta .icona { background: transparent; color: var(--tv-verde) !important; }
 .tema-vv .oggetto .etichetta { font-weight: 800; }
 .tema-vv .carta { border-radius: 0; border: var(--ref-tratto) solid var(--tv-nero); font-weight: 700; letter-spacing: -.02em; }
 .tema-vv .cerchi .opzione { background: var(--tv-bianco); border: .3cqw solid var(--tv-nero); color: var(--tv-nero); font-weight: 800; } /* filo sottile uguale per tutti (niente bordo che si ingrossa) */
