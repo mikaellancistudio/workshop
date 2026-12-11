@@ -456,3 +456,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .cal-riga select { flex: 1; min-width: 0; font: inherit; font-size: 11px; background: #12143a; color: #fff; border: 1px solid #2f3a8a; padding: 3px; }
 .cal-spunta { cursor: pointer; }
 .cal-piede { margin-top: 12px; display: flex; justify-content: flex-end; }
+
+/* Scritte di servizio nascoste (tarature fatte): "CALIBRA DISTANZA", "SCHEDA ● ..." e "AUDIO ● ...". Restano CONNETTI SCHEDA (sparisce da sola a scheda collegata)
+   e i messaggi di errore. Il pannello di calibrazione si apre ancora col tasto K. Per rivederle: togliere questa regola. */
+.ard-calibra, .ard-indicatore { display: none !important; }
