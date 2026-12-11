@@ -837,8 +837,8 @@ var SLIDER_CHIAVI_VV = {
   "2":  { x: 100, top: 52, w: 30, h: 140, rot: 8,   fs: 2.2 }
 };
 
-// Colori delle carte nel tema verde-viola: grigio -> bianco, rosso -> verde acido, rosso scuro -> viola
-var SLIDER_COLORI_VV = { "-2": [255, 255, 255], "-1": [255, 255, 255], "0": [57, 240, 106], "1": [106, 61, 240], "2": [106, 61, 240] };
+// Colori delle carte nel tema verde-viola: carta centrale verde acido, tutte le altre viola
+var SLIDER_COLORI_VV = { "-2": [106, 61, 240], "-1": [106, 61, 240], "0": [57, 240, 106], "1": [106, 61, 240], "2": [106, 61, 240] };
 
 function mescola(a, b, t) { return a + (b - a) * t; }
 
@@ -877,7 +877,7 @@ function costruisciSlider(area, d) {
       b.style.backgroundColor = "rgb(" + k.c.join(",") + ")";
       b.style.zIndex = String(100 - Math.round(Math.abs(o) * 10));
       var vicino = Math.round(o);
-      b.style.color = TEMA_VV ? (vicino > 0 ? "#fff" : "#000") : (vicino < 0 ? "#000" : "#fff");
+      b.style.color = TEMA_VV ? (vicino !== 0 ? "#fff" : "#000") : (vicino < 0 ? "#000" : "#fff");
       b.style.paddingLeft = (TEMA_VV ? (vicino < 0 ? 3 : vicino > 0 ? 7 : 4) : (vicino < 0 ? 5 : vicino > 0 ? 8 : 4)) + "cqw";
       b.style.paddingRight = (TEMA_VV ? (vicino < 0 ? 8 : vicino > 0 ? 3 : 4) : (vicino < 0 ? 9 : vicino > 0 ? 10 : 4)) + "cqw";
       var centro = vicino === 0;
