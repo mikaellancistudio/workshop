@@ -80,7 +80,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 /* Transizione D1 -> D2: zoom su numero e schede, pagina al buio (tempi e zoom in app.js: TRANSIZIONE_SCHEDE) */
 .tr-schede { transform-origin: 50cqw 96.9cqw; will-change: transform; }
 .tr-schede::after { content: ""; position: absolute; inset: 0; background: #111; opacity: 0; z-index: 200; pointer-events: none; }
-.tr-schede.al-buio::after { animation: velo-sale var(--tr-zoom, 750ms) ease-in both; }
+.tr-schede.al-buio::after { animation: velo-sale var(--tr-buio-durata, 750ms) ease-in var(--tr-buio-ritardo, 0ms) both; }
 @keyframes velo-sale { from { opacity: 0; } to { opacity: 1; } }
 .schermata.entra-buio { background: #e6e6e6; }
 .schermata.entra-buio::after {
