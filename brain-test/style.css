@@ -278,6 +278,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .tema-vv .progresso { color: var(--tv-grigio-testo); font-family: var(--tv-mono); font-weight: 500; }
 .tema-vv .titolo { font-weight: 800; letter-spacing: -0.01em; }
 .tema-vv .mirino-coord { background: var(--tv-sfondo); }
+.tema-vv .mirino { color: #a9c0ff; } /* riquadri del blob tracking (angoli e coordinate): azzurro chiaro, si staccano dal fondo blu notte (le finestre retro restano --tv-blu-retro) */
 
 /* Sfondo a quadrati pixel: maschera SVG leggera (un solo tile 14x14 che si ripete), colore dalla variabile --tv-pixel */
 .ref-estetica.tema-vv .schermata.domanda::before {
