@@ -124,6 +124,9 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 /* Cervello 3D dietro ai cerchi (superpoteri): sfuma ai bordi nel fondo della pagina. z-index -1: sta sopra ai quadratini e sotto ai cerchi */
 .cervello-d3 { position: absolute; left: 50%; top: 50%; width: 150cqw; height: 150cqw; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;
   -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); }
+/* Cervello 3D come sfondo tenue delle altre domande: opacità da regolare qui sotto (più alta = più visibile) */
+.cervello-sfondo { position: absolute; left: 50%; top: 52%; width: 140cqw; height: 140cqw; transform: translate(-50%, -50%); z-index: -1; pointer-events: none; opacity: .55;
+  -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent 100%); mask-image: radial-gradient(closest-side, #000 60%, transparent 100%); }
 .cerchi .opzione:nth-child(1) { left: calc(50% + 0.00cqw); top: calc(50% + -27.20cqw); }
 .cerchi .opzione:nth-child(2) { left: calc(50% + 28.60cqw); top: calc(50% + -6.42cqw); }
 .cerchi .opzione:nth-child(3) { left: calc(50% + 17.68cqw); top: calc(50% + 27.20cqw); }
@@ -196,6 +199,7 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 /* Cervello 3D: un solo canvas, spostato nella zona della schermata corrente (cervello3d/index.js).
    Fondo scuro tinto; l'SVG resta come ripiego finché il 3D non è pronto o se non funziona. */
 .zona-3d { position: relative; overflow: hidden; }
+.zona-3d.cervello-d3, .zona-3d.cervello-sfondo { position: absolute; } /* zone di sfondo: fuori dal flusso (altrimenti .zona-3d le rimette relative) */
 .cervello3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 /* Dissolvenza ~400 ms: il canvas parte trasparente e compare sopra l'SVG (stessa zona, nessun salto); poi l'SVG si nasconde.
    Il colore di fondo della zona/carta passa al tono scuro con la stessa durata. */

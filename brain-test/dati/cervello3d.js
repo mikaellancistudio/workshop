@@ -5,6 +5,7 @@ var CERVELLO3D = {
   modello: "modelli/brain.fbx",   // file del modello 3D (FBX)
   pixelRatioMax: 1.5,             // tetto della nitidezza: più basso = più veloce sul totem (1 = leggero)
   riempimentoSuperpoteri: 0.5,    // come riempimento, ma per il cervello dietro ai cerchi della domanda dei superpoteri
+  riempimentoSfondo: 0.6,         // come riempimento, ma per il cervello tenue dietro alle altre domande
   riempimento: 0.75,              // quota della larghezza della zona occupata dal cervello (0.75 = 75%)
   fov: 40,                        // apertura dell'obiettivo (gradi)
   direzioneCamera: [3.7, 0.7, 1.9], // da che parte si guarda il cervello (solo la direzione: la distanza si calcola da sola)
