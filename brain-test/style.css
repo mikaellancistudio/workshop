@@ -407,3 +407,12 @@ button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; curs
 .schermata.entra-testi > :not(.cervello-sfondo) { animation: ris-entra var(--tr-entra, 700ms) ease both; }
 .ref-estetica.tema-vv .schermata.entra-testi::before { animation: ris-entra var(--tr-entra, 700ms) ease-in-out var(--tr-textura-ritardo, 0ms) both; } /* i quadrati dello sfondo compaiono piano, dopo i testi */
 @media (prefers-reduced-motion: reduce) { .schermata.entra-testi > * { animation: none; } }
+
+/* D1 -> D2: il mazzo di carte della valigia spunta da sotto, una carta dopo l'altra (app.js: classe mazzo-sale) */
+@keyframes mazzo-sale { from { translate: 0 120cqw; } to { translate: 0 0; } }
+.schermata.mazzo-sale .slider .carta { animation: mazzo-sale var(--tr-mazzo, 1100ms) cubic-bezier(.2, .8, .2, 1) var(--tr-mazzo-ritardo, 250ms) both; }
+.schermata.mazzo-sale .slider .carta:nth-child(2) { animation-delay: calc(var(--tr-mazzo-ritardo, 250ms) + 90ms); }
+.schermata.mazzo-sale .slider .carta:nth-child(3) { animation-delay: calc(var(--tr-mazzo-ritardo, 250ms) + 180ms); }
+.schermata.mazzo-sale .slider .carta:nth-child(4) { animation-delay: calc(var(--tr-mazzo-ritardo, 250ms) + 270ms); }
+.schermata.mazzo-sale .slider .carta:nth-child(5) { animation-delay: calc(var(--tr-mazzo-ritardo, 250ms) + 360ms); }
+@media (prefers-reduced-motion: reduce) { .schermata.mazzo-sale .slider .carta { animation: none; } }
