@@ -158,8 +158,8 @@ function scegli(lettera, bottone, animazione) {
   }, RITARDO_MS);
 }
 
-// Cervello 3D (cervello3d/index.js, caricato dopo): finché non è pronto, o se non funziona, resta il cervello SVG.
-// "zona" contiene l'SVG; quando il 3D è pronto il canvas viene spostato lì dentro (stesso canvas per tutte le schermate).
+// Cervello 3D (cervello3d/index.js, caricato dopo): finché non è pronto la zona resta vuota (sfondo scuro); se non funziona non compare nulla.
+// quando il 3D è pronto il canvas viene spostato lì dentro (stesso canvas per tutte le schermate).
 // "bersagli" sono gli elementi che prendono il colore di fondo scuro della palette quando il 3D è attivo.
 function montaCervello(zona, palette, bersagli) {
   zona.classList.add("zona-3d");
@@ -183,7 +183,7 @@ window.addEventListener("cervello3d-pronto", function () {
   if (zona && window.Cervello3D.montaIn(zona, zona._palette)) segnaCon3d(zona, false);
   totem.classList.remove("carica-3d");
 });
-// Indicatore "<CARICAMENTO...>" (microtesto nella cornice): c'è finché il 3D si carica; sparisce quando è pronto o se non funziona (ripiego SVG definitivo)
+// Indicatore "<CARICAMENTO...>" (microtesto nella cornice): c'è finché il 3D si carica; sparisce quando è pronto o se non funziona (nessun ripiego)
 totem.classList.add("carica-3d");
 window.addEventListener("cervello3d-errore", function () { totem.classList.remove("carica-3d"); });
 if (window.Cervello3D && window.Cervello3D.stato !== "caricamento") totem.classList.remove("carica-3d");
@@ -333,7 +333,6 @@ function mostraIdle() {
   if (window.Cervello3D) window.Cervello3D.fermaAnimazione();
   var schermata = el("section", "schermata idle");
   var cervello = el("div", "cervello");
-  cervello.innerHTML = CERVELLO_SVG;
   schermata.appendChild(cervello);
   var testi = el("div", "idle-testi");
   testi.appendChild(el("h1", "idle-titolo", "SCOPRI CHE STUDENTE SEI"));
@@ -912,18 +911,6 @@ function costruisciSlider(area, d) {
   document.addEventListener("wheel", suRotella, { passive: true });
   document.addEventListener("keydown", suTasto);
 }
-
-var CERVELLO_SVG =
-  '<svg viewBox="0 0 200 160" role="img" aria-label="Cervello">' +
-  '<g fill="#F8B4CF" stroke="#C0507A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">' +
-  '<path d="M100 20c-8-12-30-14-42-4-14-2-28 10-26 26-12 8-14 26-4 36-6 14 4 30 20 32 8 14 30 16 40 4"/>' +
-  '<path d="M100 20c8-12 30-14 42-4 14-2 28 10 26 26 12 8 14 26 4 36 6 14-4 30-20 32-8 14-30 16-40 4"/>' +
-  '<path d="M100 20v124" fill="none"/>' +
-  '</g>' +
-  '<g fill="none" stroke="#C0507A" stroke-width="4" stroke-linecap="round">' +
-  '<path d="M60 56c10 0 16 8 14 18M48 96c12-2 20 4 20 14M140 56c-10 0-16 8-14 18M152 96c-12-2-20 4-20 14"/>' +
-  '</g></svg>';
-
 function mostraRisultato() {
   var nome, errore = null;
   try { nome = calcolaRisultato(componiRisposte(stato.risposte)); } catch (e) { errore = e.message; }
@@ -937,7 +924,6 @@ function mostraRisultato() {
   card.style.backgroundColor = colore; // dietro la zona bianca curva
 
   var cervello = el("div", "cervello");
-  cervello.innerHTML = CERVELLO_SVG;
   zona.appendChild(cervello);
   card.appendChild(zona);
   var testi = el("div", "card-testi");
